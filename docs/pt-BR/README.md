@@ -20,10 +20,10 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><img src="../images/en/record.gif" width="200" alt="Gravar"><br>Gravar</td>
-    <td align="center" width="25%"><img src="../images/en/list.png" width="200" alt="Suas gravações"><br>Suas gravações</td>
-    <td align="center" width="25%"><img src="../images/en/transcript.png" width="200" alt="Transcrição"><br>Transcrição</td>
-    <td align="center" width="25%"><img src="../images/en/search.png" width="200" alt="Buscar o que foi dito"><br>Buscar o que foi dito</td>
+    <td align="center" width="25%"><img src="../images/en/record.gif" width="176" alt="Gravar"><br>Gravar</td>
+    <td align="center" width="25%"><img src="../images/en/list.png" width="176" alt="Suas gravações"><br>Suas gravações</td>
+    <td align="center" width="25%"><img src="../images/en/transcript.png" width="176" alt="Transcrição"><br>Transcrição</td>
+    <td align="center" width="25%"><img src="../images/en/search.png" width="176" alt="Buscar o que foi dito"><br>Buscar o que foi dito</td>
   </tr>
 </table>
 

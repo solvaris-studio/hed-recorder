@@ -22,10 +22,10 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><img src="../images/en/record.gif" width="200" alt="التسجيل"><br>التسجيل</td>
-    <td align="center" width="25%"><img src="../images/en/list.png" width="200" alt="تسجيلاتك"><br>تسجيلاتك</td>
-    <td align="center" width="25%"><img src="../images/en/transcript.png" width="200" alt="النص المفرّغ"><br>النص المفرّغ</td>
-    <td align="center" width="25%"><img src="../images/en/search.png" width="200" alt="البحث في ما قيل"><br>البحث في ما قيل</td>
+    <td align="center" width="25%"><img src="../images/en/record.gif" width="176" alt="التسجيل"><br>التسجيل</td>
+    <td align="center" width="25%"><img src="../images/en/list.png" width="176" alt="تسجيلاتك"><br>تسجيلاتك</td>
+    <td align="center" width="25%"><img src="../images/en/transcript.png" width="176" alt="النص المفرّغ"><br>النص المفرّغ</td>
+    <td align="center" width="25%"><img src="../images/en/search.png" width="176" alt="البحث في ما قيل"><br>البحث في ما قيل</td>
   </tr>
 </table>
 

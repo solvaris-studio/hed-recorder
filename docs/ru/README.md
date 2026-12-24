@@ -20,10 +20,10 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><img src="../images/en/record.gif" width="200" alt="Запись"><br>Запись</td>
-    <td align="center" width="25%"><img src="../images/en/list.png" width="200" alt="Ваши записи"><br>Ваши записи</td>
-    <td align="center" width="25%"><img src="../images/en/transcript.png" width="200" alt="Расшифровка"><br>Расшифровка</td>
-    <td align="center" width="25%"><img src="../images/en/search.png" width="200" alt="Поиск по сказанному"><br>Поиск по сказанному</td>
+    <td align="center" width="25%"><img src="../images/en/record.gif" width="176" alt="Запись"><br>Запись</td>
+    <td align="center" width="25%"><img src="../images/en/list.png" width="176" alt="Ваши записи"><br>Ваши записи</td>
+    <td align="center" width="25%"><img src="../images/en/transcript.png" width="176" alt="Расшифровка"><br>Расшифровка</td>
+    <td align="center" width="25%"><img src="../images/en/search.png" width="176" alt="Поиск по сказанному"><br>Поиск по сказанному</td>
   </tr>
 </table>
 

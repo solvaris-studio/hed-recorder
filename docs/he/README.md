@@ -22,10 +22,10 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><img src="../images/he/record.gif" width="200" alt="הקלטה"><br>הקלטה</td>
-    <td align="center" width="25%"><img src="../images/he/list.png" width="200" alt="ההקלטות"><br>ההקלטות</td>
-    <td align="center" width="25%"><img src="../images/he/transcript.png" width="200" alt="תמלול"><br>תמלול</td>
-    <td align="center" width="25%"><img src="../images/he/search.png" width="200" alt="חיפוש במה שנאמר"><br>חיפוש במה שנאמר</td>
+    <td align="center" width="25%"><img src="../images/he/record.gif" width="176" alt="הקלטה"><br>הקלטה</td>
+    <td align="center" width="25%"><img src="../images/he/list.png" width="176" alt="ההקלטות"><br>ההקלטות</td>
+    <td align="center" width="25%"><img src="../images/he/transcript.png" width="176" alt="תמלול"><br>תמלול</td>
+    <td align="center" width="25%"><img src="../images/he/search.png" width="176" alt="חיפוש במה שנאמר"><br>חיפוש במה שנאמר</td>
   </tr>
 </table>
 
