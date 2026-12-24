@@ -4,7 +4,7 @@ Si cette traduction et le texte anglais diffèrent, c'est le texte anglais qui s
 
 Hed Recorder, par Solvaris. Dernière modification : 24 décembre 2026.
 
-[English](PRIVACY.md)
+[English](../../PRIVACY.md)
 
 **En bref :** nous ne recevons rien de vous. Hed fonctionne sans compte, sans serveur à nous, sans publicité, sans statistiques d'utilisation et sans rapports de plantage automatiques. Les enregistrements restent sur votre téléphone, sauf si vous les envoyez quelque part.
 

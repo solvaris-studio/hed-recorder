@@ -2,7 +2,7 @@
 
 Hed Recorder, by Solvaris. Last changed: 24 December 2026.
 
-[עברית](PRIVACY.he.md) | [Español](PRIVACY.es.md) | [العربية](PRIVACY.ar.md) | [Русский](PRIVACY.ru.md) | [Français](PRIVACY.fr.md) | [Deutsch](PRIVACY.de.md) | [Português](PRIVACY.pt-BR.md)
+[עברית](docs/he/PRIVACY.md) | [Español](docs/es/PRIVACY.md) | [العربية](docs/ar/PRIVACY.md) | [Русский](docs/ru/PRIVACY.md) | [Français](docs/fr/PRIVACY.md) | [Deutsch](docs/de/PRIVACY.md) | [Português](docs/pt-BR/PRIVACY.md)
 
 **In short:** we receive nothing from you. Hed has no account, no server of ours, no ads, no analytics and no automatic crash reports. Recordings stay on your phone unless you send them somewhere.
 

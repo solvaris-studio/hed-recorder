@@ -4,7 +4,7 @@ Si esta traducción y el texto en inglés difieren, se aplica el texto en inglé
 
 Hed Recorder, de Solvaris. Último cambio: 24 de diciembre de 2026.
 
-[English](PRIVACY.md)
+[English](../../PRIVACY.md)
 
 **En resumen:** no recibimos nada de ti. En Hed no hay cuentas, ni servidores nuestros, ni anuncios, ni analíticas, ni informes automáticos de fallos. Las grabaciones se quedan en tu teléfono, salvo que tú las envíes a algún sitio.
 
