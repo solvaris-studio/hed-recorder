@@ -1,0 +1,1 @@
+Safe voice recorder with Hebrew transcription on the phone itself

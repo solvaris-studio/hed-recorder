@@ -1,0 +1,65 @@
+package app.hed.recorder
+
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
+import android.content.ComponentName
+import android.content.Context
+import app.hed.audio.Store
+import app.hed.backup.Backups
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** Every hour, and soon after a recording: whatever is new goes to the places the owner chose. When nothing is new nothing is asked and nothing is sent. */
+class AutoBackup : JobService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** For each job its own, because it may begin again while the one before is still letting go. */
+    private val stops = ConcurrentHashMap<Int, AtomicBoolean>()
+
+    override fun onStartJob(params: JobParameters): Boolean {
+        val stopped = AtomicBoolean().also { stops[params.jobId] = it }
+        scope.launch {
+            try {
+                val b = Backups(applicationContext, Store(applicationContext))
+                if (b.due()) b.run(null, stopped::get) {}
+            } catch (_: CancellationException) {
+            }
+            if (!stopped.get()) jobFinished(params, false)
+        }
+        return true
+    }
+
+    /** What arrived stays there, and the next time goes on from it. */
+    override fun onStopJob(params: JobParameters): Boolean {
+        stops[params.jobId]?.set(true)
+        return true
+    }
+
+    companion object {
+        private const val HOURLY = 5
+        private const val SOON = 6
+        private fun job(ctx: Context, id: Int, b: Backups) = JobInfo.Builder(id, ComponentName(ctx, AutoBackup::class.java)).setRequiresCharging(b.charging).setRequiresBatteryNotLow(true)
+
+        fun schedule(ctx: Context, again: Boolean = false) {
+            val s = ctx.getSystemService(JobScheduler::class.java)
+            val b = Backups(ctx, Store(ctx))
+            if (!b.somewhere) {
+                s.cancel(HOURLY)
+                return s.cancel(SOON)
+            }
+            if (again || s.getPendingJob(HOURLY) == null) s.schedule(job(ctx, HOURLY, b).setPeriodic(3_600_000).build())
+        }
+
+        /** A minute later, so a new name is part of it. */
+        fun soon(ctx: Context) {
+            val b = Backups(ctx, Store(ctx))
+            if (b.somewhere) ctx.getSystemService(JobScheduler::class.java).schedule(job(ctx, SOON, b).setMinimumLatency(60_000).build())
+        }
+    }
+}

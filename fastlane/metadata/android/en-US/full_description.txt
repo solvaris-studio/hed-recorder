@@ -1,0 +1,12 @@
+Hed records every second straight to the disk, so a recording survives even if the phone turns off in the middle.
+
+It turns Hebrew speech into text on the phone, with no cloud service and no account. Tap a word to hear it, search by anything that was said, and cut the sound without changing the original.
+
+* Records in M4A, Opus, FLAC or WAV
+* Exports sound and text to all the common kinds of files
+* Encrypted backup to a folder or to your own computer
+* Locked recordings, encrypted on the phone
+* Rules that do things when something happens
+* Screens in Hebrew and English
+
+Transcription needs a model of 874 MB, which you download once from the project page. No ads, no tracking.

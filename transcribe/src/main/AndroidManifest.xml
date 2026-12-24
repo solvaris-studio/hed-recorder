@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To wait for Wi-Fi before a large download. It opens nothing. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application>
+        <!-- A process of its own: the model needs more than a gigabyte, and if Android takes it away nothing else stops. -->
+        <service android:name=".EngineService" android:exported="false" android:process=":text" />
+    </application>
+</manifest>

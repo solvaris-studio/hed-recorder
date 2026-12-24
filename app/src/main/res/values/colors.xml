@@ -1,0 +1,8 @@
+<resources>
+    <color name="widget_rec">#FFBA1D2B</color>
+    <color name="widget_on">#FFFFFFFF</color>
+    <color name="widget_deck">#FFD5E0E3</color>
+    <color name="widget_ink">#FF0F242C</color>
+    <color name="window">#FFE8EEF0</color>
+    <color name="icon_background">#FF0D5868</color>
+</resources>

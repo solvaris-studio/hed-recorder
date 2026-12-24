@@ -1,0 +1,15 @@
+[project]
+name = "hed-home"
+version = "0.1.0"
+description = "Transcribes, summarizes and answers for the Hed app, on a computer at home. Nothing is kept and nothing leaves the house."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "faster-whisper==1.2.1",
+    "onnxruntime==1.32.0",
+    "segno==1.6.6",
+    "nvidia-cublas-cu12==12.8.5.5; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12==9.10.2.21; sys_platform == 'win32'",
+]
+
+[tool.uv]
+package = false

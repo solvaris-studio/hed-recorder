@@ -1,0 +1,24 @@
+name: Problem
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Please do not attach recordings, transcripts or private details. אפשר לכתוב גם בעברית."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected, and what happened instead" }
+    validations: { required: true }
+  - type: input
+    id: phone
+    attributes: { label: Phone and Android version, placeholder: "Pixel 9, Android 16" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version of Hed, description: "Settings, About" }
+    validations: { required: true }
+  - type: checkboxes
+    id: lost
+    attributes:
+      label: Was a recording lost or damaged?
+      options: [{ label: "Yes. These are handled first" }]

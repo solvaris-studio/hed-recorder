@@ -1,0 +1,29 @@
+# Build
+.gradle/
+.kotlin/
+.cxx/
+build/
+local.properties
+
+# Editors
+.idea/
+.vscode/
+
+# The home server
+.venv/
+__pycache__/
+
+# Keys and signed files
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*.apk
+*.aab
+
+# Models and sound
+*.onnx
+*.gguf
+*.zip
+*.wav

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_deck"
+    android:orientation="horizontal"
+    android:padding="6dp">
+    <LinearLayout
+        android:id="@+id/main"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/widget_button"
+        android:contentDescription="@string/stop_recording"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_stop"
+            android:tint="@color/widget_on" />
+        <Chronometer
+            android:id="@+id/time"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:textColor="@color/widget_on"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMinTextSize="10sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center" />
+    </LinearLayout>
+    <ImageButton
+        android:id="@+id/pause"
+        android:layout_width="56dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/widget_soft"
+        android:contentDescription="@string/pause"
+        android:src="@drawable/ic_pause"
+        android:tint="@color/widget_ink" />
+    <ImageButton
+        android:id="@+id/mark"
+        android:layout_width="56dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/widget_soft"
+        android:contentDescription="@string/marker"
+        android:src="@drawable/ic_flag"
+        android:tint="@color/widget_ink" />
+</LinearLayout>

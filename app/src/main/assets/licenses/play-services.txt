@@ -1,0 +1,3 @@
+Google Play services auth is a library of Google LLC. It is used only to ask for the permission to keep backups in the owner's Google Drive.
+
+Terms: Android Software Development Kit License Agreement, https://developer.android.com/studio/terms.html

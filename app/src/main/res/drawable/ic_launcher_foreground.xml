@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A sound and its fading echo. -->
+    <path android:strokeColor="#FFE8EEF0" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M34,47v14M43,36v36M52,42v24" />
+    <path android:strokeColor="#FF62C3D4" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M61,46v16M70,50v8M78,53v2" />
+</vector>

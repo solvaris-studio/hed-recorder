@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Lets test scripts drive the recorder. Exists only in the debug and bench builds, never in a release. -->
+        <activity android:name=".TestActivity" android:exported="true" android:theme="@style/Hed.Transparent" />
+    </application>
+</manifest>

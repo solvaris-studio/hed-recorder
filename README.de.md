@@ -1,0 +1,75 @@
+# Hed Recorder (הד)
+
+Ein Sprachrekorder für Android, der keine Aufnahme verliert, gesprochenes Hebräisch direkt auf dem Handy in Text umwandelt und dir die Kontrolle über alles lässt.
+
+[English](README.md)
+
+**Dies ist eine öffentliche Beta.** Bewahre von Aufnahmen, die du auf keinen Fall verlieren darfst, eine weitere Kopie auf. Die App kann das selbst übernehmen.
+
+## Was die App kann
+
+- **Sicher aufnehmen.** Jede Sekunde wird schon während des Sprechens gespeichert. Geht das Handy aus oder wird die App zwangsweise beendet, ist die Aufnahme beim nächsten Öffnen da.
+- **Auf dem Handy transkribieren.** Ohne Cloud-Dienst, ohne Konto. Tippe auf ein Wort, um es anzuhören. Die Transkription ist für Hebräisch gemacht, auch mit englischen Begriffen darin.
+- **Aufnahmen wiederfinden.** Suche nach Titel, Tag, Datum oder nach allem, was gesagt wurde.
+- **Bearbeiten, ohne etwas zu zerstören.** Schneiden, teilen, zusammenfügen und die Lautstärke angleichen. Das Original bleibt immer unverändert.
+- **Exportieren** als M4A, MP3, Opus, FLAC und WAV, und Text als TXT, Markdown, DOCX, PDF, SRT, VTT und JSON.
+- **Sichern** in einem Ordner oder auf deinem eigenen Computer, vorher auf dem Handy verschlüsselt.
+- **Aufnahmen sperren.** Eine gesperrte Aufnahme ist verschlüsselt, und die App öffnet sie erst nach deinem Fingerabdruck oder dem Code des Handys. Mit einem Wiederherstellungscode lässt sie sich auf einem anderen Handy öffnen.
+- **Nach Regeln arbeiten**, zum Beispiel: Wenn eine Aufnahme endet, transkribiere sie und lege sie in einen Ordner.
+- **Optional: Dein eigener Computer zu Hause** kann schneller transkribieren, Sprecher unterscheiden, zusammenfassen und Fragen beantworten. Dieser Teil ist experimentell. Siehe [home/](home/README.md).
+
+Die Oberfläche der App gibt es nur auf Hebräisch und Englisch. Es gibt keine Werbung, kein Tracking und kein Konto, und alles ist kostenlos.
+
+## Installieren
+
+Du brauchst Android 12 oder neuer und ein Handy mit 64-Bit-ARM-Prozessor. Das trifft auf fast alle Handys der letzten Jahre zu.
+
+1. Lade `hed-<version>.apk` von der Seite [Releases](https://github.com/solvaris-studio/hed-recorder/releases) herunter.
+2. Öffne die Datei. Android fragt einmal, ob du Installationen aus deinem Browser erlauben willst.
+3. Öffne Hed und lies, was auf dem ersten Bildschirm steht.
+
+Für automatische Updates füge `https://github.com/solvaris-studio/hed-recorder` in [Obtainium](https://github.com/ImranR98/Obtainium) hinzu und schalte "Include prereleases" ein.
+
+Um sicherzugehen, dass die Datei von uns stammt, vergleiche ihr Signaturzertifikat (SHA-256):
+
+```
+7447d24575c5955cdd2bcb05d237737683f58b637514dcb3513fa4844d29cd00
+```
+
+Das ist der Fingerabdruck des Zertifikats, nicht der Datei. So zeigst du ihn an: `apksigner verify --print-certs hed-<version>.apk`. Das Programm gehört zu den build-tools des Android SDK.
+
+## Das Sprachmodell
+
+Für die Transkription ist ein Modell mit 874 MB nötig, das nicht in der App enthalten ist. Öffne in Hed "Settings", dann "Transcription and summary", und tippe auf "Download from the project page". Das Modell wird nur einmal und nur über WLAN heruntergeladen. Zwei kleinere Modelle sind optional: Live-Text während der Aufnahme (72 MB) und Suche nach Bedeutung (123 MB).
+
+## Datenschutz
+
+Aufnahmen bleiben auf deinem Handy, solange du sie nicht irgendwohin schickst. Was das Handy verlassen kann und wann, steht vollständig in der [Datenschutzerklärung](PRIVACY.de.md).
+
+## Aufnahmen und das Gesetz
+
+Die Gesetze zum Aufnehmen von Gesprächen sind von Land zu Land verschieden. In manchen Ländern müssen alle Beteiligten zustimmen. Du bist selbst dafür verantwortlich, zu prüfen, was für dich gilt. Hed zeigt während der Aufnahme eine Benachrichtigung an, außer du hast die Benachrichtigungen von Hed ausgeschaltet, und hat keinen versteckten Modus.
+
+## Selbst bauen
+
+JDK 21, Android SDK 37.1, NDK 30.0.16248370 und SDK CMake 4.1.2. Setze `ANDROID_HOME` auf den Ordner deines SDK oder schreibe `sdk.dir=<folder>` in `local.properties`. Der erste Build lädt whisper.cpp von GitHub herunter.
+
+```
+git clone https://github.com/solvaris-studio/hed-recorder
+cd hed-recorder
+./gradlew :app:assembleDebug
+```
+
+Tests: `./gradlew testDebugUnitTest`. Außerdem wird getestet, was passiert, wenn der Rekorder mitten in einer Aufnahme zwangsweise beendet oder einem Emulator der Strom abgeschaltet wird: siehe `scripts/`.
+
+## Probleme und Ideen
+
+Eröffne ein [Issue](https://github.com/solvaris-studio/hed-recorder/issues). Issues sind öffentlich, hänge deshalb keine Aufnahmen oder Transkripte an. Bei einem Sicherheitsproblem siehe [SECURITY.md](SECURITY.md).
+
+## Unterstützen
+
+Hed ist kostenlos. Wenn dir die App hilft, kannst du sie über [Ko-fi](https://ko-fi.com/solvaris1), [Buy Me a Coffee](https://buymeacoffee.com/solvaris), [GitHub Sponsors](https://github.com/sponsors/DrummingBird1) oder [Patreon](https://patreon.com/Solvaris) unterstützen.
+
+## Lizenz
+
+Apache License 2.0, siehe [LICENSE](LICENSE). Die Arbeiten anderer, die Hed verwendet, stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
