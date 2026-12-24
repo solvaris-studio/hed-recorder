@@ -15,10 +15,12 @@ import java.nio.file.StandardOpenOption
  *   meta.json       written before the first sample
  *   seg-00000.pcm   raw audio, 30 seconds each
  *   journal.jsonl   pauses, markers, silencing, lost microphone
+ *   notes.json      what the owner wrote while it recorded, by the frame it is about
  *   peaks.bin       one byte per 50 ms, for drawing the wave
  *   audio.<ext>     the finished file
  *   recording.json  written last. Its presence means "finished and verified"
- *   user.json       what the owner changed: title, folder, tags, markers. Never touches the files above
+ *   user.json       what the owner changed: title, folder, tags, markers. Never touches the files above.
+ *                   Until recording.json is there only the recorder writes it, and after that only the app
  *   transcript.json what was said, with the time of every word and the owner's corrections
  *   insight.json    the summary and the tasks, and what the owner decided about them
  *   written.json    the emails, posts and lesson notes that were made from it
@@ -29,6 +31,7 @@ class RecordingDir(val dir: File) {
     val id: String get() = dir.name
     val meta get() = File(dir, "meta.json")
     val journal get() = File(dir, "journal.jsonl")
+    val notes get() = File(dir, "notes.json")
     val peaks get() = File(dir, "peaks.bin")
     val done get() = File(dir, "recording.json")
     val empty get() = File(dir, "empty")
@@ -61,6 +64,11 @@ class RecordingDir(val dir: File) {
     fun writeUser(u: UserMeta) = user.writeAtomically((if (isShut || u.shut != null) shut(u) else u.toJson()).toString())
     private fun shut(u: UserMeta): JSONObject = JSONObject().put("locked", true).put("deletedAt", u.deletedAt).let { o -> if (u.shut != null) o.put("closed", u.shut) else Closed.pack(u.toJson(), o) }
 
+    /** By frame. A damaged file gives nothing, and never keeps the sound from being saved. */
+    fun readNotes(): Map<Long, String> = runCatching {
+        JSONObject(notes.readText()).getJSONArray("notes").let { a -> (0 until a.length()).associate { i -> a.getJSONObject(i).let { it.getLong("frame") to it.getString("text") } } }
+    }.getOrDefault(emptyMap())
+
     fun readTranscript(): Transcript? = if (transcript.exists()) Transcript.parse(Closed.text(transcript)) else null
 
     fun readInsight(): Insight? = if (insight.exists()) Insight.parse(Closed.text(insight)) else null
@@ -80,7 +88,7 @@ class RecordingDir(val dir: File) {
     )
 
     /** Whether something in it still has to be closed. */
-    val isAjar get() = !isShut || journal.exists() || segments().isNotEmpty() || leftovers().isNotEmpty() || closing().any { !Closed.isClosed(it) } || halves().any { (f, _) -> f.exists() && !JSONObject(f.readText()).has("closed") } || !JSONObject(user.readText()).has("closed")
+    val isAjar get() = !isShut || journal.exists() || notes.exists() || segments().isNotEmpty() || leftovers().isNotEmpty() || closing().any { !Closed.isClosed(it) } || halves().any { (f, _) -> f.exists() && !JSONObject(f.readText()).has("closed") } || !JSONObject(user.readText()).has("closed")
 
     /** Closes everything that tells what is in it. Safe to stop at any moment and to call again. The sound last, because it takes the longest. */
     fun shut() {
@@ -91,9 +99,12 @@ class RecordingDir(val dir: File) {
         writeUser(readUser().copy(locked = true))
         for ((f, open) in halves()) if (f.exists()) JSONObject(f.readText()).let { o -> if (!o.has("closed")) f.writeAtomically(Closed.pack(o, open(o)).toString()) }
         closing().sortedBy { it.name.startsWith("audio.") }.forEach(Closed::close)
-        // The recorder's diary has the texts of the markers, and the segments have the sound. Everything in them is in the finished recording too.
+        // The recorder's diary and the notes have the texts of the markers, and the segments have the sound. Everything in them is in the finished recording too.
         if (isFinished) segments().forEach(File::delete)
-        if (segments().isEmpty()) journal.delete()
+        if (segments().isEmpty()) {
+            journal.delete()
+            notes.delete()
+        }
         leftovers().forEach(File::delete)
     }
 

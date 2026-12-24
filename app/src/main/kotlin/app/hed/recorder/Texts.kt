@@ -7,19 +7,26 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.util.Log
+import app.hed.audio.Term
 import app.hed.audio.Transcript
 import app.hed.data.Library
+import app.hed.text.Engine
 import app.hed.text.Gate
 import app.hed.text.HomeEngine
 import app.hed.text.Model
+import app.hed.text.Pace
 import app.hed.text.PhoneEngine
+import app.hed.text.Speeds
 import app.hed.text.Terms
 import app.hed.text.Voices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -29,8 +36,8 @@ import java.util.concurrent.CancellationException
 
 /** Transcriptions and summaries: the one that runs and those that wait. They have a line of their own, so an hour of speech never holds up an export. */
 object Texts {
-    /** [home]: on the computer at home, and not on the phone. [stopping]: the owner cancelled, and it takes a few seconds to let go. */
-    data class Now(val id: String, val progress: Float = 0f, val home: Boolean = false, val stopping: Boolean = false)
+    /** [home]: on the computer at home, and not on the phone. [stopping]: the owner cancelled, and it takes a few seconds to let go. [left]: minutes, or null while nobody can tell. */
+    data class Now(val id: String, val progress: Float = 0f, val home: Boolean = false, val stopping: Boolean = false, val left: Int? = null)
 
     val now = MutableStateFlow<Now?>(null)
     val waiting = MutableStateFlow<List<String>>(emptyList())
@@ -46,6 +53,12 @@ object Texts {
     /** What sort of recording it is, when the owner said so while asking for a summary. */
     private val kinds = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** What the owner asked for, and not only the phone by itself. When it does not work they are told. */
+    private val asked: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** With no news for so long, what was said about the time left is not true any more. */
+    private const val STILL = 180_000L
+
     @Volatile private var cancelled = false
     private val one = Mutex()
     val idle get() = now.value == null && waiting.value.isEmpty()
@@ -54,15 +67,26 @@ object Texts {
     fun able(ctx: Context) = Model(ctx).ready || Gate(ctx).active
 
     fun start(ctx: Context, ids: List<String>) {
+        line(ids)
+        if (waiting.value.isNotEmpty()) ctx.startForegroundService(Intent(ctx, app.hed.recorder.JobService::class.java))
+    }
+
+    private fun line(ids: List<String>) {
         failed.update { it - ids.toSet() }
         alone -= ids.toSet() // the owner asked, so it is not by itself any more
+        asked += ids
         waiting.update { w -> w + ids.filter { it !in w && it != now.value?.id } }
-        if (waiting.value.isNotEmpty()) ctx.startForegroundService(Intent(ctx, app.hed.recorder.JobService::class.java))
+    }
+
+    /** From a notification, and not from the screen. What was locked or thrown away meanwhile is left alone. */
+    fun again(ctx: Context, ids: List<String>) {
+        News.again(ctx, ids)
+        line(ids.filter { runCatching { Library.get(ctx).store.dir(Thoughts.recording(it)).let { d -> d.isFinished && d.readUser().isOpen } }.getOrDefault(false) })
     }
 
     /** Summaries, which wait in the same line. */
     fun sum(ctx: Context, id: String, kind: String? = null) {
-        if (kind != null) kinds[id] = kind
+        if (kind != null) kinds[id] = kind else kinds.remove(id)
         start(ctx, listOf(Thoughts.SUM + id))
     }
 
@@ -71,6 +95,7 @@ object Texts {
     fun cancel(id: String) {
         waiting.update { it - id }
         alone -= id
+        asked -= id
         if (now.value?.id != id) return
         cancelled = true
         now.update { it?.copy(stopping = true) }
@@ -83,12 +108,19 @@ object Texts {
         File(id.removePrefix(QUICK)).delete()
     }
 
-    fun cancelAll() {
+    /** Returns what the owner asked for and will not get. */
+    fun cancelAll(): List<String> {
+        val lost = (listOfNotNull(now.value?.id) + waiting.value).filter { it in asked }
         waiting.value = emptyList()
         alone.clear()
+        asked.clear()
         cancelled = true
         now.update { it?.copy(stopping = true) }
+        return lost
     }
+
+    /** What to show in the place where [key] would have been. */
+    fun problem(key: String, why: News.Why) = if (why != News.Why.UNKNOWN) why.text else if (key.startsWith(Thoughts.WRITE)) R.string.write_failed else if (key.startsWith(Thoughts.SUM)) R.string.sum_failed else R.string.text_failed
 
     /** What the phone put in the line by itself. When its turn comes it is left alone if it was locked or thrown away meanwhile. */
     val alone: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -102,21 +134,41 @@ object Texts {
             now.value?.id?.takeIf { voices.on && !it.startsWith(QUICK) }?.let { id -> { v: Map<String, FloatArray> -> voices.heard(library.store.dir(id), v) } }
         }) { now.value?.id?.takeIf { !it.startsWith(QUICK) }.orEmpty() }
         val phone = PhoneEngine(ctx)
+        val speeds = Speeds(ctx)
+        val still = CoroutineScope(Dispatchers.Default).launch {
+            now.collectLatest { n ->
+                if (n?.left == null) return@collectLatest
+                delay(STILL)
+                now.update { if (it == n) n.copy(left = null) else it }
+                report(n.progress)
+            }
+        }
+        fun paced(pace: Pace) = { p: Float ->
+            val left = pace.left(p, SystemClock.elapsedRealtime())
+            now.update { it?.copy(progress = p, left = left) }
+            report(p)
+        }
+        /** [seconds]: how long the recording is. Null for a file that nobody measured, and that one teaches nothing about the speed. */
+        fun Engine.hear(f: File, terms: List<Term>, draft: File?, seconds: Long?, cancelled: () -> Boolean): Transcript {
+            fun known() = (if (this === home) "home " else "phone ") + name
+            val pace = Pace(seconds?.toFloat() ?: 1f, begins) { seconds?.let { speeds[known()] } }
+            return transcribe(f, terms, draft, cancelled, paced(pace)).also { if (seconds != null) speeds.learn(known(), pace) }
+        }
         var away = false
         /** The computer first, because it is quicker. When it cannot, the phone does the same work by itself. */
-        fun listen(f: File, draft: File?, progress: (Float) -> Unit): Transcript {
+        fun listen(f: File, draft: File?, seconds: Long?): Transcript {
             val terms = Terms(ctx).all()
             val cancelled = { cancelled || stopped() }
             if (gate.active && !away) try {
                 now.update { it?.copy(home = true) }
-                return home.transcribe(f, terms, null, cancelled, progress)
+                return home.hear(f, terms, null, seconds, cancelled)
             } catch (e: Exception) {
                 if (e is CancellationException || !Model(ctx).ready) throw e
                 away = true // for the rest of this line, so not every recording waits for it
                 Log.i("HED", "not at home: ${e.javaClass.simpleName}")
-                now.update { it?.copy(home = false, progress = 0f) }
+                now.update { it?.copy(home = false, progress = 0f, left = null) }
             }
-            return phone.transcribe(f, terms, draft, cancelled, progress)
+            return phone.hear(f, terms, draft, seconds, cancelled)
         }
         try {
             while (!stopped()) {
@@ -126,13 +178,9 @@ object Texts {
                 waiting.update { it - id }
                 try {
                     if (alone.remove(id) && !runCatching { library.store.dir(Thoughts.recording(id)).readUser().isOpen }.getOrDefault(true)) continue
-                    val progress = { p: Float ->
-                        now.update { it?.copy(progress = p) }
-                        report(p)
-                    }
                     if (id.startsWith(QUICK)) {
                         val f = File(id.removePrefix(QUICK))
-                        val t = listen(f, null, progress)
+                        val t = listen(f, null, null)
                         if (f.exists()) quick.update { it + (id to t) }
                         continue
                     }
@@ -140,46 +188,61 @@ object Texts {
                         val of = Thoughts.recording(id)
                         if (!library.store.dir(of).isFinished) continue
                         now.update { it?.copy(home = true) }
-                        Thoughts.write(ctx, gate, of, app.hed.audio.Written.Kind.valueOf(id.removePrefix(Thoughts.WRITE).substringBefore(':')), { cancelled || stopped() }, progress)
+                        Thoughts.write(ctx, gate, of, app.hed.audio.Written.Kind.valueOf(id.removePrefix(Thoughts.WRITE).substringBefore(':')), { cancelled || stopped() }, paced(Pace(1f)))
                         ready.update { it + of }
+                        News.tell(ctx, listOf(id))
                         continue
                     }
                     if (id.startsWith(Thoughts.SUM)) {
                         val of = id.removePrefix(Thoughts.SUM)
                         if (!library.store.dir(of).isFinished) continue
                         now.update { it?.copy(home = true) }
-                        Thoughts.summarize(ctx, gate, of, kinds.remove(of), { cancelled || stopped() }, progress)
+                        Thoughts.summarize(ctx, gate, of, kinds[of], { cancelled || stopped() }, paced(Pace(1f)))
+                        kinds.remove(of) // not before, because it may be tried again
                         ready.update { it + of }
+                        if (library.store.dir(of).insight.exists()) News.tell(ctx, listOf(id))
                         continue
                     }
                     val d = library.store.dir(id)
                     if (!d.isFinished) continue
-                    val t = listen(File(d.dir, d.readInfo().file), d.draft, progress)
+                    val info = d.readInfo()
+                    val t = listen(File(d.dir, info.file), d.draft, info.seconds)
                     library.saveTranscript(id) { t.carry(it) }
                     ready.update { it + id }
+                    if (t.words > 0) News.tell(ctx, listOf(id)) else if (id in asked) {
+                        failed.update { it + (id to R.string.quick_silent) }
+                        News.tell(ctx, listOf(id), News.Why.SILENT)
+                    }
                     Automation.look(ctx)
                     Meanings.update(ctx)
                     // After all the transcriptions, so the computer does not change models between one and the next.
                     if (now.value?.home == true && gate.thinks && Thoughts.auto(ctx) && t.words >= Thoughts.ENOUGH) {
                         alone += Thoughts.SUM + id
+                        if (id in asked) asked += Thoughts.SUM + id
                         waiting.update { it + (Thoughts.SUM + id) }
                     }
                 } catch (_: CancellationException) {
-                } catch (_: Model.NoSpace) {
-                    failed.update { it + (id to R.string.job_no_space) }
-                } catch (_: Gate.Away) {
-                    failed.update { it + (id to R.string.home_away) }
-                } catch (_: Gate.Stranger) {
-                    failed.update { it + (id to R.string.home_stranger) }
-                } catch (_: Thoughts.Nothing) {
-                    failed.update { it + (id to R.string.write_nothing) }
+                    // Android ended the work of the night, and this one was asked for: whoever works next goes on with it.
+                    if (id in asked && stopped()) waiting.update { listOf(id) + it }
                 } catch (e: Exception) {
+                    val why = when (e) {
+                        is Model.NoSpace -> News.Why.SPACE
+                        is Gate.Away -> News.Why.AWAY
+                        is Gate.Stranger -> News.Why.STRANGER
+                        is Thoughts.Nothing -> News.Why.NOTHING
+                        is PhoneEngine.NoMemory -> News.Why.MEMORY
+                        else -> News.Why.UNKNOWN
+                    }
                     // The kind of error and the line, never what was said
-                    Log.w("HED", "text: ${e.javaClass.simpleName} ${e.message?.takeIf { it.startsWith("engine") }} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
-                    failed.update { it + (id to if (id.startsWith(Thoughts.WRITE)) R.string.write_failed else if (id.startsWith(Thoughts.SUM)) R.string.sum_failed else R.string.text_failed) }
+                    if (why == News.Why.UNKNOWN || why == News.Why.MEMORY) Log.w("HED", "text: ${e.javaClass.simpleName} ${e.message?.takeIf { it.startsWith("engine") }} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+                    failed.update { it + (id to problem(id, why)) }
+                    if (id in asked) News.tell(ctx, listOf(id), why)
+                } finally {
+                    if (id !in waiting.value) asked -= id
                 }
             }
         } finally {
+            still.cancel()
             phone.close()
             now.value = null
         }

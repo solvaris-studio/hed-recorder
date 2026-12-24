@@ -20,7 +20,7 @@ for i in $(seq 1 "$count"); do
   sleep 15
   # Android writes a permission down only after a while, so a cut may take it away.
   a shell pm grant $K android.permission.RECORD_AUDIO
-  begin() { a shell am start -n $K/app.hed.recorder.TestActivity --es action START --es test_source pattern --es profile music >/dev/null 2>&1; }
+  begin() { a shell am start -n $K/app.hed.recorder.TestActivity --es action START --es test_source pattern --es profile music --el notes_ms 40 >/dev/null 2>&1; }
   begin
   # Right after a boot the system may take its time. The cut has to come while sound is being saved, so wait for the first of it.
   begun= asked=$(date +%s%3N)

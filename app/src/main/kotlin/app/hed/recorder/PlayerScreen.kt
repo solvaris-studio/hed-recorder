@@ -5,6 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,14 +25,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,10 +42,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -62,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -83,9 +87,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hed.audio.Claim
 import app.hed.audio.Edits
 import app.hed.audio.Marker
 import app.hed.audio.Transcript
+import app.hed.audio.Word
 import app.hed.data.Library
 import app.hed.data.Recording
 import app.hed.data.Todo
@@ -94,8 +100,10 @@ import app.hed.design.Hed
 import app.hed.design.Peaks
 import app.hed.design.PlayTape
 import app.hed.design.SeekStrip
+import app.hed.design.Stop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import app.hed.design.R as D
@@ -104,49 +112,20 @@ import app.hed.design.R as D
 const val SUM_TAB = 2
 
 private val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
+private val skips = listOf(5, 10, 15, 30, 60)
 
 private fun speedText(v: Float) = (if (v % 1f == 0f) "%.0f" else if (v * 10 % 1f == 0f) "%.1f" else "%.2f").format(Locale.ROOT, v) + "×"
-
-/** Where the head is, in milliseconds. While a finger drags, the finger decides. */
-private class Head(private val id: String, private val playback: Playback, private val lengthMs: Long) {
-    val ms = mutableFloatStateOf(playback.positionMs.toFloat())
-    private var dragging = false
-    /** A finger is moving through the recording. */
-    var held by mutableStateOf(false)
-
-    fun follow() {
-        if (!dragging) ms.floatValue = playback.positionMs.toFloat().coerceIn(0f, lengthMs.toFloat())
-    }
-
-    fun drag(byMs: Float) {
-        dragging = true
-        held = true
-        ms.floatValue = (ms.floatValue + byMs).coerceIn(0f, lengthMs.toFloat())
-    }
-
-    fun drop() {
-        playback.seek(ms.floatValue.toLong())
-        dragging = false
-        held = false
-    }
-
-    fun step(byMs: Long) = go(Tuning.step(id, ms.floatValue.toLong(), byMs))
-
-    fun go(toMs: Long) {
-        ms.floatValue = toMs.toFloat().coerceIn(0f, lengthMs.toFloat())
-        playback.seek(ms.floatValue.toLong())
-        dragging = false
-    }
-}
 
 /** While a finger moves through the recording: what is being said there. Seen only, because the transcript itself is on the screen for everyone else. */
 @Composable
 private fun Said(t: Transcript, head: Head, modifier: Modifier) {
-    if (!head.held) return
     val c = Hed.colors
-    val words = remember(t) { t.paragraphs.flatMap { it.words }.filter { it.text.isNotEmpty() } }
+    // Ready before the finger comes, because there are tens of thousands of them in a few hours.
+    val words by produceState(emptyList<Word>(), t) { value = withContext(Dispatchers.Default) { t.paragraphs.flatMap { it.words }.filter { it.text.isNotEmpty() } } }
+    if (!head.held) return
     val here by remember(words, head) {
         derivedStateOf {
+            if (words.isEmpty()) return@derivedStateOf -1
             val ms = head.ms.floatValue.toInt()
             val i = words.binarySearchBy(ms) { it.from }.let { if (it < 0) -it - 2 else it }
             if (i < 0 || ms > words[i].to + 1500) -1 else i
@@ -163,6 +142,14 @@ private fun Said(t: Transcript, head: Head, modifier: Modifier) {
     )
 }
 
+/** What is read from the files of a recording, again after each change, and never what was read of the one before it. */
+@Composable
+private fun <T> reading(r: Recording, first: T, read: suspend (T) -> T): State<T> {
+    val state = remember(r.id) { mutableStateOf(first) }
+    LaunchedEffect(r.id, r.stamp) { state.value = read(state.value) }
+    return state
+}
+
 @Composable
 fun PlayerScreen(
     r: Recording, all: List<Recording>, todos: List<Todo>, playback: Playback, library: Library, actions: Actions, searched: String?, start: Int, onAsk: () -> Unit, onOpen: (Recording, Long) -> Unit, onBack: () -> Unit,
@@ -172,10 +159,17 @@ fun PlayerScreen(
     val rate = r.rate
     val length = r.seconds * 1000
     val head = remember(r.id) { Head(r.id, playback, length) }
-    val peaks by produceState(Peaks(), r.id) {
-        value = withContext(Dispatchers.IO) { Peaks().also { p -> runCatching { library.store.dir(r.id).readPeaks() }.getOrNull()?.let { p.add(it, it.size) } } }
+    // The wave, and all of it in one line
+    val sound by produceState(Peaks() to IntArray(0), r.id) {
+        value = withContext(Dispatchers.IO) {
+            val p = Peaks()
+            runCatching { library.store.dir(r.id).readPeaks() }.getOrNull()?.let { p.add(it, it.size) }
+            p to if (p.size == 0) IntArray(0) else p.overview(minOf(150, p.size))
+        }
     }
-    val markers by produceState(emptyList<Marker>(), r.id, r.stamp) { value = runCatching { library.markers(r.id) }.getOrDefault(emptyList()) }
+    val marked by reading<List<Marker>?>(r, null) { runCatching { library.markers(r.id) }.getOrDefault(emptyList()) }
+    val markers = marked.orEmpty()
+    val chapters by reading<List<Claim>?>(r, null) { library.insight(r.id)?.chapters.orEmpty() }
     val still = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     LaunchedEffect(head, playback.playing, still) {
         while (true) {
@@ -194,26 +188,36 @@ fun PlayerScreen(
             last = ms
         }
     }
+    // A finger that rests on the strip hears what is there. Not at every step of it, because in a long file each jump takes time.
+    LaunchedEffect(head.pace == null) { if (head.pace != null) snapshotFlow { head.ms.floatValue }.collectLatest { delay(120); head.rest() } }
+    var aiming by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Int?>(null) }
-    val loaded by produceState<Pair<Long, Edits>?>(null, r.id, r.stamp) { value = library.edits(r.id) }
+    val loaded by reading<Pair<Long, Edits>?>(r, null) { library.edits(r.id) }
     val frames = loaded?.first ?: (r.seconds * rate)
     val edits = loaded?.second ?: Edits()
     val removed = remember(edits, frames) { edits.removed(frames) }
+    val stops = remember(markers, chapters, edits, frames) { stopsOf(markers, chapters.orEmpty(), edits, frames, rate) }
+    // The buttons of the headphones and of the notification go to the same places.
+    LaunchedEffect(stops, marked == null || chapters == null) { if (marked != null && chapters != null) Tuning.way.value = Tuning.Way(r.id, stops) }
     var tools by rememberSaveable(r.id) { mutableStateOf(false) }
     var selection by remember(r.id) { mutableStateOf<Selection?>(null) }
-    val text by produceState<Transcript?>(null, r.id, r.stamp) { value = if (r.words > 0) library.transcript(r.id) else null }
+    // While it plays the place is saved again and again, and the stamp changes with it. A long transcript is read again only when its own file changed.
+    var written by remember(r.id) { mutableLongStateOf(0) }
+    val text by reading<Transcript?>(r, null) { before ->
+        val file = withContext(Dispatchers.IO) { library.store.dir(r.id).transcript.lastModified() }
+        if (r.words == 0) null else if (before != null && file == written) before else library.transcript(r.id).also { written = file }
+    }
     val stopped by produceState(false, r.id, Texts.now.collectAsStateWithLifecycle().value == null) { value = withContext(Dispatchers.IO) { library.store.dir(r.id).draft.exists() } }
     // Without a transcript the offer to make one comes first, unless there are markers to show.
-    var tab by rememberSaveable(r.id, r.words > 0) { mutableIntStateOf(if (start == SUM_TAB) SUM_TAB else if (r.words == 0 && r.markers > 0) 1 else 0) }
+    var tab by rememberSaveable(r.id, r.words > 0) { mutableIntStateOf(if (start == SUM_TAB) SUM_TAB else if (start != News.TEXT && r.words == 0 && r.markers > 0) 1 else 0) }
     var find by rememberSaveable(r.id) { mutableStateOf(searched) }
     // Three seconds of a voice, and then quiet again.
-    var hear by remember(r.id) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(hear, playback.playing) {
-        val end = hear ?: return@LaunchedEffect
+    LaunchedEffect(head.hush, playback.playing) {
+        val end = head.hush ?: return@LaunchedEffect
         while (playback.playing) {
             if (playback.positionMs >= end) {
                 playback.pause()
-                hear = null
+                head.hush = null
                 break
             }
             delay(50)
@@ -225,6 +229,12 @@ fun PlayerScreen(
     BackHandler(tools) { tools = false; selection = null }
     val now = { head.ms.floatValue / 1000 * Peaks.PER_SECOND }
 
+    // The same as numbers for drawing. Made once, and not each second when the clock changes.
+    val flags = remember(markers, rate) { markers.map { (it.frame * Peaks.PER_SECOND / rate).toInt() to it.text } }
+    val flagsAlong = remember(markers, rate, r.seconds) { markers.map { (it.frame.toFloat() / rate) / r.seconds.coerceAtLeast(1) } }
+    val cuts = remember(removed, rate) { removed.map { (it.from * Peaks.PER_SECOND / rate).toInt() until (it.to * Peaks.PER_SECOND / rate).toInt() } }
+    val cutsAlong = remember(removed, frames) { removed.map { it.from.toFloat() / frames..it.to.toFloat() / frames } }
+
     @Composable
     fun Wave(modifier: Modifier) = Column(modifier) {
         val loop = playback.loop
@@ -233,39 +243,43 @@ fun PlayerScreen(
         val to = if (tools) span?.let { (it.to * Peaks.PER_SECOND / rate).toInt() } else loop?.toMs?.let { (it * Peaks.PER_SECOND / 1000).toInt() }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             PlayTape(
-                peaks, now, markers.map { (it.frame * Peaks.PER_SECOND / rate).toInt() to it.text },
-                from, to,
+                sound.first, now, flags, from, to,
                 // The strip below does the same and speaks for both.
-                Modifier.fillMaxSize().clearAndSetSemantics { }, removed.map { (it.from * Peaks.PER_SECOND / rate).toInt() until (it.to * Peaks.PER_SECOND / rate).toInt() },
+                Modifier.fillMaxSize().clearAndSetSemantics { }, cuts,
                 onDrag = { head.drag(it / Peaks.PER_SECOND * 1000) }, onDragEnd = head::drop,
             ) { clock(it.toLong()) }
             text?.let { Said(it, head, Modifier.align(Alignment.TopCenter)) }
+            Aim(head, r.seconds > 600, Modifier.align(Alignment.BottomCenter))
         }
-        val columns = remember(peaks) { if (peaks.size == 0) IntArray(0) else peaks.overview(minOf(150, peaks.size)) }
         val second by remember(head) { derivedStateOf { (head.ms.floatValue / 1000).toLong() } }
         val label = stringResource(R.string.position)
         val value = stringResource(R.string.position_value, clock(second), clock(r.seconds))
         SeekStrip(
-            columns, 48.dp, { if (length == 0L) 0f else head.ms.floatValue / length }, markers.map { (it.frame.toFloat() / rate) / r.seconds.coerceAtLeast(1) },
+            sound.second, 48.dp, { if (length == 0L) 0f else head.ms.floatValue / length }, flagsAlong,
             Modifier.padding(horizontal = 20.dp).padding(top = 6.dp).semantics {
                 contentDescription = label
                 stateDescription = value
                 progressBarRangeInfo = ProgressBarRangeInfo(second.toFloat(), 0f..r.seconds.toFloat().coerceAtLeast(1f))
                 setProgress { head.go((it * 1000).toLong()); true }
             },
-            removed.map { it.from.toFloat() / frames..it.to.toFloat() / frames }, if (tools) span?.let { it.from.toFloat() / frames..it.to.toFloat() / frames } else null, { head.held = it },
+            cutsAlong, if (tools) span?.let { it.from.toFloat() / frames..it.to.toFloat() / frames } else null, { at, pace -> head.slide(at * length, pace) }, head::drop,
         ) { head.go((it * length).toLong()) }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
-                val now = if (!tools) clock(second) else { // tenths, to find the exact place
-                    val tenth by remember(head) { derivedStateOf { (head.ms.floatValue / 100).toLong() } }
-                    exact(tenth, 10)
-                }
-                Text(now, color = c.ink, style = Hed.digits.merge(MaterialTheme.typography.titleMedium))
-                Text(clock(r.seconds), color = c.soft, style = Hed.digits.merge(MaterialTheme.typography.bodyMedium))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Clock(
+                    if (!tools) clock(second) else { // tenths, to find the exact place
+                        val tenth by remember(head) { derivedStateOf { (head.ms.floatValue / 100).toLong() } }
+                        exact(tenth, 10)
+                    },
+                ) { aiming = true }
+                Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { WayBack(head) }
+                Text(clock(r.seconds), Modifier.clearAndSetSemantics { }, color = c.soft, style = Hed.digits.merge(MaterialTheme.typography.bodyMedium))
             }
         }
     }
+
+    @Composable
+    fun Buttons() = Controls(playback, head, length, stops) { actions.markers(r.id, markers + Marker(here(), null)) }
 
     @Composable
     fun Rest(modifier: Modifier) = Column(modifier) {
@@ -275,34 +289,33 @@ fun PlayerScreen(
         )
         if (tools) {
             EditTools(edits, frames, rate, selection, { selection = it }, here, { actions.edits(r.id, it) }, { actions.level(r.id) }, { head.go(it * 1000 / rate) }, Modifier.weight(1f))
-            Controls(playback, head) { actions.markers(r.id, markers + Marker(here(), null)) }
+            Buttons()
             return@Column
         }
         if (r.keptSeconds != r.seconds) Text(
             stringResource(R.string.edited_length, clock(r.keptSeconds)), Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium,
         )
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Tab(tab == 0, stringResource(R.string.text)) { tab = 0 }
-            Tab(tab == SUM_TAB, stringResource(R.string.sum)) { tab = SUM_TAB }
-            Tab(tab == 1, if (markers.isEmpty()) stringResource(R.string.marker_tab) else stringResource(R.string.marker_tab_count, markers.size)) { tab = 1 }
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Tab(tab == 0, stringResource(R.string.text)) { tab = 0 }
+                Tab(tab == SUM_TAB, stringResource(R.string.sum)) { tab = SUM_TAB }
+                Tab(tab == 1, if (markers.isEmpty()) stringResource(R.string.marker_tab) else stringResource(R.string.marker_tab_count, markers.size)) { tab = 1 }
+            }
+            if (r.words > 0) IconButton({ tab = 0; find = find ?: "" }) { Icon(painterResource(D.drawable.ic_search), stringResource(R.string.find_open)) }
         }
         if (tab == 0) {
             val t = text
             if (t != null) TextTab(
                 r, t, edits, frames, playback.playing, { head.ms.floatValue }, find, { find = it }, actions,
-                onGo = { head.go(it.toLong()); playback.open(r, ctx.titleOf(r), play = true) }, onHear = { from, to -> head.go(from.toLong()); playback.open(r, ctx.titleOf(r), play = true); hear = to }, Modifier.weight(1f),
+                onGo = { head.go(it.toLong()); playback.open(r, ctx.titleOf(r), play = true) }, onHear = { from, to -> head.go(from.toLong()); playback.open(r, ctx.titleOf(r), play = true); head.hush = to }, Modifier.weight(1f),
             ) else if (r.words == 0) NoText(r, stopped, actions, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-            Controls(playback, head) { actions.markers(r.id, markers + Marker(here(), null)) }
+            Buttons()
             return@Column
         }
         if (tab == SUM_TAB) {
             SumTab(r, all, todos, library, actions, onAsk, { head.go(it.toLong()); playback.open(r, ctx.titleOf(r), play = true) }, onOpen, Modifier.weight(1f))
-            Controls(playback, head) { actions.markers(r.id, markers + Marker(here(), null)) }
+            Buttons()
             return@Column
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(playback.skipSilence, { playback.changeSkipSilence(!playback.skipSilence) }, { Text(stringResource(R.string.skip_silence), style = MaterialTheme.typography.bodyMedium) })
-            LoopChip(playback, head, length)
         }
         if (markers.isEmpty()) Text(stringResource(R.string.no_markers), Modifier.weight(1f).padding(horizontal = 20.dp, vertical = 12.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
         else LazyColumn(Modifier.weight(1f)) {
@@ -322,7 +335,7 @@ fun PlayerScreen(
                 }
             }
         }
-        Controls(playback, head) { actions.markers(r.id, markers + Marker(here(), null)) }
+        Buttons()
     }
 
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
@@ -330,7 +343,7 @@ fun PlayerScreen(
             edits, { tools = false; selection = null }, { actions.edits(r.id, edits - edits.ops.last { it.type != Op.Type.HIDE }) },
             onSplit = { actions.split(r, here(), edits) }, onSaveNew = { actions.saveNew(r, edits) }, onExport = { actions.dialog = Ask.Export(listOf(r)) },
             onOriginal = { selection = null; actions.edits(r.id, Edits(edits.ops.filter { it.type == Op.Type.HIDE })) },
-        ) else Bar(r, actions, onBack, onFind = if (r.words > 0) ({ tab = 0; find = find ?: "" }) else null) { playback.changeLoop(null); tools = true }
+        ) else Bar(r, actions, onBack) { playback.changeLoop(null); tools = true }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val high = maxHeight
             if (maxWidth > maxHeight && (maxHeight < 520.dp || maxWidth > 840.dp)) Row(Modifier.fillMaxSize()) {
@@ -344,6 +357,7 @@ fun PlayerScreen(
             }
         }
     }
+    if (aiming) TimeSheet(length, { aiming = false }, head::go)
     editing?.let { i ->
         val m = markers.getOrNull(i) ?: return@let
         TextDialog(stringResource(R.string.marker_edit), m.text.orEmpty(), stringResource(R.string.marker_text), { editing = null }) { text ->
@@ -353,38 +367,40 @@ fun PlayerScreen(
 }
 
 @Composable
-private fun Bar(r: Recording, actions: Actions, onBack: () -> Unit, onFind: (() -> Unit)?, onEdit: () -> Unit) {
+private fun Bar(r: Recording, actions: Actions, onBack: () -> Unit, onEdit: () -> Unit) {
     val ctx = LocalContext.current
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     val ids = listOf(r.id)
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) { Icon(painterResource(D.drawable.ic_back), stringResource(R.string.back)) }
         Column(Modifier.weight(1f).clip(Hed.buttonShape).clickable(onClickLabel = stringResource(R.string.rename)) { actions.dialog = Ask.Rename(r) }.padding(horizontal = 6.dp, vertical = 4.dp)) {
             Text(ctx.titleOf(r), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(ctx.dateOf(r), color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val date = ctx.dateOf(r)
+            Text(ctx.shortDateOf(r), Modifier.semantics { contentDescription = date }, color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (onFind != null) IconButton(onFind) { Icon(painterResource(D.drawable.ic_search), stringResource(R.string.find_open)) }
         IconButton({ actions.favorite(ids, !r.favorite) }) {
             Icon(painterResource(if (r.favorite) D.drawable.ic_star_on else D.drawable.ic_star), stringResource(if (r.favorite) R.string.favorite_remove else R.string.favorite_add), tint = if (r.favorite) Hed.colors.mark else Hed.colors.ink)
         }
-        Box {
-            IconButton({ open = true }) { Icon(painterResource(D.drawable.ic_more), stringResource(R.string.more)) }
-            DropdownMenu(open, { open = false }) {
-                @Composable
-                fun Entry(icon: Int, text: Int, onClick: () -> Unit) = DropdownMenuItem({ Text(stringResource(text)) }, { open = false; onClick() }, leadingIcon = { Icon(painterResource(icon), null) })
-                Entry(D.drawable.ic_share, R.string.share) { actions.share(listOf(r)) }
-                Entry(D.drawable.ic_cut, R.string.edit, onEdit)
-                Entry(D.drawable.ic_import, R.string.export) { actions.dialog = Ask.Export(listOf(r)) }
-                if (r.words > 0) Entry(D.drawable.ic_text, R.string.export_text) { actions.dialog = Ask.ExportText(listOf(r)) }
-                Entry(D.drawable.ic_text, if (r.words > 0) R.string.text_again else R.string.text_start) { actions.transcribe(ids) }
-                Entry(D.drawable.ic_edit, R.string.rename) { actions.dialog = Ask.Rename(r) }
-                Entry(D.drawable.ic_folder, R.string.folder) { actions.dialog = Ask.Folder(listOf(r)) }
-                Entry(D.drawable.ic_tag, R.string.tags) { actions.dialog = Ask.Tags(listOf(r)) }
-                if (r.locked) Entry(D.drawable.ic_lock, R.string.lock_remove) { actions.lock(ids, false) } else Entry(D.drawable.ic_lock, R.string.lock) { actions.dialog = Ask.Lock(listOf(r)) }
-                Entry(D.drawable.ic_check, R.string.details) { actions.dialog = Ask.Details(r) }
-                Entry(D.drawable.ic_trash, R.string.trash_move) { onBack(); actions.trash(ids) }
-            }
-        }
+        IconButton({ actions.share(listOf(r)) }) { Icon(painterResource(D.drawable.ic_share), stringResource(R.string.share)) }
+        IconButton({ open = true }) { Icon(painterResource(D.drawable.ic_more), stringResource(R.string.more)) }
+    }
+    if (open) Sheet(ctx.titleOf(r), { open = false }) {
+        @Composable
+        fun Entry(icon: Int, text: Int, onClick: () -> Unit) = Act(icon, stringResource(text)) { open = false; onClick() }
+        Part(R.string.group_export)
+        Entry(D.drawable.ic_import, R.string.export) { actions.dialog = Ask.Export(listOf(r)) }
+        if (r.words > 0) Entry(D.drawable.ic_text, R.string.export_text) { actions.dialog = Ask.ExportText(listOf(r)) }
+        Part(R.string.group_order)
+        Entry(D.drawable.ic_edit, R.string.rename) { actions.dialog = Ask.Rename(r) }
+        Entry(D.drawable.ic_folder, R.string.folder) { actions.dialog = Ask.Folder(listOf(r)) }
+        Entry(D.drawable.ic_tag, R.string.tags) { actions.dialog = Ask.Tags(listOf(r)) }
+        if (r.locked) Entry(D.drawable.ic_lock, R.string.lock_remove) { actions.lock(ids, false) } else Entry(D.drawable.ic_lock, R.string.lock) { actions.dialog = Ask.Lock(listOf(r)) }
+        Part(R.string.group_work)
+        Entry(D.drawable.ic_cut, R.string.edit, onEdit)
+        Entry(D.drawable.ic_text, if (r.words > 0) R.string.text_again else R.string.text_start) { actions.transcribe(ids) }
+        Entry(D.drawable.ic_info, R.string.details) { actions.dialog = Ask.Details(r) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Hed.colors.deck)
+        Act(D.drawable.ic_trash, stringResource(R.string.trash_move), tint = Hed.colors.rec) { open = false; onBack(); actions.trash(ids) }
     }
 }
 
@@ -399,57 +415,70 @@ private fun Tab(chosen: Boolean, text: String, onClick: () -> Unit) {
 }
 
 /** First press: from here. Second: up to here. Third: off. */
-@Composable
-private fun LoopChip(playback: Playback, head: Head, length: Long) {
+private fun loop(playback: Playback, head: Head, length: Long) {
     val loop = playback.loop
-    val text = when {
-        loop == null -> R.string.loop_from
-        loop.toMs == null -> R.string.loop_to
-        else -> R.string.loop_off
+    val at = head.ms.floatValue.toLong()
+    when {
+        loop == null -> playback.changeLoop(Tuning.Loop(at, null))
+        loop.toMs != null -> playback.changeLoop(null)
+        // Too short to hear, or backwards: start again from here.
+        at < loop.fromMs + 300 -> playback.changeLoop(Tuning.Loop(at, null))
+        else -> {
+            playback.changeLoop(Tuning.Loop(loop.fromMs, minOf(at, length - 100)))
+            head.put(loop.fromMs)
+        }
     }
-    FilterChip(
-        loop != null,
-        {
-            val at = head.ms.floatValue.toLong()
-            when {
-                loop == null -> playback.changeLoop(Tuning.Loop(at, null))
-                loop.toMs != null -> playback.changeLoop(null)
-                // Too short to hear, or backwards: start again from here.
-                at < loop.fromMs + 300 -> playback.changeLoop(Tuning.Loop(at, null))
-                else -> {
-                    playback.changeLoop(Tuning.Loop(loop.fromMs, minOf(at, length - 100)))
-                    head.go(loop.fromMs)
-                }
-            }
-        },
-        { Text(stringResource(text), style = MaterialTheme.typography.bodyMedium) },
-    )
 }
 
 /** Left to right in every language, like the time axis. */
 @Composable
-private fun Controls(playback: Playback, head: Head, onMark: () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Side(D.drawable.ic_flag, stringResource(R.string.marker), stringResource(R.string.marker), onMark)
-        Side(D.drawable.ic_back_10, "10", stringResource(R.string.back_10)) { head.step(-10_000) }
-        Button(
-            playback::toggle, Modifier.weight(1.5f).defaultMinSize(minHeight = 72.dp).widthIn(max = 220.dp), shape = Hed.buttonShape,
-            colors = ButtonDefaults.buttonColors(Hed.colors.tape, Hed.colors.background),
-        ) {
-            Icon(painterResource(if (playback.playing) D.drawable.ic_pause else D.drawable.ic_play), stringResource(if (playback.playing) R.string.pause else R.string.play), Modifier.size(30.dp))
+private fun Controls(playback: Playback, head: Head, length: Long, stops: List<Stop>, onMark: () -> Unit) {
+    var speed by remember { mutableStateOf(false) }
+    var skip by remember { mutableStateOf(false) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // A loop that was begun ends with a tap here, wherever the owner is in the meantime.
+        playback.loop?.let { l -> FilterChip(true, { loop(playback, head, length) }, { Text(stringResource(if (l.toMs == null) R.string.loop_to else R.string.loop_off), style = MaterialTheme.typography.bodyMedium) }) }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            // The beginning alone is not a place to look for.
+            if (stops.any { it.ms > 1_000 }) Hops(stops, head, playback.speed)
+            Row(
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val by = playback.skip
+                val choose = stringResource(R.string.skip_choose)
+                Side(D.drawable.ic_flag, stringResource(R.string.marker), stringResource(R.string.marker), onClick = onMark)
+                Side(D.drawable.ic_back_10, "$by", pluralStringResource(R.plurals.skip_back, by, by), choose, { skip = true }) { head.step(-by * 1000L) }
+                Button(
+                    playback::toggle, Modifier.weight(1.5f).defaultMinSize(minHeight = 72.dp).widthIn(max = 220.dp), shape = Hed.buttonShape,
+                    colors = ButtonDefaults.buttonColors(Hed.colors.tape, Hed.colors.background),
+                ) {
+                    Icon(painterResource(if (playback.playing) D.drawable.ic_pause else D.drawable.ic_play), stringResource(if (playback.playing) R.string.pause else R.string.play), Modifier.size(30.dp))
+                }
+                Side(D.drawable.ic_forward_10, "$by", pluralStringResource(R.plurals.skip_forward, by, by), choose, { skip = true }) { head.step(by * 1000L) }
+                Speed(playback) { speed = true }
+            }
         }
-        Side(D.drawable.ic_forward_10, "10", stringResource(R.string.forward_10)) { head.step(10_000) }
-        Speed(playback)
+    }
+    @Composable
+    fun Skips(onPicked: () -> Unit = {}) = Chips(skips, { it == playback.skip }, { "$it" }, one = stringResource(R.string.skip_title)) { playback.changeSkip(it); onPicked() }
+    if (skip) Sheet(stringResource(R.string.skip_title), { skip = false }) { Skips { skip = false } }
+    if (speed) Sheet(stringResource(R.string.speed_title), { speed = false }) {
+        Chips(speeds, { it == playback.speed }, { speedText(it) }, one = stringResource(R.string.speed)) { playback.changeSpeed(it) }
+        Part(R.string.skip_title)
+        Skips()
+        Option(playback.skipSilence, stringResource(R.string.skip_silence), stringResource(R.string.skip_silence_about)) { playback.changeSkipSilence(it) }
+        Act(D.drawable.ic_restore, stringResource(playback.loop.let { if (it == null) R.string.loop_from else if (it.toMs == null) R.string.loop_to else R.string.loop_off }), stringResource(R.string.loop_about)) {
+            speed = false
+            loop(playback, head, length)
+        }
     }
 }
 
 @Composable
-private fun RowScope.Side(icon: Int, text: String, description: String, onClick: () -> Unit) {
+private fun RowScope.Side(icon: Int, text: String, description: String, longLabel: String? = null, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     Column(
-        Modifier.weight(1f).clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) { contentDescription = description }
+        Modifier.weight(1f).clip(Hed.buttonShape).combinedClickable(role = Role.Button, onLongClickLabel = longLabel, onLongClick = onLong, onClick = onClick).semantics(mergeDescendants = true) { contentDescription = description }
             .defaultMinSize(minHeight = 64.dp).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
@@ -461,23 +490,12 @@ private fun RowScope.Side(icon: Int, text: String, description: String, onClick:
     }
 }
 
+/** What it plays at now, and the way to everything about how it plays. */
 @Composable
-private fun RowScope.Speed(playback: Playback) {
-    var open by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.speed)
-    Box(Modifier.weight(1f)) {
-        Box(
-            Modifier.fillMaxWidth().clip(Hed.buttonShape).clickable(role = Role.Button) { open = true }.defaultMinSize(minHeight = 64.dp)
-                .semantics(mergeDescendants = true) { contentDescription = label },
-            contentAlignment = Alignment.Center,
-        ) { Text(speedText(playback.speed), color = Hed.colors.ink, style = Hed.digits.merge(MaterialTheme.typography.titleMedium), maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 17.sp)) }
-        DropdownMenu(open, { open = false }) {
-            speeds.forEach { v ->
-                DropdownMenuItem(
-                    { Text(speedText(v), style = Hed.digits.merge(MaterialTheme.typography.bodyLarge)) }, { playback.changeSpeed(v); open = false },
-                    trailingIcon = { if (v == playback.speed) Icon(painterResource(D.drawable.ic_check), null) },
-                )
-            }
-        }
-    }
+private fun RowScope.Speed(playback: Playback, onOpen: () -> Unit) {
+    val label = stringResource(R.string.speed_title)
+    Box(
+        Modifier.weight(1f).clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 64.dp).semantics(mergeDescendants = true) { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Text(speedText(playback.speed), color = Hed.colors.ink, style = Hed.digits.merge(MaterialTheme.typography.titleMedium), maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 17.sp)) }
 }

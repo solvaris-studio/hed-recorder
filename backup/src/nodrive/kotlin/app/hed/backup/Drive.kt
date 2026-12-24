@@ -11,7 +11,7 @@ class Drive(@Suppress("unused") private val ctx: Context) {
 
     fun question(): IntentSender? = throw NotSetUp()
     fun agreed(@Suppress("unused") answer: Intent?): Boolean = false
-    fun place(before: () -> Unit = {}) = DrivePlace { _, _, _, _ -> before(); throw Place.Refused(Place.Why.STRANGER) }
+    fun place(@Suppress("unused") cancelled: () -> Boolean = { false }, before: () -> Unit = {}) = DrivePlace { before(); throw Place.Refused(Place.Why.STRANGER) }
     fun leave(): Boolean = true
 
     companion object {

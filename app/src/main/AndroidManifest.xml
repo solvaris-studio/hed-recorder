@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- For the computer at home that the owner paired, the addresses the owner approved for a rule, and the project page when the owner taps to bring a model or to look for a newer version. Every connection goes through Gate, which allows no other address. -->
+    <!-- For the computer at home that the owner paired, the places the owner added for the backup, the addresses the owner approved for a rule, and the project page when the owner taps to bring a model or to look for a newer version. Every connection goes through Gate, which allows no other address. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Asked for only while pairing. -->
+    <!-- Asked for only while pairing with the computer at home, or for a backup server at home. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- For the rules. It tells whether there is Wi-Fi, and opens nothing. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

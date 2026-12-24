@@ -9,6 +9,7 @@ import app.hed.audio.rightToLeft
 import app.hed.audio.said
 import app.hed.data.Library
 import app.hed.data.Recording
+import app.hed.text.Ended
 import app.hed.text.Gate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,12 +30,12 @@ import java.util.concurrent.CancellationException
  */
 object Thoughts {
     /** Before the name of a recording that waits for its summary, in the same line as the transcriptions. */
-    const val SUM = "sum:"
+    const val SUM = Ended.SUM
     /** Before the kind of text and the name of the recording it is made from. */
-    const val WRITE = "write:"
+    const val WRITE = Ended.WRITE
     fun writeKey(id: String, kind: Written.Kind) = "$WRITE${kind.name}:$id"
     /** The recording that something in the line of texts is about. */
-    fun recording(key: String) = key.removePrefix(SUM).let { if (it.startsWith(WRITE)) it.substringAfterLast(':') else it }
+    fun recording(key: String) = Ended.recording(key)
     /** There was nothing to write from. */
     class Nothing : java.io.IOException("write: nothing")
 

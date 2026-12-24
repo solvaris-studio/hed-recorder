@@ -1,7 +1,9 @@
 package app.hed.text
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Base64
 import app.hed.audio.Closed
 import app.hed.audio.Safe
@@ -16,13 +18,8 @@ import java.net.Proxy
 import java.net.URI
 import java.net.URL
 import java.net.URLDecoder
-import java.security.MessageDigest
-import java.security.cert.CertificateException
-import java.security.cert.X509Certificate
 import java.util.concurrent.CancellationException
 import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SSLContext
-import javax.net.ssl.X509TrustManager
 
 /** The computer at home, as its code described it: where it is, the fingerprint of its certificate, and the secret that lets this phone in. In a code that was just scanned the secret works once. */
 data class Pairing(val name: String, val hosts: List<String>, val port: Int, val print: String, val secret: String) {
@@ -56,7 +53,7 @@ data class Pairing(val name: String, val hosts: List<String>, val port: Int, val
 data class Sent(val at: Long, val what: String, val to: String, val bytes: Long, val text: Boolean = false, val backup: Boolean = false)
 
 /**
- * The only place in the app that opens a connection. It goes to the computer the owner paired, inside the home network, to the backup they turned on,
+ * The only place in the app that opens a connection. It goes to the computer the owner paired, inside the home network, to the places they chose for a backup,
  * and to addresses they approved one by one for a rule. Those get text and never sound.
  * It also fetches the models and asks for a newer version, from the page of this project and only on a tap. Nothing leaves then.
  * Whatever leaves is written down first.
@@ -71,6 +68,12 @@ class Gate(private val ctx: Context) {
 
     /** It answered, and said no. */
     class Refused(val code: Int) : IOException("home: $code")
+    /** The certificate is not one that the phone trusts, or not the one the owner approved. [clock]: it begins only in the future, so the date of the phone is probably wrong. */
+    class Untrusted(val clock: Boolean) : IOException("gate: not trusted")
+    /** Android 17: the owner did not let the app talk to devices at home. */
+    class NotAllowed : IOException("gate: no permission")
+    /** The address is inside a home, and the owner did not say that this server is. */
+    class Inside : IOException("gate: inside a home")
 
     private val safe = Safe(KEY)
     private val prefs = ctx.getSharedPreferences("home", Context.MODE_PRIVATE)
@@ -213,6 +216,9 @@ class Gate(private val ctx: Context) {
         Steady(file.bytes, go = { if (cancelled()) throw java.util.concurrent.CancellationException(); if (net.activeNetwork != null && !free(net)) throw NotWifi() }) { asset(file.url, it, file.bytes) }.use { take(it, file.bytes) }
     }
 
+    /** Android 17 asks the owner before an app may talk to other devices at home. */
+    private fun nearby() = Build.VERSION.SDK_INT < 37 || ctx.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+
     /** Mobile data can be without a limit too, and still is not what the owner was told. */
     private fun free(net: android.net.ConnectivityManager) = !net.isActiveNetworkMetered && net.getNetworkCapabilities(net.activeNetwork).let {
         it == null || it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
@@ -266,71 +272,39 @@ class Gate(private val ctx: Context) {
         runCatching { JSONObject(l).let { Sent(it.getLong("at"), it.getString("what"), it.getString("to"), it.getLong("bytes"), it.optBoolean("text"), it.optBoolean("backup")) } }.getOrNull()
     }.asReversed()
 
+    private var shelf: Pair<Pairing, Door>? = null
+
     /**
      * One request about the backup that the computer keeps. Whoever sends a recording this way calls [note] once before it.
      * [data] is already closed, unless the owner did not want that.
      */
-    fun shelf(method: String, path: String, data: ByteArray? = null, sha: String? = null): ByteArray {
+    fun shelf(method: String, path: String, data: ByteArray? = null, sha: String? = null, cancelled: () -> Boolean = { false }): ByteArray {
         val p = home ?: throw Away()
-        var open: HttpsURLConnection? = null
-        try {
-            val c = connect(p, "/shelf$path") {
-                open = it
-                it.requestMethod = method
-                if (sha != null) it.setRequestProperty("X-Sha", sha)
-                if (data != null) {
-                    it.doOutput = true
-                    it.setFixedLengthStreamingMode(data.size)
-                }
-            }
-            if (data != null) {
-                c.outputStream.use { it.write(data) }
-                answer(c)
-            }
-            val size = c.contentLengthLong
-            if (size > MOST) throw IOException("home: too much")
-            // The end of a broken connection may look like the end of the file.
-            return c.inputStream.use { it.readBytes() }.also { if (it.size.toLong() != size) throw IOException("home: cut") }
-        } catch (e: Stranger) {
-            throw e
-        } catch (e: Refused) {
+        val door = shelf?.takeIf { it.first == p }?.second ?: Door(Paired(p), ::nearby, { if (atHome(it)) Where.HOME else Where.NEVER }).also { shelf = p to it }
+        val r = try {
+            door(Ask(method, "https://${Door.HOME}:${p.port}/shelf$path", mapOf("Authorization" to "Bearer ${p.secret}") + if (sha == null) emptyMap() else mapOf("X-Sha" to sha), data), cancelled)
+        } catch (e: NotAllowed) {
             throw e
         } catch (e: IOException) {
-            throw if (e is Away) e else Away(e)
-        } finally {
-            open?.disconnect()
+            throw Away(e)
         }
+        return when (r.code) { 200 -> r.body; 401 -> throw Stranger(); else -> throw Refused(r.code) }
     }
 
-    class Reply(val code: Int, val body: ByteArray, val headers: Map<String, String>)
+    /** The way to a place that keeps a backup, and to nowhere else. Whoever sends a recording this way calls [note] once before it. */
+    fun door(to: To, cancelled: () -> Boolean = { false }): (Ask) -> Reply = Door(to, ::nearby).let { d -> { ask -> d(ask, cancelled) } }
 
-    /** One request to the backup in the cloud, for whoever has the [permission] the owner gave. No other address is possible, and nobody is sent on to one. */
-    fun cloud(permission: String, method: String, url: String, headers: Map<String, String>, data: ByteArray?): Reply {
-        if (!inCloud(url)) throw Blocked()
-        val c = URL(url).openConnection() as HttpsURLConnection
-        try {
-            c.requestMethod = method
-            c.instanceFollowRedirects = false
-            c.useCaches = false
-            c.connectTimeout = 10_000
-            c.readTimeout = 60_000
-            headers.forEach(c::setRequestProperty)
-            c.setRequestProperty("Authorization", "Bearer $permission")
-            if (data != null) {
-                c.doOutput = true
-                c.setFixedLengthStreamingMode(data.size)
-                c.outputStream.use { it.write(data) }
-            }
-            val code = c.responseCode
-            val size = c.contentLengthLong
-            if (size > MOST) throw IOException("cloud: too much")
-            val body = (if (code < 400) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
-            if (size >= 0 && size != body.size.toLong()) throw IOException("cloud: cut")
-            return Reply(code, body, c.headerFields.filterKeys { it != null }.mapValues { it.value.first() })
-        } finally {
-            c.disconnect()
-        }
-    }
+    /** The fingerprint of the certificate that a server shows, for the owner to compare. The server gets nothing. */
+    fun print(site: Site, cancelled: () -> Boolean = { false }): String = Door(site, ::nearby).print(cancelled)
+
+    private val signs = ctx.getSharedPreferences("places", Context.MODE_PRIVATE)
+    private val signSafe = Safe("places")
+
+    /** What signs in to one place, closed. */
+    fun keep(id: String, what: Map<String, String>) = signs.edit().putString(id, signSafe.seal(JSONObject(what).toString())).apply()
+    /** Null when there is nothing, or when it came from another phone and cannot be opened here. */
+    fun kept(id: String): Map<String, String>? = signs.getString(id, null)?.let { s -> runCatching { JSONObject(signSafe.open(s)).let { o -> o.keys().asSequence().associateWith(o::getString) } }.getOrNull() }
+    fun drop(id: String) = signs.edit().remove(id).apply()
 
     /** An address that the owner approved for a rule. Rules know only the [id], so the address, which often has a secret in it, stays closed in here. */
     data class Hook(val id: String, val host: String, /** The owner also agreed that what was said is sent there. */ val text: Boolean)
@@ -378,11 +352,11 @@ class Gate(private val ctx: Context) {
 
     private fun connect(p: Pairing, path: String, prepare: (HttpsURLConnection) -> Unit): HttpsURLConnection {
         var last: Exception? = null
-        for (a in addresses(p)) {
+        for (a in Door.addresses(p).filter(::atHome)) {
             // Straight to the address that was checked, so a name cannot lead elsewhere in between, and never through a proxy.
             val at = if (a is Inet4Address) a.hostAddress else "[${a.hostAddress}]"
             val c = URL("https://$at:${p.port}$path").openConnection(Proxy.NO_PROXY) as HttpsURLConnection
-            c.sslSocketFactory = only(p.print)
+            c.sslSocketFactory = Door.secure(Door.only(p.print), "TLSv1.3")
             c.setHostnameVerifier { _, _ -> true } // the certificate itself was compared, which says more than a name
             c.instanceFollowRedirects = false
             c.useCaches = false
@@ -409,25 +383,8 @@ class Gate(private val ctx: Context) {
         else -> throw Refused(code)
     }
 
-    private fun addresses(p: Pairing): List<InetAddress> = p.hosts.asSequence().flatMap { h -> runCatching { InetAddress.getAllByName(h).toList() }.getOrDefault(emptyList()) }.filter(::atHome).distinct().toList()
-
-    /** Accepts exactly one certificate, the one whose fingerprint was in the code. */
-    @SuppressLint("CustomX509TrustManager")
-    private fun only(print: String) = SSLContext.getInstance("TLSv1.3").apply {
-        init(null, arrayOf(object : X509TrustManager {
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-                val here = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded).joinToString("") { "%02x".format(it) }
-                if (here != print) throw CertificateException("another computer")
-            }
-
-            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = throw CertificateException()
-            override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
-        }), null)
-    }.socketFactory
-
     companion object {
         private const val KEY = "home"
-        private const val MOST = 80L shl 20
         private val lock = Any()
 
         /** A whole https address, with no name and password in it. Null for anything else. */
@@ -453,11 +410,6 @@ class Gate(private val ctx: Context) {
                 c.disconnect()
             }
         }
-
-        /** The files of Google Drive, and nothing else of Google or of anybody. */
-        fun inCloud(url: String): Boolean = runCatching { URI(url) }.getOrNull()?.let { u ->
-            u.scheme == "https" && u.rawAuthority == "www.googleapis.com" && u.normalize().rawPath.let { it.startsWith("/drive/v3/files") || it.startsWith("/upload/drive/v3/files") } && "%2" !in u.rawPath && ".." !in u.rawPath
-        } ?: false
 
         /** Addresses that exist only inside a home or an office. Nothing on the internet has one. */
         fun atHome(a: InetAddress): Boolean = a is Inet4Address && a.isSiteLocalAddress || a.address.size == 16 && a.address[0].toInt() and 0xfe == 0xfc

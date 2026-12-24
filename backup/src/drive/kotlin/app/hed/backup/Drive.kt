@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import app.hed.text.Gate
+import app.hed.text.Service
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
@@ -49,23 +50,25 @@ class Drive(ctx: Context) {
     /** What the owner answered. */
     fun agreed(answer: Intent?): Boolean = runCatching { client.getAuthorizationResultFromIntent(answer) }.getOrNull()?.accessToken?.also { token = it } != null
 
-    private fun permission(): String = token ?: authorize().let { r ->
-        // Nobody is there to answer, so it waits until the owner opens the backup screen.
-        (if (r.hasResolution()) null else r.accessToken) ?: throw Place.Refused(Place.Why.STRANGER)
-    }.also { token = it }
+    /**
+     * Nobody is there to answer a question, so whatever only the owner can solve is a reason of its own, and is told at once. It is not taken for a place that does not answer.
+     * While the project at Google is only in testing, it comes to that every seven days.
+     */
+    private fun permission(): String = token ?: (try { authorize().let { if (it.hasResolution()) null else it.accessToken } } catch (_: NotSetUp) { null })?.also { token = it } ?: throw Place.Refused(Place.Why.STRANGER)
+
+    /** The hour is over, or the owner took the permission back. Google keeps the old one until it is told. */
+    private fun renew(old: String?): String {
+        if (old != null) {
+            runCatching { wait(client.clearToken(ClearTokenRequest.builder().setToken(old).build())) }
+            token = null
+        }
+        return permission()
+    }
 
     /** [before]: called before everything that is sent, and may refuse. */
-    fun place(before: () -> Unit = {}) = DrivePlace { method, url, headers, body ->
-        before()
-        fun once() = gate.cloud(permission(), method, url, headers, body)
-        var r = once()
-        if (r.code == 401) {
-            // The hour is over, or the owner took the permission back.
-            token?.let { t -> runCatching { wait(client.clearToken(ClearTokenRequest.builder().setToken(t).build())) } }
-            token = null
-            r = once()
-        }
-        DrivePlace.Answer(r.code, r.body, r.headers)
+    fun place(cancelled: () -> Boolean = { false }, before: () -> Unit = {}): DrivePlace {
+        val permit = Permit(line(gate.door(Service.DRIVE, cancelled), { "" }, { _, _ -> }).ask, ::renew)
+        return DrivePlace { before(); permit.send(it) }
     }
 
     /** Gives the permission back. The files stay, and the owner can delete them in Drive. False when it did not work, and then only the owner can, in their account. */

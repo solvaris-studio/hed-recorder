@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of the backup: how it is doing, the places it goes to, adding one, and bringing back. -->
+<resources>
+    <!-- How it is doing, in one sentence -->
+    <plurals name="backup_there">
+        <item quantity="one">Everything is backed up in %d place</item>
+        <item quantity="other">Everything is backed up in %d places</item>
+    </plurals>
+    <string name="backup_first">The first backup has not finished yet</string>
+    <string name="backup_needs_one">⁨%1$s⁩: %2$s</string>
+    <string name="backup_needs">These need attention: %1$s</string>
+    <string name="backup_see">One of the backup places needs attention. The backup screen says what to do.</string>
+    <string name="backup_wifi">Part of the backup is waiting for a connection that costs nothing, like Wi-Fi.</string>
+
+    <string name="backup_to">Where it goes</string>
+    <string name="backup_add">Add a place</string>
+    <string name="backup_how">When and how</string>
+    <string name="backup_alone">The backup runs by itself</string>
+    <string name="backup_alone_about">About once an hour, and soon after a new recording. When nothing is new, nothing is sent.</string>
+    <string name="backup_bring">Restore recordings</string>
+    <string name="backup_from">From ⁨%1$s⁩</string>
+    <string name="backup_from_any">Choose where to restore from</string>
+    <string name="backup_from_any_about">The computer at home, a folder, or a service that has the backup. Also when backup is off.</string>
+
+    <!-- The sorts of places, and for whom each of them is -->
+    <string name="add_home">The computer at home</string>
+    <string name="add_home_about">For a computer that stays on. The files never leave your home.</string>
+    <string name="add_folder">A folder or a memory card</string>
+    <string name="add_folder_about">For a copy you can hold, also on a drive connected to the phone</string>
+    <string name="add_dropbox">Dropbox</string>
+    <string name="add_dropbox_about">If you already have an account. Hed sees only one folder of its own there.</string>
+    <string name="add_drive_about">If you already have a Google Account. Hed sees only the files it saved there itself.</string>
+    <string name="add_nextcloud">Nextcloud</string>
+    <string name="add_nextcloud_about">If you have a Nextcloud server, at home or with a provider</string>
+    <string name="add_dav">Another WebDAV server</string>
+    <string name="add_dav_about">For a file server at home, or an account with a service like ⁨Koofr⁩ or ⁨pCloud⁩</string>
+    <string name="add_s3">S3 storage</string>
+    <string name="add_s3_about">For a large backup, paid by size: ⁨Backblaze B2⁩, ⁨Cloudflare R2⁩, ⁨Wasabi⁩, ⁨Amazon⁩, or your own server</string>
+
+    <!-- Why a place has no new backup, and what to do about it. The first is always the name of the place. -->
+    <string name="place_sign_in">⁨%1$s⁩ does not accept the user name or password. Many services need a separate app password, made in the account settings.</string>
+    <string name="place_sign_key">⁨%1$s⁩ does not accept the key. Check both parts, and that it may read, write, delete and list.</string>
+    <string name="place_sign_again">The password or key does not move to a new phone. It has to be typed again.</string>
+    <string name="place_allow_again">The connection to ⁨%1$s⁩ has to be approved again.</string>
+    <string name="place_code">The code does not fit, ran out or was used already. Open the Dropbox page again and copy a new code.</string>
+    <string name="place_no_folder">The backup folder cannot be opened or made. Check its name and the permissions.</string>
+    <string name="place_no_bucket">There is no bucket called ⁨%1$s⁩. It is made on the service\'s site; the app does not make one.</string>
+    <string name="place_moved">There is no WebDAV service at this address. Copy the full address from the service\'s settings.</string>
+    <string name="place_moved_s3">The address does not fit this storage. Usually the region is wrong.</string>
+    <string name="place_full">⁨%1$s⁩ is out of room, or reached a limit set in the account.</string>
+    <string name="place_too_large">⁨%1$s⁩ does not take files of 8 MB. On a home server the limit can be raised in its settings.</string>
+    <string name="place_clock">The phone\'s date or time is wrong, so the connection was refused.</string>
+    <string name="place_untrusted">It cannot be confirmed that this is really ⁨%1$s⁩. Somebody on this network may be pretending to be it.</string>
+    <string name="place_untrusted_own">It cannot be confirmed that this is really ⁨%1$s⁩. For a home server, check the certificate\'s fingerprint and approve it.</string>
+    <string name="place_inside">This address is on a home network. If the server is at home, mark it so.</string>
+    <string name="place_nearby">Permission to talk to devices on the home network is missing.</string>
+    <string name="place_open">This is someone else\'s computer, so turn on backup encryption first.</string>
+    <string name="place_other">The phone is connected to another computer now, so nothing is backed up here any more.</string>
+    <string name="place_wifi">⁨%1$s⁩ is waiting for a connection that costs nothing, like Wi-Fi.</string>
+    <string name="place_broken">⁨%1$s⁩ answered with an error. You can try again, and the backup also tries by itself.</string>
+    <string name="place_later">⁨%1$s⁩ is busy. You can try again, and the backup also tries by itself.</string>
+    <string name="place_away">⁨%1$s⁩ does not answer. The backup goes on from the same point when there is a connection.</string>
+    <string name="place_here">Something went wrong on the phone, maybe it is short of room. The backup will try again.</string>
+    <string name="place_week">The backup here has not been completed for a week.</string>
+    <string name="place_held">Another phone backs up here too.</string>
+    <string name="place_room">Free space: ⁨%1$s⁩</string>
+
+    <!-- The window of one place -->
+    <string name="place_test">Test the connection</string>
+    <string name="place_fine">Everything works. A small file was sent there, came back whole and was deleted.</string>
+    <string name="place_mobile">Also back up over mobile data</string>
+    <string name="place_mobile_about">Otherwise it waits for a connection that costs nothing, like Wi-Fi</string>
+    <string name="place_mobile_twice">Otherwise it waits for a connection that costs nothing, like Wi-Fi. Every file here also comes back to be checked, so it may use twice the data.</string>
+    <string name="place_sign">Sign in again</string>
+    <string name="place_sign_typed">Type the password or key again</string>
+    <string name="place_sign_page">Approve it again in the account itself</string>
+    <string name="place_instead">Back up to the computer ⁨%1$s⁩ instead</string>
+    <string name="place_pick">Choose the folder again</string>
+    <string name="place_on">Back up here again</string>
+    <string name="place_stop">Stop backing up here</string>
+    <string name="place_stop_about">What is already there stays</string>
+    <string name="place_stop_title">Stop backing up to ⁨%1$s⁩?</string>
+    <string name="place_stop_text">What is already there stays, and you can still restore from it later. New recordings will not be sent there.</string>
+    <string name="place_dropbox_left">The permission at Dropbox could not be taken back. Nothing more is sent, and you can disconnect Hed in your Dropbox account, under ⁨Connected apps⁩.</string>
+
+    <!-- Two phones with one backup -->
+    <string name="held_about">Another phone sends to the same backup, or it was this phone before a reset. Until you choose, this phone only adds recordings: nothing is deleted there, and settings are not sent.</string>
+    <string name="held_take">Go on with the backup from here</string>
+    <string name="held_take_about">After moving to a new phone or after a reset. The other phone will stop cleaning up there.</string>
+    <string name="held_new">Start a separate backup for this phone</string>
+    <string name="held_new_about">When both phones are in use. Everything is sent again to every place. The earlier backup stays, and only its own key opens it.</string>
+
+    <!-- A backup that is not encrypted -->
+    <string name="encrypt_start">Start an encrypted backup</string>
+    <string name="encrypt_why">This is someone else\'s computer, so only an encrypted backup is sent to it. Your backup is not encrypted.</string>
+    <string name="encrypt_about">First you save a recovery key. Then everything is sent again, encrypted, to every place. The old backup stays where it is, and you can delete it there.</string>
+
+    <!-- What is typed for a new place -->
+    <string name="form_example">For example: ⁨%1$s⁩</string>
+    <string name="form_address">Server address</string>
+    <string name="form_dav">The full WebDAV address</string>
+    <string name="form_user">User name</string>
+    <string name="form_password">Password</string>
+    <string name="form_app_password">App password</string>
+    <string name="form_nextcloud_about">The app password is made in Nextcloud, in the personal settings under security. It is separate from your usual password, and you can cancel it at any time.</string>
+    <string name="form_dav_about">Many services need a separate app password, made in the account settings.</string>
+    <string name="form_service">Service</string>
+    <string name="form_own">Your own server</string>
+    <string name="form_endpoint">Address (⁨Endpoint⁩)</string>
+    <string name="form_account">Account ID</string>
+    <string name="form_account_about">32 letters and digits. You can also paste the whole address.</string>
+    <string name="form_region">Region</string>
+    <string name="form_region_maybe">Region, if there is one</string>
+    <string name="form_bucket">Bucket name</string>
+    <string name="form_key_id">Key ID</string>
+    <string name="form_key">Secret key</string>
+    <string name="form_within">Folder inside the place</string>
+    <string name="form_within_about">It can be left empty</string>
+    <string name="form_b2">On the Backblaze site, make a private bucket, and then an application key that may use only this bucket. So that deleted files are not kept there, choose ⁨Keep only the last version⁩ for the bucket.</string>
+    <string name="form_r2">On the Cloudflare site, under R2, make a bucket, and then an API token with ⁨Object Read &amp; Write⁩ for this bucket only.</string>
+    <string name="form_wasabi">On the Wasabi site, make a bucket, and then an access key that may use only this bucket.</string>
+    <string name="form_aws">In AWS, make a bucket, and then an IAM user with an access key that may use only this bucket.</string>
+    <string name="form_s3_own">Any server that speaks S3, like ⁨MinIO⁩ or ⁨Garage⁩. The bucket has to be there already.</string>
+    <string name="form_bad_address">It has to be an address that begins with https, without a name or password in it</string>
+    <string name="form_bad_word">This does not look right. You can copy the address as it is written on the service\'s site.</string>
+    <string name="form_bad_bucket">At least three characters: English letters, digits, dots and dashes</string>
+    <string name="form_bad">Something here does not fit</string>
+    <string name="form_empty">This is needed</string>
+    <string name="form_show">Show</string>
+    <string name="form_hide">Hide</string>
+    <string name="form_add">Test and add</string>
+    <string name="form_save">Test and save</string>
+    <string name="form_look">Look for backups there</string>
+    <string name="form_busy">Testing: sending a small file, reading it back and deleting it…</string>
+    <string name="form_sees">Only encrypted files get there. What can be seen there is how many there are, how large, when they came and from which network address, and not what is in them.</string>
+
+    <!-- Dropbox -->
+    <string name="dropbox_about">Open the Dropbox page and approve. It shows a code: copy it, come back here and paste it.</string>
+    <string name="dropbox_open">Open Dropbox</string>
+    <string name="dropbox_code">The code from Dropbox</string>
+    <string name="drive_open">Continue to Google</string>
+
+    <!-- The steps of a try, and what can be done right there -->
+    <string name="step_reach">Reaching the server</string>
+    <string name="step_sure">Making sure it is the right server</string>
+    <string name="step_sign">Signing in</string>
+    <string name="step_folder">The backup folder</string>
+    <string name="step_file">Sending, reading and deleting a small file</string>
+    <string name="step_fine">Fine</string>
+    <string name="step_failed">Failed</string>
+    <string name="try_away">⁨%1$s⁩ does not answer. Check the address and the network connection.</string>
+    <string name="try_silent">⁨%1$s⁩ does not answer. Check the connection and try again.</string>
+    <string name="fix_inside">The server is at home, try again</string>
+    <string name="fix_nearby">Give permission</string>
+    <string name="cert_show">Show the certificate\'s fingerprint</string>
+    <string name="cert_about">This is the fingerprint of the certificate that the server shows. Compare it with the one in the settings of the server itself. If they differ, somebody on the network may be pretending to be it, and you must not approve.</string>
+    <string name="cert_changed">The server\'s certificate has changed since it was approved. That happens when it is renewed, but also when somebody is pretending to be it.</string>
+    <string name="cert_same">They are the same, approve and try again</string>
+    <string name="cert_none">The server showed no certificate. You can try again.</string>
+    <string name="backup_after">Backing up can start once this is done: %1$s</string>
+</resources>

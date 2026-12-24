@@ -13,7 +13,7 @@ Ein Sprachrekorder für Android, der keine Aufnahme verliert, gesprochenes Hebr�
 - **Aufnahmen wiederfinden.** Suche nach Titel, Tag, Datum oder nach allem, was gesagt wurde.
 - **Bearbeiten, ohne etwas zu zerstören.** Schneiden, teilen, zusammenfügen und die Lautstärke angleichen. Das Original bleibt immer unverändert.
 - **Exportieren** als M4A, MP3, Opus, FLAC und WAV, und Text als TXT, Markdown, DOCX, PDF, SRT, VTT und JSON.
-- **Sichern** in einem Ordner oder auf deinem eigenen Computer, vorher auf dem Handy verschlüsselt.
+- **Sichern** an einem oder mehreren Orten: in einem Ordner, auf deinem eigenen Computer oder bei einem Dienst, den du auswählst (Nextcloud, ein anderer WebDAV-Server oder S3-Speicher, dazu Dropbox und Google Drive in Versionen, die damit gebaut wurden). Standardmäßig wird auf dem Handy verschlüsselt: Ein Dienst bekommt deine Aufnahmen und Texte nie unverschlüsselt, für einen Ordner oder deinen Computer kannst du die Verschlüsselung abschalten.
 - **Aufnahmen sperren.** Eine gesperrte Aufnahme ist verschlüsselt, und die App öffnet sie erst nach deinem Fingerabdruck oder dem Code des Handys. Mit einem Wiederherstellungscode lässt sie sich auf einem anderen Handy öffnen.
 - **Nach Regeln arbeiten**, zum Beispiel: Wenn eine Aufnahme endet, transkribiere sie und lege sie in einen Ordner.
 - **Optional: Dein eigener Computer zu Hause** kann schneller transkribieren, Sprecher unterscheiden, zusammenfassen und Fragen beantworten. Dieser Teil ist experimentell. Siehe [home/](home/README.md).
@@ -59,6 +59,8 @@ git clone https://github.com/solvaris-studio/hed-recorder
 cd hed-recorder
 ./gradlew :app:assembleDebug
 ```
+
+Der Debug-Build ist nur zum Testen: Er hat Testfunktionen, die andere Apps auf dem Handy nutzen können, also nimm damit nichts Echtes auf. Für dein eigenes Handy nimm `./gradlew :app:assemblePreview`. Ein selbst gebautes Paket lässt sich nicht über die offizielle App installieren, und beim Entfernen einer App werden die darin gespeicherten Aufnahmen gelöscht, also vorher sichern.
 
 Tests: `./gradlew testDebugUnitTest`. Außerdem wird getestet, was passiert, wenn der Rekorder mitten in einer Aufnahme zwangsweise beendet oder einem Emulator der Strom abgeschaltet wird: siehe `scripts/`.
 

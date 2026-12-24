@@ -317,6 +317,7 @@ class Actions(
         if (playback.id in ids) playback.close()
         scope.launch {
             library.trash(ids)
+            News.gone(activity.applicationContext, ids)
             trashed = ids
         }
     }
@@ -332,6 +333,7 @@ class Actions(
         scope.launch {
             // Also when the screen turns in the middle.
             val left = withContext(NonCancellable + Dispatchers.IO) { library.erase(ids).also { voices.forget(ids.filter { !library.store.dir(it).dir.exists() }) } }
+            News.gone(activity.applicationContext, ids)
             unlend()
             if (left.unreachable > 0) notice = activity.getString(R.string.erase_unreachable)
             remove(left.refused)
@@ -359,6 +361,7 @@ class Actions(
                 library.lock(ids, on).also {
                     if (on) Voices(activity).forget(ids)
                     if (on) Automation.locked(activity.applicationContext, ids)
+                    if (on) News.gone(activity.applicationContext, ids) // a name in a notification
                 }
             }
             Backups.changed.value++

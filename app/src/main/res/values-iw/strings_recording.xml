@@ -1,0 +1,13 @@
+<resources>
+    <string name="rec_called">שם ותיקייה</string>
+    <string name="rec_name_add">להוסיף שם</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">נשמר תוך כדי הקלדה, וההקלטה ממשיכה.</string>
+    <string name="rec_note">הערה</string>
+    <string name="rec_note_add">להוסיף הערה</string>
+    <string name="rec_notes">הערות (%1$d)</string>
+    <string name="rec_note_on_marker">הערה על הסימניה</string>
+    <string name="rec_note_at">הערה ב־⁨%1$s⁩</string>
+    <string name="rec_marker_added">נוספה סימניה.</string>
+    <string name="rec_moments">סימניות והערות עד עכשיו</string>
+</resources>

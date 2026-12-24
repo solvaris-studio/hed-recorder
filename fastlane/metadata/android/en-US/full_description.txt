@@ -4,7 +4,7 @@ It turns Hebrew speech into text on the phone, with no cloud service and no acco
 
 * Records in M4A, Opus, FLAC or WAV
 * Exports sound and text to all the common kinds of files
-* Encrypted backup to a folder or to your own computer
+* Encrypted backup to a folder, to your own computer, or to a service you choose (Nextcloud, WebDAV, S3)
 * Locked recordings, encrypted on the phone
 * Rules that do things when something happens
 * Screens in Hebrew and English

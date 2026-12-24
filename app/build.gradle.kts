@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.solvaris_studio.hed"
         minSdk = 31
         targetSdk = 37
-        versionCode = 12 // goes up with every build that leaves the computer, so that an older one is not installed over it
-        versionName = "0.11.0"
+        versionCode = 14 // goes up with every build that leaves the computer, so that an older one is not installed over it
+        versionName = "0.12.0"
     }
     buildFeatures {
         compose = true
@@ -64,4 +64,5 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.media3:media3-exoplayer:1.11.2")
     implementation("androidx.media3:media3-session:1.11.2")
+    testImplementation("junit:junit:4.13.2")
 }

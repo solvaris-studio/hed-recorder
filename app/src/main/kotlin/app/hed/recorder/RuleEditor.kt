@@ -128,7 +128,7 @@ fun RuleEditor(rule: Rule, onClose: () -> Unit, onChange: (Rule) -> Unit) {
     val known by produceState<Known?>(null, rule, again) {
         value = withContext(Dispatchers.IO) {
             val rules = Automation.rules(ctx)
-            Known(rule, rule.verdict(Automation.phone(ctx, rules.standing)), rules.all().any { it.id == rule.id }, Gate(ctx).hooks(), Library.get(ctx).store.all().take(200).mapNotNull { runCatching { it.readUser().folder }.getOrNull() }.distinct())
+            Known(rule, rule.verdict(Automation.phone(ctx, rules.standing)), rules.all().any { it.id == rule.id }, Gate(ctx).hooks(), (Library.get(ctx).folders.value + Library.get(ctx).store.all().take(200).mapNotNull { runCatching { it.readUser().folder }.getOrNull() }).distinct())
         }
     }
     fun with(s: Step?) { if (s != null) onChange(rule.copy(steps = (rule.steps.filter { it.what != s.what } + s).sortedBy { it.what })) }

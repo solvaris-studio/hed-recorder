@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- To wait for Wi-Fi before a large download. It opens nothing. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application>
         <!-- A process of its own: the model needs more than a gigabyte, and if Android takes it away nothing else stops. -->
         <service android:name=".EngineService" android:exported="false" android:process=":text" />
+        <!-- OkHttp would be set up whenever the app starts, only to find a list that is about cookies. There are no cookies here. -->
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:ignore="MissingClass" tools:node="merge">
+            <meta-data android:name="okhttp3.internal.platform.PlatformInitializer" tools:node="remove" />
+        </provider>
     </application>
 </manifest>

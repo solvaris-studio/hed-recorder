@@ -7,7 +7,7 @@ Before a large change, open an issue first. When two goals collide, this is the 
 - Crash recovery, automatic saving and retries are not removed or weakened.
 - Nothing connects to the network outside of `transcribe/.../Gate.kt`.
 - What was recorded never goes to a log.
-- Every text on the screen is in both `values/strings.xml` (Hebrew) and `values-en/strings.xml` (English).
+- Every text on the screen is in both `values/strings.xml` (English, also what every other language gets) and `values-iw/strings.xml` (Hebrew).
 
 Run the tests before you send a change:
 

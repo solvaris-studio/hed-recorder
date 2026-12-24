@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings: the front page, the pages and their cards. -->
+<resources>
+    <string name="group_text">טקסט ואוטומציה</string>
+    <string name="group_keep">שמירה ופרטיות</string>
+    <string name="group_app">האפליקציה</string>
+    <string name="page_sound">סוגי הקלטה ואיכות</string>
+    <string name="page_export">ייצוא ושמות קבצים</string>
+    <string name="page_text">תמלול ותקציר</string>
+    <string name="page_backup">גיבוי ושחזור</string>
+    <string name="page_look">מראה ורשימה</string>
+    <string name="what_means">מה זה אומר</string>
+
+    <!-- What is chosen now, in one short line under the name of a page -->
+    <string name="now_kind">⁨%1$s⁩: ⁨%2$s⁩</string>
+    <string name="now_home">במחשב ⁨%1$s⁩</string>
+    <string name="now_no_model">עוד אין דגם תמלול</string>
+    <plurals name="now_rules">
+        <item quantity="one">כלל אחד פעיל</item>
+        <item quantity="two">שני כללים פעילים</item>
+        <item quantity="other">%d כללים פעילים</item>
+    </plurals>
+    <string name="now_rules_none">עוד אין כללים</string>
+    <string name="now_rules_off">כל הכללים כבויים</string>
+    <string name="now_backup_off">הגיבוי כבוי</string>
+    <string name="now_backup_on">הגיבוי פועל</string>
+    <string name="now_backup_nowhere">עוד לא נבחר יעד לגיבוי</string>
+    <string name="now_backup_wrong">יש בעיה בגיבוי</string>
+    <string name="now_locked">נעילת האפליקציה פועלת</string>
+    <string name="now_open">נעילת האפליקציה כבויה</string>
+    <string name="now_look">צבעים: ⁨%1$s⁩, טקסט: ⁨%2$s⁩</string>
+
+    <string name="sound_kinds">סוגי הקלטה</string>
+    <string name="sound_file">הקובץ</string>
+    <string name="sound_mic">מיקרופון</string>
+    <string name="sound_format">סוג הקובץ</string>
+    <string name="sound_headset">אוזניות</string>
+    <string name="headset_short">לחיצה כפולה על הכפתור שלהן מוסיפה סימניה</string>
+    <string name="export_when">ההקלטה עצמה לא משתנה</string>
+    <string name="names_parts">מה כתוב בשם</string>
+
+    <string name="speech_model">דגם התמלול</string>
+    <string name="speech_absent">לא הותקן</string>
+    <string name="speech_on">פועל</string>
+    <string name="speech_off">כבוי</string>
+    <string name="speech_new">הקלטות חדשות</string>
+    <string name="speech_words">מילים ודוברים</string>
+    <string name="speech_extra">עוד יכולות</string>
+    <string name="home_short">מתמלל מהר יותר, וכותב תקצירים</string>
+    <string name="home_leave">להתנתק מ־⁨%1$s⁩?</string>
+    <string name="home_leave_about">התמלול ייעשה בטלפון, ותקצירים לא ייכתבו. גיבוי למחשב הזה ייפסק, ומה שכבר שם נשאר. כדי להתחבר שוב צריך לסרוק קוד חדש במחשב.</string>
+    <string name="voices_short">כשנותנים לדובר שם, בפעם הבאה הטלפון שואל אם זה הוא. כיבוי מוחק את מה שנלמד.</string>
+
+    <string name="copies_place">איפה נשמר העותק</string>
+    <string name="move_phone">מעבר לטלפון אחר</string>
+    <string name="move_save">בלי הקלטות ובלי מפתחות</string>
+    <string name="move_load">מחליפה את ההגדרות שכאן</string>
+    <string name="move_what">מה יש בקובץ, ומה קורה בטעינה</string>
+
+    <string name="lock_block">נעילה</string>
+    <string name="app_lock_short">נפתחת עם טביעת האצבע או הקוד של הטלפון</string>
+    <string name="lock_recordings">הקלטות נעולות</string>
+    <string name="code_show">הצגת קוד השחזור</string>
+    <string name="code_show_about">אחרי טביעת אצבע או הקוד של הטלפון</string>
+    <string name="left_phone">מה יצא מהטלפון</string>
+
+    <string name="look_screen">מסך</string>
+    <string name="about_project">הפרויקט</string>
+    <string name="about_law">מתי מותר להקליט שיחה</string>
+</resources>

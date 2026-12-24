@@ -55,6 +55,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -363,6 +364,7 @@ fun Working(now: Texts.Now?, about: String, running: Int = R.string.text_running
     Text(if (stopping) stringResource(R.string.text_stopping) else if (known) stringResource(running, (progress * 100).toInt()) else stringResource(begins), Modifier.semantics { heading() }, color = c.ink, style = MaterialTheme.typography.titleMedium)
     if (known) LinearProgressIndicator({ progress }, Modifier.fillMaxWidth(), color = c.tape, trackColor = c.deck) else LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.tape, trackColor = c.deck)
     if (stopping) return
+    now?.left?.takeIf { known }?.let { Text(LocalResources.current.left(it), color = c.ink, style = MaterialTheme.typography.bodyLarge) }
     if (now != null) Text(stringResource(if (now.home) R.string.text_at_home else R.string.text_on_phone), color = c.ink, style = MaterialTheme.typography.bodyMedium)
     Text(about, color = c.soft, style = MaterialTheme.typography.bodyMedium)
 }

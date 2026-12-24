@@ -44,7 +44,7 @@ fun Recording.day(): LocalDate = Instant.ofEpochMilli(startedAt).atZone(ZoneId.s
 
 /** The tasks from all the recordings, by the day they were said. */
 @Composable
-fun TasksScreen(todos: List<Todo>, all: List<Recording>, actions: Actions, onOpen: (Recording, Long) -> Unit, onBack: () -> Unit) {
+fun TasksScreen(todos: List<Todo>, all: List<Recording>, actions: Actions, onOpen: (Recording, Long) -> Unit) {
     val c = Hed.colors
     val ctx = LocalContext.current
     var whole by rememberSaveable { mutableStateOf(false) }
@@ -61,10 +61,7 @@ fun TasksScreen(todos: List<Todo>, all: List<Recording>, actions: Actions, onOpe
     }
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onBack) { Icon(painterResource(D.drawable.ic_back), stringResource(R.string.back)) }
-                Text(stringResource(R.string.tasks), Modifier.weight(1f).padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            }
+            Text(stringResource(R.string.tasks), Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
             if (any) Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!whole, { whole = false }, { Text(stringResource(R.string.tasks_open), style = MaterialTheme.typography.bodyMedium) })
                 FilterChip(whole, { whole = true }, { Text(stringResource(R.string.tasks_with_done), style = MaterialTheme.typography.bodyMedium) })

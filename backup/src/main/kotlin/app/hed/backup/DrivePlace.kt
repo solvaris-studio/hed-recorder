@@ -1,17 +1,16 @@
 package app.hed.backup
 
+import app.hed.text.Ask
+import app.hed.text.Reply
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
 import java.net.URLEncoder
 
 /**
  * Google Drive, in a folder that only this app made. [Drive] makes one, once the owner agreed.
- * [call] is the gate, which allows Drive and no other address, and adds the permission the owner gave.
+ * [send] is the gate, which allows Drive and no other address, and adds the permission the owner gave.
  */
-class DrivePlace(private val call: (method: String, url: String, headers: Map<String, String>, body: ByteArray?) -> Answer) : Place {
-    class Answer(val code: Int, val body: ByteArray, val headers: Map<String, String> = emptyMap())
-
+class DrivePlace(private val send: (Ask) -> Reply) : Place {
     override val id = "drive"
 
     private class There(val id: String, val size: Long, val sha: String?, val at: String)
@@ -20,16 +19,17 @@ class DrivePlace(private val call: (method: String, url: String, headers: Map<St
     private val folders = HashMap<String, String>()
     private val files = HashMap<String, HashMap<String, There>>()
 
-    private fun ask(method: String, url: String, headers: Map<String, String> = emptyMap(), body: ByteArray? = null): Answer {
-        val a = call(method, url, headers, body)
-        if (a.code in 200..299) return a
-        val said = String(a.body)
+    private fun ask(method: String, url: String, headers: Map<String, String> = emptyMap(), body: ByteArray? = null): Reply {
+        val r = send(Ask(method, url, headers, body))
+        if (r.code in 200..299) return r
+        val said = String(r.body)
         throw when {
-            a.code == 404 -> Vault.Damaged()
-            a.code == 401 -> Place.Refused(Place.Why.STRANGER)
-            a.code == 403 && "storageQuotaExceeded" in said -> Place.Refused(Place.Why.FULL)
-            a.code == 403 && "ateLimitExceeded" !in said -> Place.Refused(Place.Why.STRANGER)
-            else -> IOException("drive: ${a.code}")
+            r.code == 404 -> Vault.Damaged()
+            r.code == 410 -> Place.Refused(Place.Why.BROKEN) // the address of one upload, which ran out
+            r.code == 403 && "storageQuotaExceeded" in said -> Place.Refused(Place.Why.FULL)
+            r.code == 403 && "ateLimitExceeded" in said -> Reply(429, r.body, r.headers).refusal()
+            r.code == 401 || r.code == 403 -> Place.Refused(Place.Why.STRANGER)
+            else -> r.refusal()
         }
     }
 
@@ -79,12 +79,12 @@ class DrivePlace(private val call: (method: String, url: String, headers: Map<St
         val about = JSONObject().put("name", name).put("parents", JSONArray(listOf(vault(vault, true)))).toString().toByteArray()
         val to = ask("POST", "$UPLOAD/files?uploadType=resumable&fields=${encode("id,size,sha256Checksum,createdTime")}",
             mapOf("Content-Type" to "application/json; charset=UTF-8", "X-Upload-Content-Type" to "application/octet-stream", "X-Upload-Content-Length" to data.size.toString()), about)
-            .headers.entries.firstOrNull { it.key.equals("location", true) }?.value ?: throw IOException("drive: no address")
+            .headers["location"] ?: throw Place.Refused(Place.Why.BROKEN)
         val o = JSONObject(String(ask("PUT", to, mapOf("Content-Type" to "application/octet-stream"), data).body))
         val t = There(o.getString("id"), o.optString("size", "0").toLong(), o.optString("sha256Checksum"), o.optString("createdTime"))
         if (t.sha != Vault.sha(data)) {
             ask("DELETE", "$API/files/${t.id}")
-            throw IOException("drive: differs")
+            throw Place.Refused(Place.Why.BROKEN)
         }
         here.put(name, t)?.let { old -> try { ask("DELETE", "$API/files/${old.id}") } catch (_: Vault.Damaged) { } }
         return t.sha

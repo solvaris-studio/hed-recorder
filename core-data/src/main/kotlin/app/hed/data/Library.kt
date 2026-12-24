@@ -2,6 +2,7 @@ package app.hed.data
 
 import android.content.Context
 import android.net.Uri
+import android.os.StatFs
 import android.util.Log
 import androidx.room3.Dao
 import androidx.room3.Database
@@ -31,6 +32,7 @@ import app.hed.audio.UserMeta
 import app.hed.audio.Keys
 import app.hed.audio.plain
 import app.hed.audio.save
+import app.hed.audio.writeAtomically
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +45,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 
 /** One line in the list. Everything here can be rebuilt from the recording's folder. */
 @Entity(tableName = "recording")
@@ -188,6 +191,7 @@ class Library private constructor(private val ctx: Context) {
         } catch (e: Exception) {
             if (!damaged(e)) throw e
         }
+        finishRenaming()
     }
 
     private suspend fun read() = withContext(Dispatchers.IO) {
@@ -329,6 +333,65 @@ class Library private constructor(private val ctx: Context) {
             )
         }
     }
+
+    // The names of folders and tags
+
+    private val renaming = Mutex()
+    private val unfinished = Unfinished(File(ctx.filesDir, "renaming.json"))
+    private val made = File(ctx.filesDir, "folders")
+    /** Folders that the owner made. A folder is only a name in its recordings, so an empty one is written here, a line for each. */
+    val folders = MutableStateFlow(if (made.exists()) runCatching { made.readLines() }.getOrDefault(emptyList()).filter { it.isNotBlank() } else emptyList())
+
+    suspend fun folders(change: (List<String>) -> List<String>): Unit = withContext(Dispatchers.IO) {
+        synchronized(made) {
+            val new = change(folders.value)
+            if (new == folders.value) return@withContext
+            made.writeAtomically(new.joinToString("\n"))
+            folders.value = new
+        }
+    }
+
+    /** Changes names in many recordings. If the app is closed in the middle, the rest is done when it opens. [progress]: how many of them were looked at. Returns what puts everything back. */
+    suspend fun rename(all: List<Renaming>, progress: (Int) -> Unit = {}): List<Renaming> = withContext(Dispatchers.IO) {
+        renaming.withLock {
+            renameAll(unfinished.all, store::dir, scan, ::put) {} // before it is written over
+            // The names in a locked recording are never open on the disk. If the app is closed in the middle, such a recording keeps the old one.
+            val locked = dao.locked().toSet()
+            unfinished.all = all.map { it.copy(ids = it.ids - locked) }.filter { it.ids.isNotEmpty() }
+            renameAll(all, store::dir, scan, ::put, progress).also { unfinished.all = emptyList() }
+        }
+    }
+
+    /** What was stopped in the middle. When it does not work now, it is tried the next time. */
+    private suspend fun finishRenaming() = withContext(Dispatchers.IO) {
+        if (!renaming.tryLock()) return@withContext // it is being done
+        try {
+            renameAll(unfinished.all, store::dir, scan, ::put) {}
+            unfinished.all = emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!damaged(e)) Log.w("HED", "renaming: ${e.javaClass.simpleName}")
+        } finally {
+            renaming.unlock()
+        }
+    }
+
+    private suspend fun put(changed: List<RecordingDir>) = dao.put(changed.mapNotNull(::index))
+
+    // What takes space
+
+    /** It reads thousands of files, so it takes a moment. */
+    suspend fun space(): Space = withContext(Dispatchers.IO) {
+        measure(ctx.dataDir, ctx.filesDir, store.root, StatFs(store.root.path).availableBytes) { f ->
+            val d = store.dir(f.name)
+            val sound = f.listFiles().orEmpty().filter { it.name.startsWith("audio.") }.maxOfOrNull { it.length() } ?: 0
+            Taken(sizeOf(f), if (copies.read(d)?.target == Store.COPY_RECORDINGS) sound else 0, runCatching { d.readUser().deletedAt > 0 }.getOrDefault(false))
+        }
+    }
+
+    /** What is left of files that were made to be shared. */
+    fun leftovers(): List<File> = idle(File(ctx.cacheDir, "exports"), System.currentTimeMillis())
 
     /** [refused]: copies outside the app that Android only lets the owner remove. [unreachable]: copies in a place that does not answer now. [damaged]: recordings that keep their copy, because it is better than they are. [open]: hidden, but their files could not be closed. */
     class Locked(val refused: List<Uri> = emptyList(), val unreachable: Int = 0, val damaged: Int = 0, val open: Int = 0)

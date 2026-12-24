@@ -45,11 +45,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -83,12 +85,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is locked behind this screen: what was said is not shown. */ shut: Boolean, onMinimize: () -> Unit) {
+fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is locked behind this screen: what was said, what it is called and what was written are not shown. */ shut: Boolean, onMinimize: () -> Unit) {
     val tape = rememberTape(s, store)
     val ctx = LocalContext.current
     val can = remember { Pack.LIVE.ready(ctx) }
     var wanted by remember { mutableStateOf(LiveText.on(ctx)) }
     val live = wanted && !shut
+    // Which window is open, and for which recording: the one with its name, or a note about a moment of it. It is still open after the screen turned.
+    var open by rememberSaveable { mutableStateOf<Pair<String, Long>?>(null) }
+    val onNote: ((Long) -> Unit)? = s.id?.takeIf { !shut && tape.notes != null }?.let { id -> { at -> open = id to at; tape.said(null) } }
+    val line = @Composable { if (!shut) Line(tape, { open = s.id?.let { it to NAME } }) { client.place()?.let { onNote?.invoke(it) } } }
     val turn: (() -> Unit)? = if (!can || shut) null else ({ wanted = !wanted; LiveText.turn(ctx, wanted); if (!wanted) LiveText.stop() })
     Box(Modifier.fillMaxSize().background(Hed.colors.background).safeDrawingPadding()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -105,7 +111,8 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
                         // Stopping is always in reach. With large text the rest scrolls.
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
                             Clock(s, big = false)
-                            Notice(s, tape)
+                            line()
+                            Notice(s, tape, onNote)
                         }
                         Controls(s, client, tape)
                     }
@@ -116,11 +123,12 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
                         Bar(s, client, live, turn, onMinimize)
                         Spacer(Modifier.weight(0.25f))
                         Clock(s, big = high > 600.dp)
-                        Spacer(Modifier.height(if (high > 600.dp) 26.dp else 10.dp))
+                        line()
+                        Spacer(Modifier.height(if (high > 600.dp && shut) 26.dp else 10.dp))
                         Tape(s, tape, Modifier.weight(if (live) 1f else 2f).heightIn(max = 300.dp))
                         if (high > 560.dp) Overview(s, tape)
                         if (live) LivePanel(s, store, Modifier.weight(1.4f))
-                        Notice(s, tape)
+                        Notice(s, tape, onNote)
                         Spacer(Modifier.weight(0.35f))
                     }
                     Controls(s, client, tape)
@@ -128,7 +136,18 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
             }
         }
     }
+    val (id, at) = open?.takeIf { !shut && it.first == s.id } ?: return
+    val called = tape.called ?: return
+    val notes = tape.notes ?: return
+    val close = { open = null }
+    if (at == NAME) NameSheet(called, client.connected, close) { title, folder ->
+        client.name(id, title, folder).also { if (it) tape.called = Called(title, folder, called.given) }
+    } else NoteSheet(at, s.rate, notes, tape.moments, client.connected, { open = id to it }, close) { frame, text ->
+        client.note(id, frame, text).also { if (it) tape.notes = tape.notes.orEmpty().let { n -> if (text.isEmpty()) n - frame else n + (frame to text) } }
+    }
 }
+
+private const val NAME = -1L
 
 /** Everything drawn from the files of the running recording. Survives closing and opening the screen. */
 private class TapeState {
@@ -136,9 +155,23 @@ private class TapeState {
     val position = mutableFloatStateOf(0f)
     var version by mutableIntStateOf(0)
     var overview by mutableStateOf(IntArray(0))
+    /** Markers and notes, in frames and in order. */
+    var moments by mutableStateOf(emptyList<Long>())
     var markers by mutableStateOf(emptyList<Int>())
+    /** Null until they were read. */
+    var called by mutableStateOf<Called?>(null)
+    var notes by mutableStateOf<Map<Long, String>?>(null)
     var gaps by mutableStateOf(emptyList<Gap>())
     var message by mutableStateOf<Int?>(null)
+        private set
+    /** The marker that was added just now. For a while a note can be written on it. */
+    var fresh by mutableStateOf<Long?>(null)
+        private set
+
+    fun said(text: Int?, marker: Long? = null) {
+        message = text
+        fresh = marker
+    }
 }
 
 @Composable
@@ -166,10 +199,19 @@ private fun rememberTape(s: Status, store: Store): TapeState {
     LaunchedEffect(id, state.version / 10) {
         if (state.peaks.size > 0) state.overview = state.peaks.overview(minOf(150, state.peaks.size))
     }
-    LaunchedEffect(id, s.markers, s.silencedSince) {
+    LaunchedEffect(id, s.written) {
+        withContext(Dispatchers.IO) {
+            runCatching { dir.readUser().let { Called(it.title, it.folder, dir.readMeta().title) } }.getOrNull() to dir.readNotes()
+        }.let { (called, notes) ->
+            if (called != null) state.called = called
+            state.notes = notes
+        }
+    }
+    LaunchedEffect(id, s.markers, s.silencedSince, state.notes) {
         val events = withContext(Dispatchers.IO) { Journal.read(dir.journal) }
         fun peak(frame: Long) = (frame * Peaks.PER_SECOND / now.rate).toInt()
-        state.markers = events.filter { it.type == "mark" }.map { peak(it.frame) }
+        state.moments = (events.filter { it.type == "mark" }.map { it.frame } + state.notes.orEmpty().keys).distinct().sorted()
+        state.markers = state.moments.map(::peak)
         val gaps = mutableListOf<Gap>()
         for (e in events) when (e.type) {
             "silenced" -> gaps += Gap(peak(e.frame), null)
@@ -187,10 +229,11 @@ private fun rememberTape(s: Status, store: Store): TapeState {
             state.position.floatValue = if (still || kotlin.math.abs(target - p) > 20) maxOf(target, 0f) else maxOf(p + (target - p) * 0.15f, 0f)
         }
     }
-    LaunchedEffect(state.message) {
+    val times = LocalAccessibilityManager.current
+    LaunchedEffect(state.message, state.fresh) {
         if (state.message != null) {
-            delay(4_000)
-            state.message = null
+            delay(times?.calculateRecommendedTimeoutMillis(8000, containsIcons = false, containsText = true, containsControls = true) ?: 8000)
+            state.said(null)
         }
     }
     return state
@@ -252,6 +295,30 @@ private fun Clock(s: Status, big: Boolean) {
     }
 }
 
+/** What it is called, where it goes, and a way to write something down. */
+@Composable
+private fun Line(tape: TapeState, onName: () -> Unit, onNote: () -> Unit) {
+    val c = Hed.colors
+    val called = tape.called
+    val notes = tape.notes
+    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(horizontal = 8.dp), Arrangement.Center, Alignment.CenterVertically) {
+        if (called == null || notes == null) return@Row
+        val name = called.name ?: stringResource(R.string.rec_name_add)
+        val text = called.folder?.let { stringResource(R.string.rec_called_in, name, it) } ?: name
+        val about = stringResource(R.string.rec_called)
+        TextButton(onName, Modifier.weight(1f, fill = false).semantics { contentDescription = "$about, $text" }) {
+            Text(text, color = c.soft, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        val add = stringResource(R.string.rec_note_add)
+        val count = if (notes.isEmpty()) null else stringResource(R.string.rec_notes, notes.size)
+        TextButton(onNote, Modifier.semantics { contentDescription = if (count == null) add else "$add, $count" }) {
+            Icon(painterResource(D.drawable.ic_edit), null, Modifier.size(18.dp), tint = c.soft)
+            Spacer(Modifier.width(6.dp))
+            Text(count ?: stringResource(R.string.rec_note), color = c.soft, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        }
+    }
+}
+
 @Composable
 private fun Tape(s: Status, tape: TapeState, modifier: Modifier) {
     val description = stringResource(R.string.wave_description)
@@ -267,7 +334,7 @@ private fun Overview(s: Status, tape: TapeState) {
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.whole), color = c.soft, style = MaterialTheme.typography.bodySmall)
-            if (s.markers > 0) Text(pluralStringResource(R.plurals.markers, s.markers, s.markers), color = c.soft, style = MaterialTheme.typography.bodySmall)
+            if (tape.moments.isNotEmpty()) Text(pluralStringResource(R.plurals.markers, tape.moments.size, tape.moments.size), color = c.soft, style = MaterialTheme.typography.bodySmall)
         }
         val total = tape.peaks.size.coerceAtLeast(1).toFloat()
         Strip(tape.overview, 34.dp, markers = tape.markers.map { it / total })
@@ -275,7 +342,7 @@ private fun Overview(s: Status, tape: TapeState) {
 }
 
 @Composable
-private fun Notice(s: Status, tape: TapeState) {
+private fun Notice(s: Status, tape: TapeState, onNote: ((Long) -> Unit)?) {
     val c = Hed.colors
     val res = LocalResources.current
     val ctx = LocalContext.current
@@ -288,18 +355,30 @@ private fun Notice(s: Status, tape: TapeState) {
     }
     val text = problem ?: tape.message?.let(res::getString)
         ?: (res.getString(R.string.saved_until_now) + " " + if (s.secondsLeft > 0) res.getString(R.string.room_for, res.duration(s.secondsLeft)) else "")
-    Text(
-        text,
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)
-            .semantics { if (problem != null || tape.message != null) liveRegion = LiveRegionMode.Polite },
-        color = if (problem != null || s.secondsLeft in 1..1800) c.mark else c.soft,
-        fontWeight = if (problem != null) FontWeight.Bold else null, style = MaterialTheme.typography.bodyMedium,
-    )
+    val fresh = if (onNote == null) null else tape.fresh
+    // The button takes the place of the margins, so what is above it does not jump.
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = if (fresh == null) 20.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text,
+            Modifier.weight(1f).padding(vertical = if (fresh == null) 16.dp else 5.dp)
+                .semantics { if (problem != null || tape.message != null) liveRegion = LiveRegionMode.Polite },
+            color = if (problem != null || s.secondsLeft in 1..1800) c.mark else c.soft,
+            fontWeight = if (problem != null) FontWeight.Bold else null, style = MaterialTheme.typography.bodyMedium,
+        )
+        if (fresh != null) {
+            val about = stringResource(R.string.rec_note_on_marker)
+            TextButton({ onNote?.invoke(fresh) }, Modifier.defaultMinSize(minHeight = 48.dp).semantics { contentDescription = about }) { Text(stringResource(R.string.rec_note), style = MaterialTheme.typography.bodyLarge) }
+        }
+    }
 }
 
 @Composable
 private fun Controls(s: Status, client: RecorderClient, tape: TapeState) {
     val paused = s.phase == Status.Phase.PAUSED
+    fun mark(backMs: Long, text: Int) {
+        val at = client.mark(backMs) ?: return
+        tape.said(text, at)
+    }
     Row(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 22.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
@@ -311,14 +390,8 @@ private fun Controls(s: Status, client: RecorderClient, tape: TapeState) {
         StopButton(Modifier.weight(1.5f)) { client.stop() }
         SideButton(
             D.drawable.ic_flag, stringResource(R.string.marker), Modifier.weight(1f), longLabel = stringResource(R.string.marker_back),
-            onLong = {
-                client.mark(30_000)
-                tape.message = R.string.marker_added_back
-            },
-        ) {
-            client.mark(0)
-            tape.message = R.string.marker_added
-        }
+            onLong = { mark(30_000, R.string.marker_added_back) },
+        ) { mark(0, if (s.markers == 0) R.string.marker_added else R.string.rec_marker_added) } // the long press is explained once in a recording
     }
 }
 

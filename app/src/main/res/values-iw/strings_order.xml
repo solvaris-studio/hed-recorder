@@ -1,0 +1,105 @@
+<resources>
+    <!-- Folders and tags -->
+    <string name="order_folders">תיקיות</string>
+    <string name="order_folders_none">עוד אין תיקיות. יוצרים אחת כאן, או מהתפריט של הקלטה.</string>
+    <string name="order_tags_none">עוד אין תגיות. מוסיפים אותן מהתפריט של הקלטה.</string>
+    <string name="order_empty">ריקה</string>
+    <string name="order_show">הצגת ההקלטות</string>
+    <string name="order_more">פעולות על ⁨%1$s⁩</string>
+    <string name="order_into">איחוד עם אחרת</string>
+    <string name="order_into_title">לאחד את ⁨%1$s⁩ עם</string>
+    <string name="order_merge">איחוד</string>
+    <string name="order_merge_title">לאחד את ⁨%1$s⁩ עם ⁨%2$s⁩?</string>
+    <string name="order_taken_folder">כבר יש תיקייה בשם הזה.</string>
+    <string name="order_taken_tag">כבר יש תגית בשם הזה.</string>
+    <string name="order_merge_empty">השם ⁨%1$s⁩ יוסר מהרשימה.</string>
+    <string name="order_can_undo">מיד אחר כך אפשר לבטל.</string>
+    <string name="order_remove">הסרה</string>
+    <string name="order_remove_folder">להסיר את התיקייה ⁨%1$s⁩?</string>
+    <string name="order_remove_tag">להסיר את התגית ⁨%1$s⁩?</string>
+    <string name="order_progress">⁨%1$d⁩ מתוך ⁨%2$d⁩ הקלטות</string>
+    <string name="order_renamed">השם ⁨%1$s⁩ הוחלף ב־⁨%2$s⁩.</string>
+    <string name="order_merged">⁨%1$s⁩ אוחדה עם ⁨%2$s⁩.</string>
+    <string name="order_removed">⁨%1$s⁩ הוסרה. ההקלטות נשארו.</string>
+    <string name="order_failed">השינוי לא הושלם, אולי כי חסר מקום בטלפון. אפשר לנסות שוב.</string>
+    <plurals name="order_count">
+        <item quantity="one">הקלטה אחת, %2$s</item>
+        <item quantity="two">שתי הקלטות, %2$s</item>
+        <item quantity="other">%1$d הקלטות, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">רק הקלטה אחת, בסל או נעולה</item>
+        <item quantity="two">רק שתי הקלטות, בסל או נעולות</item>
+        <item quantity="other">רק %1$d הקלטות, בסל או נעולות</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">אחת מהן בסל או נעולה.</item>
+        <item quantity="two">שתיים מהן בסל או נעולות.</item>
+        <item quantity="other">%1$d מהן בסל או נעולות.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">הקלטה אחת תעבור לתיקייה ⁨%2$s⁩, והתיקייה ⁨%3$s⁩ תוסר.</item>
+        <item quantity="two">שתי הקלטות יעברו לתיקייה ⁨%2$s⁩, והתיקייה ⁨%3$s⁩ תוסר.</item>
+        <item quantity="other">%1$d הקלטות יעברו לתיקייה ⁨%2$s⁩, והתיקייה ⁨%3$s⁩ תוסר.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">הקלטה אחת תקבל את התגית ⁨%2$s⁩ במקום ⁨%3$s⁩.</item>
+        <item quantity="two">שתי הקלטות יקבלו את התגית ⁨%2$s⁩ במקום ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d הקלטות יקבלו את התגית ⁨%2$s⁩ במקום ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">ההקלטה שבתיקייה לא נמחקת. היא תישאר בלי תיקייה.</item>
+        <item quantity="two">שתי ההקלטות שבתיקייה לא נמחקות. הן יישארו בלי תיקייה.</item>
+        <item quantity="other">%1$d ההקלטות שבתיקייה לא נמחקות. הן יישארו בלי תיקייה.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">התגית תוסר מהקלטה אחת. ההקלטה לא נמחקת.</item>
+        <item quantity="two">התגית תוסר משתי הקלטות. ההקלטות לא נמחקות.</item>
+        <item quantity="other">התגית תוסר מ־%1$d הקלטות. ההקלטות לא נמחקות.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">הכלל ⁨%2$s⁩ נותן את השם הזה להקלטות חדשות, ולכן הוא יחזור איתן. אפשר לשנות את זה בעמוד הכללים.</item>
+        <item quantity="two">הכללים %2$s נותנים את השם הזה להקלטות חדשות, ולכן הוא יחזור איתן. אפשר לשנות את זה בעמוד הכללים.</item>
+        <item quantity="other">הכללים %2$s נותנים את השם הזה להקלטות חדשות, ולכן הוא יחזור איתן. אפשר לשנות את זה בעמוד הכללים.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">הקלטה נעולה אחת לא נספרת כאן, ולא משתנה כל עוד לא פותחים אותה.</item>
+        <item quantity="two">שתי הקלטות נעולות לא נספרות כאן, ולא משתנות כל עוד לא פותחים אותן.</item>
+        <item quantity="other">%1$d הקלטות נעולות לא נספרות כאן, ולא משתנות כל עוד לא פותחים אותן.</item>
+    </plurals>
+
+    <!-- What takes space -->
+    <string name="space_looking">בדיקה של מה שתופס מקום</string>
+    <string name="space_copies">עותקים מחוץ לאפליקציה</string>
+    <string name="space_models">דגמים לתמלול ולחיפוש</string>
+    <string name="space_other">שאר הקבצים של האפליקציה</string>
+    <string name="space_free">פנוי בטלפון</string>
+    <string name="space_phone">פינוי מקום בטלפון</string>
+    <string name="space_phone_about">העמוד של אנדרואיד, עם כל מה שתופס מקום</string>
+    <string name="space_room">כמה עוד אפשר להקליט</string>
+    <string name="space_room_about">בהקלטה אחת רצופה, באיכות שנבחרה לכל סוג.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">יתפנו בערך ⁨%1$s⁩</string>
+    <string name="space_empty_text">יתפנו בערך ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">מחיקת קבצים זמניים</string>
+    <string name="space_left_about">קבצים שהוכנו לשיתוף לפני יותר משעה, ⁨%1$s⁩. ההקלטות עצמן לא נמחקות.</string>
+    <string name="space_large">ההקלטות הגדולות</string>
+    <string name="space_large_about">מחיקה מעבירה לסל. המקום מתפנה רק אחרי שמרוקנים אותו.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">לא מגובה</string>
+    <string name="space_trash">העברת ⁨%1$s⁩ לסל</string>
+    <string name="space_trash_title">להעביר לסל בלי גיבוי?</string>
+    <string name="space_trash_text">להקלטה ⁨%1$s⁩ אין גיבוי מעודכן. היא תישאר בסל 30 יום, ואחרי שתימחק משם אי אפשר יהיה לשחזר אותה.</string>
+
+    <!-- After the first recording -->
+    <string name="setup_title">כמה דברים שכדאי להכין</string>
+    <string name="setup_text">הכנה לתמלול, כדי שהקלטות יהפכו לטקסט</string>
+    <string name="setup_backup">גיבוי, למקרה שהטלפון יאבד</string>
+    <string name="setup_button">הקלטה בלי לפתוח את האפליקציה</string>
+    <string name="setup_widget">כפתור במסך הבית</string>
+    <string name="setup_tile">לחצן בהגדרות המהירות</string>
+    <string name="setup_by_hand">לוחצים לחיצה ארוכה במסך הבית, ובוחרים את הד מתוך הווידג׳טים.</string>
+    <string name="setup_done">מוכן</string>
+    <string name="setup_close">סגירה. הרשימה לא תופיע שוב, והכול נמצא בהגדרות.</string>
+    <string name="order_busy">בזמן הקלטה אי אפשר לשנות שם או להסיר. אחרי שהיא נשמרת אפשר.</string>
+</resources>

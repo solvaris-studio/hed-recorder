@@ -6,6 +6,7 @@ import android.os.Build
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -100,6 +102,19 @@ fun Option(on: Boolean, text: String, about: String?, onChange: (Boolean) -> Uni
     Switch(on, null)
 }
 
+/** One thing to do, in a window that offers several. */
+@Composable
+fun Act(icon: Int, text: String, about: String? = null, tint: Color = Hed.colors.tape, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+) {
+    Icon(painterResource(icon), null, tint = tint)
+    Column(Modifier.weight(1f)) {
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+        if (about != null) Text(about, color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 @Composable
 fun ExportTextSheet(of: List<Recording>, onClose: () -> Unit, onExport: (TextFormat, times: Boolean, share: Boolean) -> Unit) {
     var chosen by rememberSaveable { mutableStateOf(TextFormat.DOCX) }
@@ -124,114 +139,7 @@ fun ExportTextSheet(of: List<Recording>, onClose: () -> Unit, onExport: (TextFor
 }
 
 @Composable
-fun SpeechSheet(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Unit) = Sheet(stringResource(R.string.text), onClose) { Speech(onOpen, onPickModel, onClose) }
-
-/** Everything about turning speech into text that is decided once. */
-@Composable
-fun Speech(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Unit) {
-    val c = Hed.colors
-    val ctx = LocalContext.current
-    val model = remember { Model(ctx) }
-    val gate = remember { Gate(ctx) }
-    val job by Jobs.now.collectAsStateWithLifecycle()
-    val ready = remember(job == null) { model.ready } // it may have come while this page is open
-    var auto by remember { mutableStateOf(AutoText.since(ctx) > 0) }
-    var home by remember { mutableStateOf(gate.home) }
-    var on by remember { mutableStateOf(gate.on) }
-    var code by rememberSaveable { mutableStateOf("") }
-    val terms = remember { Terms(ctx).all().size }
-    val scope = rememberCoroutineScope()
-    val voices = remember { Voices(ctx) }
-    var known by remember { mutableStateOf(voices.on) }
-    var sum by remember { mutableStateOf(Thoughts.auto(ctx)) }
-    val sent = remember { gate.sent().size }
-    // Whether the computer answers right now. Null while asking.
-    val hello by produceState<Result<Gate.Hello>?>(null, home, on) { value = null; if (home != null && on) value = withContext(Dispatchers.IO) { runCatching { gate.hello() } } }
-    Column {
-        Text(stringResource(if (home != null && on) R.string.speech_about_home else R.string.speech_about), Modifier.padding(vertical = 8.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-        Part(R.string.speech_phone)
-        if (ready) {
-            Text(stringResource(R.string.model_here, model.name, Formatter.formatShortFileSize(ctx, model.bytes)), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
-            TextButton(onPickModel) { Text(stringResource(R.string.model_replace), style = MaterialTheme.typography.bodyLarge) }
-        } else {
-            Text(stringResource(R.string.model_missing), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyLarge)
-            val there = hello?.getOrNull()?.phoneModel ?: 0
-            if (there > 0) Main(stringResource(R.string.model_from_home, Formatter.formatShortFileSize(ctx, there))) { Jobs.start(ctx, Job.SpeechModel(null)); onClose() }
-            val web = stringResource(R.string.model_from_web, Formatter.formatShortFileSize(ctx, Project.File.SPEECH.bytes))
-            val bring = { Jobs.start(ctx, Job.SpeechModel(null, web = true)); onClose() }
-            if (there > 0) TextButton(bring) { Text(web, style = MaterialTheme.typography.bodyLarge) } else Main(web, bring)
-            TextButton(onPickModel) { Text(stringResource(R.string.model_pick), style = MaterialTheme.typography.bodyLarge) }
-        }
-        Part(R.string.speech_home)
-        val recognize = @Composable { Option(known, stringResource(R.string.voices), stringResource(R.string.voices_about)) { known = it; scope.launch(Dispatchers.IO) { voices.turn(it, Library.get(ctx).store) } } }
-        val with = home
-        if (with == null) {
-            Text(stringResource(R.string.home_about), Modifier.padding(vertical = 4.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-            val pairing = remember(code) { Pairing.parse(code) }
-            OutlinedTextField(
-                code, { code = it }, Modifier.fillMaxWidth().padding(vertical = 4.dp), label = { Text(stringResource(R.string.home_code)) }, singleLine = true, isError = code.isNotBlank() && pairing == null,
-                supportingText = if (code.isNotBlank() && pairing == null) ({ Text(stringResource(R.string.home_bad_code)) }) else null, textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { pairing?.let { onOpen(Ask.Pair(it)) } },
-                trailingIcon = { if (pairing != null) IconButton({ onOpen(Ask.Pair(pairing)) }) { Icon(painterResource(D.drawable.ic_check), stringResource(R.string.home_connect)) } },
-            )
-            if (known) recognize() // what was learned can always be deleted
-        } else {
-            val state = when {
-                !on -> null
-                hello == null -> stringResource(R.string.home_asking)
-                hello!!.isSuccess -> stringResource(R.string.home_ready, hello!!.getOrThrow().model)
-                hello!!.exceptionOrNull() is Gate.Stranger -> stringResource(R.string.home_stranger)
-                else -> stringResource(if (ready) R.string.home_away_phone else R.string.home_away)
-            }
-            Option(on, stringResource(R.string.home_use, with.name), state) { gate.on = it; on = it }
-            val can = hello?.getOrNull()
-            if (on && can != null) Text(
-                if (can.thinks.isEmpty()) stringResource(R.string.home_no_thinks) else stringResource(R.string.home_thinks, can.thinks), Modifier.padding(vertical = 4.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium,
-            )
-            if (on && (can?.thinks?.isNotEmpty() ?: gate.thinks)) Option(sum, stringResource(R.string.auto_sum), stringResource(R.string.auto_sum_about)) { Thoughts.auto(ctx, it); sum = it }
-            if (known || on && can?.people != false) recognize()
-            TextButton({ gate.forget(); home = null }) { Text(stringResource(R.string.home_forget), style = MaterialTheme.typography.bodyLarge) }
-        }
-        if (sent > 0) TextButton({ onOpen(Ask.Sent) }) { Text(stringResource(R.string.sent), style = MaterialTheme.typography.bodyLarge) }
-        Small(Pack.LIVE, R.string.live, R.string.live_about, hello?.getOrNull()?.packs.orEmpty(), onPickModel) {
-            var live by remember { mutableStateOf(LiveText.on(ctx)) }
-            Option(live, stringResource(R.string.live_show), stringResource(R.string.live_battery)) { live = it; LiveText.turn(ctx, it) }
-        }
-        Small(Pack.MEANING, R.string.meaning, R.string.meaning_about, hello?.getOrNull()?.packs.orEmpty(), onPickModel) {
-            val left by Meanings.left.collectAsStateWithLifecycle()
-            if (left > 0) Text(stringResource(R.string.meaning_left, left), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-        }
-        Part(R.string.speech_more)
-        Option(auto, stringResource(R.string.auto_text), stringResource(R.string.auto_text_about)) {
-            auto = it
-            AutoText.turn(ctx, it)
-        }
-        TextButton({ onOpen(Ask.Dictionary) }) { Text(if (terms == 0) stringResource(R.string.dictionary) else stringResource(R.string.dictionary_count, terms), style = MaterialTheme.typography.bodyLarge) }
-    }
-}
-
-/** One of the small models: what it is for, where it comes from, and how to take it out. */
-@Composable
-private fun Small(pack: Pack, title: Int, about: Int, there: Map<String, Long>, onPick: () -> Unit, whenHere: @Composable () -> Unit) {
-    val ctx = LocalContext.current
-    val job by Jobs.now.collectAsStateWithLifecycle()
-    var removed by remember { mutableIntStateOf(0) }
-    Part(title)
-    Text(stringResource(about), Modifier.padding(vertical = 4.dp), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
-    if (remember(removed, job == null) { pack.ready(ctx) }) {
-        whenHere()
-        TextButton({
-            if (pack == Pack.LIVE) LiveText.stop()
-            pack.remove(ctx)
-            if (pack == Pack.MEANING) Meanings.forget(ctx)
-            removed++
-        }) { Text(stringResource(R.string.pack_remove, Formatter.formatShortFileSize(ctx, pack.bytes(ctx))), style = MaterialTheme.typography.bodyLarge) }
-    } else {
-        there[pack.id]?.let { size -> TextButton({ Jobs.start(ctx, Job.SpeechModel(null, pack)) }) { Text(stringResource(R.string.pack_from_home, Formatter.formatShortFileSize(ctx, size)), style = MaterialTheme.typography.bodyLarge) } }
-        TextButton({ Jobs.start(ctx, Job.SpeechModel(null, pack, web = true)) }) { Text(stringResource(R.string.model_from_web, Formatter.formatShortFileSize(ctx, Project.File.of(pack.id).bytes)), style = MaterialTheme.typography.bodyLarge) }
-        TextButton(onPick) { Text(stringResource(R.string.pack_pick), style = MaterialTheme.typography.bodyLarge) }
-    }
-}
+fun SpeechSheet(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Unit) = Sheet(stringResource(R.string.text), onClose) { SpeechPage(onOpen, onPickModel, onClose) }
 
 @Composable
 fun Part(title: Int) = Text(stringResource(title), Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
@@ -276,7 +184,8 @@ fun PairSheet(with: Pairing, onDone: () -> Unit, onClose: () -> Unit) {
 @Composable
 fun SentSheet(all: List<Recording>, hidden: Set<String>, onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val sent = remember { Gate(ctx).sent().take(200) }
+    val listed = remember { Gate(ctx).sent() }
+    val sent = listed.take(200)
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
     Sheet(stringResource(R.string.sent), onClose) {
@@ -287,6 +196,7 @@ fun SentSheet(all: List<Recording>, hidden: Set<String>, onClose: () -> Unit) {
                 Text(stringResource(if (s.backup) R.string.sent_line_backup else if (s.text) R.string.sent_line_text else R.string.sent_line, date.format(Date(s.at)), s.to, Formatter.formatShortFileSize(ctx, s.bytes)), color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall)
             }
         }
+        if (listed.size > sent.size) Text(stringResource(R.string.sent_latest), Modifier.padding(vertical = 8.dp), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

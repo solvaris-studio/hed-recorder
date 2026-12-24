@@ -56,7 +56,8 @@ sealed interface Job {
     /** To every place the owner chose. */
     class Backup(val look: app.hed.backup.Backup.Look) : Job
     /** From a folder, or from the computer at home when [from] is null. */
-    class Restore(val from: Uri?, val key: String?, val vault: String?) : Job
+    /** [had] is whether a backup was on when this was asked for: one that was stopped meanwhile stays stopped. */
+    class Restore(val from: Uri?, val key: String?, val vault: String?, val had: Boolean) : Job
     /** Transcripts as files, for another app or for [to]. */
     class Text(val ids: List<String>, val format: TextFormat, val times: Boolean, val to: Uri?, val folder: Boolean = false) : Job
 }
@@ -72,7 +73,7 @@ sealed interface Outcome {
     data object ModelReady : Outcome
     data object PackReady : Outcome
     /** [why]: what each place that did not work said. */
-    class BackedUp(/** What stopped it, and whether that was in the Drive. */ val why: List<Pair<String, Boolean>>, /** Recordings that could not be read, and are not in it. */ val damaged: Int = 0) : Outcome
+    class BackedUp(/** What stopped it, and whether that was in the Drive. */ val why: List<Pair<String, Boolean>>, /** Recordings that could not be read, and are not in it. */ val damaged: Int = 0, /** The same in words, with the names of the places. */ val said: String? = null) : Outcome
     /** [goesOn]: this phone goes on with that backup from now on. Null when it had one already. */
     class Restored(val what: app.hed.backup.Backup.Restored, val goesOn: Boolean?) : Outcome
     /** Android ended it. What was done so far is kept. */
@@ -146,6 +147,7 @@ class JobService : Service() {
         making = Making(this, library.store, library.copies)
         exports = Exports(this, making)
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.job_channel), NotificationManager.IMPORTANCE_LOW))
+        News.channel(this)
         scope.launch {
             making.clean()
             // Files that were lent to other apps yesterday
@@ -210,9 +212,20 @@ class JobService : Service() {
             if (Jobs.now.value != null) Jobs.cancel() else Texts.cancelAll()
         } else {
             val type = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            startForeground(NOTIFICATION, notification(Jobs.now.value), type)
+            val again = intent?.takeIf { it.action == News.AGAIN }?.getStringArrayListExtra(News.KEYS)
+            try {
+                startForeground(NOTIFICATION, notification(Jobs.now.value), type)
+            } catch (e: IllegalStateException) {
+                // After the hours of a day only the open app may begin, and this came from a notification.
+                if (again == null) throw e
+                scope.launch { News.tell(this@JobService, again, News.Why.STOPPED) }
+                return START_NOT_STICKY
+            }
             // A job that ended before this call has already asked to leave the foreground.
-            rest()
+            if (again == null) rest() else scope.launch {
+                Texts.again(this@JobService, again)
+                withContext(Dispatchers.Main) { rest() }
+            }
         }
         return START_NOT_STICKY
     }
@@ -220,7 +233,8 @@ class JobService : Service() {
     /** Android allows a few hours of this a day. */
     override fun onTimeout(startId: Int, fgsType: Int) {
         Jobs.cancel(byAndroid = true)
-        Texts.cancelAll()
+        val lost = Texts.cancelAll()
+        scope.launch { News.tell(this@JobService, lost, News.Why.STOPPED) }
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
@@ -246,6 +260,19 @@ class JobService : Service() {
     }
 
     /** For the files of the job that runs now. */
+    /** What to say about the places that did not work, by name. Null when nothing is known about them. */
+    private fun named(b: Backups, failed: List<Pair<app.hed.backup.Place, String>>): String? {
+        if (failed.isEmpty()) return null
+        val all = b.status().associateBy { it.place.id }
+        val of = failed.mapNotNull { (p, why) -> all[p.id]?.let { it to why } }
+        if (of.isEmpty()) return null
+        if (of.size > 1) return getString(R.string.backup_needs, of.joinToString(", ") { "\u2068${nameOf(it.first)}\u2069" })
+        val (s, why) = of.single()
+        val reason = app.hed.backup.Place.Why.entries.firstOrNull { it.name == why } ?: return null
+        val what = placeProblem(reason, s.place, nameOf(s))
+        return if (nameOf(s) in what) what else getString(R.string.backup_needs_one, nameOf(s), what)
+    }
+
     private fun room(): File = File(exports.root, System.nanoTime().toString()).also { it.mkdirs(); lent = it }
     private var lent: File? = null
 
@@ -303,14 +330,14 @@ class JobService : Service() {
                 val b = Backups(this, store)
                 val said = b.run(job.look, cancelled, ::report)
                 if (said.isEmpty()) return null // every place was turned off meanwhile
-                return Outcome.BackedUp(said.mapNotNull { (p, why) -> why?.let { it to (p is app.hed.backup.DrivePlace) } }, said.filterValues { it == null }.keys.maxOfOrNull { b.state(it).damaged } ?: 0)
+                val failed = said.mapNotNull { (p, why) -> why?.let { p to it } }
+                return Outcome.BackedUp(failed.map { (p, why) -> why to (p is app.hed.backup.DrivePlace) }, said.filterValues { it == null }.keys.maxOfOrNull { b.state(it).damaged } ?: 0, named(b, failed))
             }
             is Job.Restore -> {
                 val b = Backups(this, store)
-                val had = b.ready
-                val r = try { b.restore(job.from, job.key, job.vault, cancelled, ::report) } finally { AutoBackup.schedule(this) }
+                val r = try { Bringing.restore(this, b, job, cancelled, ::report) } finally { AutoBackup.schedule(this) }
                 library.refresh()
-                return Outcome.Restored(r, if (had) null else b.ready)
+                return Outcome.Restored(r, if (job.had) null else b.ready)
             }
             is Job.Text -> {
                 val dir = room()
@@ -341,7 +368,7 @@ class JobService : Service() {
         val title = now?.let { Jobs.name(it.job) } ?: if (text?.id?.startsWith(Thoughts.WRITE) == true) R.string.write_running else if (text?.id?.startsWith(Thoughts.SUM) == true) R.string.job_sum else if (text != null) R.string.job_text else R.string.job_channel
         val done = now?.progress ?: text?.progress
         return Notification.Builder(this, CHANNEL).setSmallIcon(D.drawable.ic_edit).setContentTitle(getString(title))
-            .setProgress(100, ((done ?: 0f) * 100).toInt(), done == null).setOngoing(true).setOnlyAlertOnce(true)
+            .setContentText(text?.takeIf { now == null && !it.stopping }?.left?.let(resources::left)).setProgress(100, ((done ?: 0f) * 100).toInt(), done == null).setOngoing(true).setOnlyAlertOnce(true)
             .setContentIntent(PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .addAction(Notification.Action.Builder(Icon.createWithResource(this, D.drawable.ic_close), getString(R.string.cancel), cancel).build()).build()
     }

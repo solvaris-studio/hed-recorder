@@ -84,6 +84,8 @@ class Vault private constructor(val id: String, master: ByteArray?) {
         fun of(key: String): Vault = mac("hed backup v1".toByteArray(), key).let { Vault(hex(mac(it, "id")).take(32), it) }
 
         internal fun isClosed(b: ByteArray) = b.isNotEmpty() && b[0] == CLOSED
+        /** Null when it is neither, so not one of ours or damaged. */
+        internal fun closed(b: ByteArray): Boolean? = when (b.firstOrNull()) { CLOSED -> true; PLAIN -> false; else -> null }
 
         fun open(id: String): Vault = Vault(id, null)
         fun newOpen(): Vault = open(hex(ByteArray(16).also(SecureRandom()::nextBytes)))

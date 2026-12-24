@@ -39,6 +39,8 @@ android {
 dependencies {
     api(project(":core-audio"))
     implementation("androidx.core:core-ktx:1.20.0")
+    // Only for the backup, inside Gate: Android's own client cannot ask PROPFIND, MKCOL and MOVE, and has no limit for writing.
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

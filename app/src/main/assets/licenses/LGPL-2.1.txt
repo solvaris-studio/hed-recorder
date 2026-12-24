@@ -1,6 +1,6 @@
 This app uses jump3r 1.0.5 to write MP3 files. It is a Java version of LAME 3.98.4, by Ken Händel and Hanns Holger Rutz, from the work of the LAME authors (https://lame.sourceforge.io). The copyright is theirs.
 
-jump3r and its use are covered by the GNU Lesser General Public License, version 2.1 or later, which follows. It is used unchanged, as a separate library.
+jump3r and its use are covered by the GNU Lesser General Public License, version 2.1 or later, which follows. Its source is used unchanged, and it is built into the app like the rest of the code.
 
 Its source: https://codeberg.org/sciss/jump3r and https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5-sources.jar
 

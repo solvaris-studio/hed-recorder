@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings: the front page, the pages and their cards. -->
+<resources>
+    <string name="group_text">Text and automation</string>
+    <string name="group_keep">Safekeeping and privacy</string>
+    <string name="group_app">The app</string>
+    <string name="page_sound">Kinds of recording and quality</string>
+    <string name="page_export">Export and file names</string>
+    <string name="page_text">Transcription and summary</string>
+    <string name="page_backup">Backup and restore</string>
+    <string name="page_look">Appearance and list</string>
+    <string name="what_means">What this means</string>
+
+    <!-- What is chosen now, in one short line under the name of a page -->
+    <string name="now_kind">⁨%1$s⁩: ⁨%2$s⁩</string>
+    <string name="now_home">On ⁨%1$s⁩</string>
+    <string name="now_no_model">No transcription model yet</string>
+    <plurals name="now_rules">
+        <item quantity="one">%d rule is on</item>
+        <item quantity="other">%d rules are on</item>
+    </plurals>
+    <string name="now_rules_none">No rules yet</string>
+    <string name="now_rules_off">All rules are off</string>
+    <string name="now_backup_off">Backup is off</string>
+    <string name="now_backup_on">Backup is on</string>
+    <string name="now_backup_nowhere">No backup destination yet</string>
+    <string name="now_backup_wrong">There is a problem with the backup</string>
+    <string name="now_locked">App lock is on</string>
+    <string name="now_open">App lock is off</string>
+    <string name="now_look">Colors: ⁨%1$s⁩, text: ⁨%2$s⁩</string>
+
+    <string name="sound_kinds">Kinds of recording</string>
+    <string name="sound_file">The file</string>
+    <string name="sound_mic">Microphone</string>
+    <string name="sound_format">File type</string>
+    <string name="sound_headset">Headphones</string>
+    <string name="headset_short">Pressing their button twice adds a marker</string>
+    <string name="export_when">The recording itself does not change</string>
+    <string name="names_parts">What the name says</string>
+
+    <string name="speech_model">Transcription model</string>
+    <string name="speech_absent">Not installed</string>
+    <string name="speech_on">On</string>
+    <string name="speech_off">Off</string>
+    <string name="speech_new">New recordings</string>
+    <string name="speech_words">Words and speakers</string>
+    <string name="speech_extra">More abilities</string>
+    <string name="home_short">Transcribes faster, and writes summaries</string>
+    <string name="home_leave">Disconnect from ⁨%1$s⁩?</string>
+    <string name="home_leave_about">The phone will transcribe, and summaries will not be written. Backup to this computer will stop, and what is already there stays. To connect again, scan a new code on the computer.</string>
+    <string name="voices_short">When you name a speaker, next time the phone asks whether it is them. Turning it off deletes what was learned.</string>
+
+    <string name="copies_place">Where the copy is kept</string>
+    <string name="move_phone">Moving to another phone</string>
+    <string name="move_save">No recordings and no keys</string>
+    <string name="move_load">Replaces the settings here</string>
+    <string name="move_what">What is in the file, and what loading does</string>
+
+    <string name="lock_block">Lock</string>
+    <string name="app_lock_short">Opens with the phone\'s fingerprint or code</string>
+    <string name="lock_recordings">Locked recordings</string>
+    <string name="code_show">Show the recovery code</string>
+    <string name="code_show_about">After your fingerprint or the phone\'s code</string>
+    <string name="left_phone">What left the phone</string>
+
+    <string name="look_screen">Screen</string>
+    <string name="about_project">The project</string>
+    <string name="about_law">When a conversation may be recorded</string>
+</resources>

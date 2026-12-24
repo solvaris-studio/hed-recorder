@@ -99,7 +99,7 @@ class Finalizer(
                 target.done.writeAtomically(
                     meta.toJson().put("file", file.name).put("frames", pcm.frames).put("sha256", hash).put("bytes", file.length())
                         .put("recovered", recovered)
-                        .put("markers", JSONArray(events.filter { it.type == "mark" }.map { JSONObject().put("frame", it.frame).put("text", it.json.opt("text")) }))
+                        .put("markers", markers(events, target.readNotes()))
                         .put("spans", JSONArray(events.filter { it.type != "mark" }.map { JSONObject().put("e", it.type).put("frame", it.frame).put("t", it.time) }))
                         .toString(),
                 )
@@ -115,6 +115,13 @@ class Finalizer(
         } catch (e: IllegalArgumentException) {
             Result.Failed("argument")
         }
+    }
+
+    /** The markers with the notes on them. A note that was written without a marker is a marker too. */
+    private fun markers(events: List<Journal.Event>, notes: Map<Long, String>): JSONArray {
+        val marks = events.filter { it.type == "mark" }.map { it.frame to (notes[it.frame] ?: it.json.opt("text")) }
+        val alone = notes - marks.mapTo(HashSet()) { it.first }
+        return JSONArray((marks + alone.toList()).sortedBy { it.first }.map { (f, t) -> JSONObject().put("frame", f).put("text", t) })
     }
 
     private fun empty(target: RecordingDir): Result {

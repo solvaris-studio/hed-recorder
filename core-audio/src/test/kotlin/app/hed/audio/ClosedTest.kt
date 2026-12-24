@@ -88,6 +88,7 @@ class ClosedTest {
         File(d.dir, "audio.m4a").writeBytes(ByteArray(300_000) { (it * 7).toByte() })
         d.peaks.writeBytes(ByteArray(500) { it.toByte() })
         d.journal.writeText("{\"text\":\"סוד\"}\n")
+        d.notes.writeText("{\"text\":\"סוד\"}")
         d.meta.writeAtomically(meta.toJson().toString())
         d.user.writeAtomically(UserMeta("שם סודי", "תיקייה", listOf("תג"), positionMs = 7, locked = true).toJson().toString())
         d.transcript.writeAtomically(JSONObject().put("words", "מילה סודית").toString())
@@ -97,7 +98,7 @@ class ClosedTest {
         )
     }
 
-    private fun everything(d: RecordingDir) = d.dir.listFiles()!!.filter { it.name != "shut" && it.name != "journal.jsonl" }.associate { it.name to it.readText(Charsets.ISO_8859_1) }
+    private fun everything(d: RecordingDir) = d.dir.listFiles()!!.filter { it.name != "shut" && it.name != "journal.jsonl" && it.name != "notes.json" }.associate { it.name to it.readText(Charsets.ISO_8859_1) }
 
     @Test fun `nothing on the disk tells what is in a locked recording`() {
         val d = recording()

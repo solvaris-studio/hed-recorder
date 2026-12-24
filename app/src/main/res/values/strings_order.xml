@@ -1,0 +1,96 @@
+<resources>
+    <!-- Folders and tags -->
+    <string name="order_folders">Folders</string>
+    <string name="order_folders_none">There are no folders yet. Make one here, or from the menu of a recording.</string>
+    <string name="order_tags_none">There are no tags yet. Add them from the menu of a recording.</string>
+    <string name="order_empty">Empty</string>
+    <string name="order_show">Show the recordings</string>
+    <string name="order_more">Actions for ⁨%1$s⁩</string>
+    <string name="order_into">Merge with another</string>
+    <string name="order_into_title">Merge ⁨%1$s⁩ with</string>
+    <string name="order_merge">Merge</string>
+    <string name="order_merge_title">Merge ⁨%1$s⁩ with ⁨%2$s⁩?</string>
+    <string name="order_taken_folder">There is already a folder with this name.</string>
+    <string name="order_taken_tag">There is already a tag with this name.</string>
+    <string name="order_merge_empty">The name ⁨%1$s⁩ will be removed from the list.</string>
+    <string name="order_can_undo">You can undo this right after.</string>
+    <string name="order_remove">Remove</string>
+    <string name="order_remove_folder">Remove the folder ⁨%1$s⁩?</string>
+    <string name="order_remove_tag">Remove the tag ⁨%1$s⁩?</string>
+    <string name="order_progress">⁨%1$d⁩ of ⁨%2$d⁩ recordings</string>
+    <string name="order_renamed">⁨%1$s⁩ is now called ⁨%2$s⁩.</string>
+    <string name="order_merged">⁨%1$s⁩ was merged with ⁨%2$s⁩.</string>
+    <string name="order_removed">⁨%1$s⁩ was removed. The recordings stayed.</string>
+    <string name="order_failed">The change was not completed, maybe because the phone is out of space. You can try again.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d recording, %2$s</item>
+        <item quantity="other">%1$d recordings, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Only %1$d recording, in the trash or locked</item>
+        <item quantity="other">Only %1$d recordings, in the trash or locked</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">%1$d of them is in the trash or locked.</item>
+        <item quantity="other">%1$d of them are in the trash or locked.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d recording will move to the folder ⁨%2$s⁩, and the folder ⁨%3$s⁩ will be removed.</item>
+        <item quantity="other">%1$d recordings will move to the folder ⁨%2$s⁩, and the folder ⁨%3$s⁩ will be removed.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d recording will get the tag ⁨%2$s⁩ instead of ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d recordings will get the tag ⁨%2$s⁩ instead of ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">The %1$d recording in it is not deleted. It will be without a folder.</item>
+        <item quantity="other">The %1$d recordings in it are not deleted. They will be without a folder.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">The tag will be taken off %1$d recording. The recording is not deleted.</item>
+        <item quantity="other">The tag will be taken off %1$d recordings. The recordings are not deleted.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">The rule ⁨%2$s⁩ gives this name to new recordings, so it will come back with them. You can change that on the page of the rules.</item>
+        <item quantity="other">The rules %2$s give this name to new recordings, so it will come back with them. You can change that on the page of the rules.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d locked recording is not counted here, and does not change until it is opened.</item>
+        <item quantity="other">%1$d locked recordings are not counted here, and do not change until they are opened.</item>
+    </plurals>
+
+    <!-- What takes space -->
+    <string name="space_looking">Checking what takes space</string>
+    <string name="space_copies">Copies outside the app</string>
+    <string name="space_models">Models for transcription and search</string>
+    <string name="space_other">Other files of the app</string>
+    <string name="space_free">Free on the phone</string>
+    <string name="space_phone">Free up space on the phone</string>
+    <string name="space_phone_about">Android\'s own page, with everything that takes space</string>
+    <string name="space_room">How much more you can record</string>
+    <string name="space_room_about">In one long recording, in the quality chosen for each kind.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">Frees about ⁨%1$s⁩</string>
+    <string name="space_empty_text">This frees about ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">Delete temporary files</string>
+    <string name="space_left_about">Files made for sharing more than an hour ago, ⁨%1$s⁩. The recordings themselves are not deleted.</string>
+    <string name="space_large">The largest recordings</string>
+    <string name="space_large_about">Deleting moves to the trash. The space is free only after the trash is emptied.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">Not backed up</string>
+    <string name="space_trash">Move ⁨%1$s⁩ to the trash</string>
+    <string name="space_trash_title">Move to the trash without a backup?</string>
+    <string name="space_trash_text">The recording ⁨%1$s⁩ has no up-to-date backup. It stays in the trash for 30 days, and once it is deleted from there it cannot be restored.</string>
+
+    <!-- After the first recording -->
+    <string name="setup_title">A few things worth preparing</string>
+    <string name="setup_text">Prepare transcription, to turn recordings into text</string>
+    <string name="setup_backup">A backup, in case the phone is lost</string>
+    <string name="setup_button">Record without opening the app</string>
+    <string name="setup_widget">Button on the home screen</string>
+    <string name="setup_tile">Button in the quick settings</string>
+    <string name="setup_by_hand">Press and hold the home screen, and choose Hed from the widgets.</string>
+    <string name="setup_done">Ready</string>
+    <string name="setup_close">Close. This list will not come back, and everything is in the settings.</string>
+    <string name="order_busy">Names cannot be changed or removed while a recording runs. They can once it is saved.</string>
+</resources>

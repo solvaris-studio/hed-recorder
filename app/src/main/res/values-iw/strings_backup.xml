@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of the backup: how it is doing, the places it goes to, adding one, and bringing back. -->
+<resources>
+    <!-- How it is doing, in one sentence -->
+    <plurals name="backup_there">
+        <item quantity="one">הכול מגובה במקום אחד</item>
+        <item quantity="two">הכול מגובה בשני מקומות</item>
+        <item quantity="other">הכול מגובה ב־%d מקומות</item>
+    </plurals>
+    <string name="backup_first">הגיבוי הראשון עוד לא הסתיים</string>
+    <string name="backup_needs_one">⁨%1$s⁩: %2$s</string>
+    <string name="backup_needs">צריכים טיפול: %1$s</string>
+    <string name="backup_see">אחד ממקומות הגיבוי דורש טיפול. הפרטים במסך הגיבוי.</string>
+    <string name="backup_wifi">חלק מהגיבוי מחכה לחיבור שלא עולה כסף, כמו Wi-Fi.</string>
+
+    <string name="backup_to">לאן מגבים</string>
+    <string name="backup_add">הוספת מקום</string>
+    <string name="backup_how">מתי ואיך</string>
+    <string name="backup_alone">הגיבוי רץ לבד</string>
+    <string name="backup_alone_about">בערך פעם בשעה, וגם קצת אחרי הקלטה חדשה. כשאין שום דבר חדש לא נשלח כלום.</string>
+    <string name="backup_bring">שחזור הקלטות</string>
+    <string name="backup_from">מ־⁨%1$s⁩</string>
+    <string name="backup_from_any">לבחור מאיפה לשחזר</string>
+    <string name="backup_from_any_about">מהמחשב בבית, מתיקייה או משירות שבו נמצא הגיבוי. אפשר גם כשהגיבוי כבוי.</string>
+
+    <!-- The sorts of places, and for whom each of them is -->
+    <string name="add_home">המחשב בבית</string>
+    <string name="add_home_about">למי שיש מחשב שנשאר דלוק. הקבצים לא יוצאים מהבית.</string>
+    <string name="add_folder">תיקייה או כרטיס זיכרון</string>
+    <string name="add_folder_about">למי שרוצים עותק ביד, גם בכונן שמחברים לטלפון</string>
+    <string name="add_dropbox">Dropbox</string>
+    <string name="add_dropbox_about">למי שכבר יש חשבון. הד רואה שם רק תיקייה אחת משלה.</string>
+    <string name="add_drive_about">למי שכבר יש חשבון Google. הד רואה שם רק את הקבצים ששמרה בעצמה.</string>
+    <string name="add_nextcloud">Nextcloud</string>
+    <string name="add_nextcloud_about">למי שיש שרת Nextcloud, בבית או אצל ספק</string>
+    <string name="add_dav">שרת WebDAV אחר</string>
+    <string name="add_dav_about">למי שיש שרת קבצים בבית, או חשבון בשירות כמו ⁨Koofr⁩ או ⁨pCloud⁩</string>
+    <string name="add_s3">אחסון S3</string>
+    <string name="add_s3_about">לגיבוי גדול בתשלום לפי נפח: ⁨Backblaze B2⁩, ⁨Cloudflare R2⁩, ⁨Wasabi⁩, ⁨Amazon⁩, או שרת משלך</string>
+
+    <!-- Why a place has no new backup, and what to do about it. The first is always the name of the place. -->
+    <string name="place_sign_in">⁨%1$s⁩ לא מקבל את שם המשתמש או הסיסמה. בשירותים רבים צריך סיסמה מיוחדת לאפליקציות, שיוצרים בהגדרות החשבון.</string>
+    <string name="place_sign_key">⁨%1$s⁩ לא מקבל את המפתח. כדאי לבדוק את שני חלקיו, ושמותר לו לקרוא, לכתוב, למחוק ולהציג רשימה.</string>
+    <string name="place_sign_again">הסיסמה או המפתח לא עוברים לטלפון חדש. צריך להקליד אותם שוב.</string>
+    <string name="place_allow_again">צריך לאשר שוב את החיבור ל־⁨%1$s⁩.</string>
+    <string name="place_code">הקוד לא מתאים, פג תוקפו או שכבר השתמשו בו. צריך לפתוח שוב את הדף של Dropbox ולהעתיק קוד חדש.</string>
+    <string name="place_no_folder">אי אפשר לפתוח או ליצור את תיקיית הגיבוי. כדאי לבדוק את שם התיקייה ואת ההרשאות.</string>
+    <string name="place_no_bucket">אין שם אחסון בשם ⁨%1$s⁩ (Bucket). יוצרים אותו באתר של השירות, והאפליקציה לא יוצרת אותו לבד.</string>
+    <string name="place_moved">בכתובת הזאת אין שירות WebDAV. כדאי להעתיק את הכתובת המלאה מהגדרות השירות.</string>
+    <string name="place_moved_s3">הכתובת לא מתאימה לאחסון הזה. לרוב האזור שנבחר לא נכון.</string>
+    <string name="place_full">אין מספיק מקום ב־⁨%1$s⁩, או שהגיע לתקרה שנקבעה בחשבון.</string>
+    <string name="place_too_large">⁨%1$s⁩ לא מקבל קבצים בגודל 8 מגה. בשרת ביתי אפשר להגדיל את המגבלה בהגדרות שלו.</string>
+    <string name="place_clock">השעה או התאריך בטלפון לא נכונים, ולכן החיבור נדחה.</string>
+    <string name="place_untrusted">אי אפשר לוודא שזה באמת ⁨%1$s⁩. אולי מישהו ברשת הזאת מתחזה אליו.</string>
+    <string name="place_untrusted_own">אי אפשר לוודא שזה באמת ⁨%1$s⁩. אם זה שרת ביתי, אפשר לבדוק את טביעת האישור ולאשר אותה.</string>
+    <string name="place_inside">הכתובת נמצאת ברשת ביתית. אם השרת בבית, צריך לסמן זאת.</string>
+    <string name="place_nearby">חסרה הרשאה לדבר עם מכשירים ברשת הביתית.</string>
+    <string name="place_open">זה מחשב של מישהו אחר, ולכן צריך קודם להפעיל הצפנה לגיבוי.</string>
+    <string name="place_other">הטלפון מחובר עכשיו למחשב אחר, ולכן לכאן כבר לא מגבים.</string>
+    <string name="place_wifi">⁨%1$s⁩ מחכה לחיבור שלא עולה כסף, כמו Wi-Fi.</string>
+    <string name="place_broken">⁨%1$s⁩ ענה בשגיאה. אפשר לנסות שוב, והגיבוי גם מנסה לבד.</string>
+    <string name="place_later">⁨%1$s⁩ עמוס כרגע. אפשר לנסות שוב, והגיבוי גם מנסה לבד.</string>
+    <string name="place_away">⁨%1$s⁩ לא עונה. הגיבוי ימשיך מאותו מקום כשיהיה חיבור.</string>
+    <string name="place_here">משהו השתבש בטלפון, אולי חסר בו מקום. הגיבוי ינסה שוב.</string>
+    <string name="place_week">כבר שבוע שהגיבוי לכאן לא הושלם.</string>
+    <string name="place_held">יש עוד טלפון שמגבה לכאן.</string>
+    <string name="place_room">מקום פנוי: ⁨%1$s⁩</string>
+
+    <!-- The window of one place -->
+    <string name="place_test">בדיקת החיבור</string>
+    <string name="place_fine">הכול עובד. קובץ קטן נשלח לשם, חזר בשלמותו ונמחק.</string>
+    <string name="place_mobile">לגבות גם בגלישה סלולרית</string>
+    <string name="place_mobile_about">בלי זה מחכים לחיבור שלא עולה כסף, כמו Wi-Fi</string>
+    <string name="place_mobile_twice">בלי זה מחכים לחיבור שלא עולה כסף, כמו Wi-Fi. כאן כל קובץ גם חוזר לבדיקה, ולכן הנפח עשוי להיות כפול.</string>
+    <string name="place_sign">כניסה מחדש</string>
+    <string name="place_sign_typed">להקליד שוב את הסיסמה או המפתח</string>
+    <string name="place_sign_page">לאשר שוב בחשבון עצמו</string>
+    <string name="place_instead">לגבות למחשב ⁨%1$s⁩ במקומו</string>
+    <string name="place_pick">לבחור את התיקייה שוב</string>
+    <string name="place_on">לגבות לכאן שוב</string>
+    <string name="place_stop">להפסיק לגבות לכאן</string>
+    <string name="place_stop_about">מה שכבר שם נשאר</string>
+    <string name="place_stop_title">להפסיק לגבות ל־⁨%1$s⁩?</string>
+    <string name="place_stop_text">מה שכבר שם נשאר, ואפשר לשחזר ממנו גם אחר כך. הקלטות חדשות לא יישלחו לשם.</string>
+    <string name="place_dropbox_left">לא הצלחנו לבטל את ההרשאה ב־Dropbox. שום דבר לא נשלח יותר, ואפשר לנתק את הד בחשבון Dropbox, תחת אפליקציות מחוברות (⁨Connected apps⁩).</string>
+
+    <!-- Two phones with one backup -->
+    <string name="held_about">טלפון אחר מגבה לאותו גיבוי, או שזה הטלפון הזה לפני שאופס. עד שבוחרים, מכאן רק מוסיפים הקלטות: שום דבר לא נמחק שם, וההגדרות לא נשלחות.</string>
+    <string name="held_take">להמשיך את הגיבוי מכאן</string>
+    <string name="held_take_about">מתאים אחרי מעבר לטלפון חדש או אחרי איפוס. הטלפון השני יפסיק לנקות שם.</string>
+    <string name="held_new">להתחיל גיבוי נפרד לטלפון הזה</string>
+    <string name="held_new_about">מתאים כשמשתמשים בשני הטלפונים. הכול נשלח מחדש לכל המקומות. הגיבוי הקודם נשאר, ורק המפתח שלו פותח אותו.</string>
+
+    <!-- A backup that is not encrypted -->
+    <string name="encrypt_start">להתחיל גיבוי מוצפן</string>
+    <string name="encrypt_why">זה מחשב של מישהו אחר, ולכן נשלח אליו רק גיבוי מוצפן. הגיבוי שלך לא מוצפן.</string>
+    <string name="encrypt_about">קודם שומרים מפתח שחזור. אחר כך הכול נשלח מחדש, מוצפן, לכל המקומות. הגיבוי הישן נשאר איפה שהוא, ואפשר למחוק אותו שם.</string>
+
+    <!-- What is typed for a new place -->
+    <string name="form_example">לדוגמה: ⁨%1$s⁩</string>
+    <string name="form_address">כתובת השרת</string>
+    <string name="form_dav">הכתובת המלאה של WebDAV</string>
+    <string name="form_user">שם משתמש</string>
+    <string name="form_password">סיסמה</string>
+    <string name="form_app_password">סיסמה לאפליקציה</string>
+    <string name="form_nextcloud_about">את הסיסמה לאפליקציה יוצרים ב־Nextcloud, בהגדרות האישיות תחת אבטחה. היא נפרדת מהסיסמה הרגילה, ואפשר לבטל אותה בכל זמן.</string>
+    <string name="form_dav_about">בשירותים רבים צריך סיסמה מיוחדת לאפליקציות, שיוצרים בהגדרות החשבון.</string>
+    <string name="form_service">שירות</string>
+    <string name="form_own">שרת משלך</string>
+    <string name="form_endpoint">הכתובת (⁨Endpoint⁩)</string>
+    <string name="form_account">מזהה החשבון (⁨Account ID⁩)</string>
+    <string name="form_account_about">32 אותיות וספרות. אפשר גם להדביק את הכתובת כולה.</string>
+    <string name="form_region">האזור (⁨Region⁩)</string>
+    <string name="form_region_maybe">האזור (⁨Region⁩), אם יש</string>
+    <string name="form_bucket">שם האחסון (⁨Bucket⁩)</string>
+    <string name="form_key_id">מזהה המפתח (⁨Key ID⁩)</string>
+    <string name="form_key">המפתח הסודי</string>
+    <string name="form_within">תיקייה בתוך המקום</string>
+    <string name="form_within_about">אפשר להשאיר ריק</string>
+    <string name="form_b2">באתר של Backblaze יוצרים Bucket פרטי, ואז Application Key שמותר לו רק ה־Bucket הזה. כדי שלא יישמר שם גם מה שנמחק, בוחרים ב־Bucket את ⁨Keep only the last version⁩.</string>
+    <string name="form_r2">באתר של Cloudflare, תחת R2, יוצרים Bucket, ואז API Token עם הרשאת ⁨Object Read &amp; Write⁩ רק אליו.</string>
+    <string name="form_wasabi">באתר של Wasabi יוצרים Bucket, ואז מפתח גישה שמותר לו רק ה־Bucket הזה.</string>
+    <string name="form_aws">ב־AWS יוצרים Bucket, ואז משתמש IAM עם מפתח גישה שמותר לו רק ה־Bucket הזה.</string>
+    <string name="form_s3_own">כל שרת שמדבר S3, כמו ⁨MinIO⁩ או ⁨Garage⁩. ה־Bucket צריך להיות שם כבר.</string>
+    <string name="form_bad_address">צריך כתובת שמתחילה ב־https, בלי שם או סיסמה בתוכה</string>
+    <string name="form_bad_word">זה לא נראה נכון. אפשר להעתיק את הכתובת כמו שהיא כתובה באתר של השירות.</string>
+    <string name="form_bad_bucket">שלושה תווים לפחות: אותיות באנגלית, ספרות, נקודות ומקפים</string>
+    <string name="form_bad">יש כאן משהו שלא מתאים</string>
+    <string name="form_empty">צריך למלא</string>
+    <string name="form_show">להציג</string>
+    <string name="form_hide">להסתיר</string>
+    <string name="form_add">לבדוק ולהוסיף</string>
+    <string name="form_save">לבדוק ולשמור</string>
+    <string name="form_look">לחפש שם גיבויים</string>
+    <string name="form_busy">בודק: שולח קובץ קטן, קורא אותו בחזרה ומוחק…</string>
+    <string name="form_sees">לשם מגיעים רק קבצים מוצפנים. רואים שם כמה יש, מה הגודל שלהם, מתי הגיעו ומאיזו כתובת ברשת, ולא מה יש בתוכם.</string>
+
+    <!-- Dropbox -->
+    <string name="dropbox_about">פותחים את הדף של Dropbox ומאשרים. מופיע שם קוד: מעתיקים אותו, חוזרים לכאן ומדביקים.</string>
+    <string name="dropbox_open">לפתוח את Dropbox</string>
+    <string name="dropbox_code">הקוד מ־Dropbox</string>
+    <string name="drive_open">להמשיך אל Google</string>
+
+    <!-- The steps of a try, and what can be done right there -->
+    <string name="step_reach">הגעה לשרת</string>
+    <string name="step_sure">אימות השרת</string>
+    <string name="step_sign">כניסה</string>
+    <string name="step_folder">תיקיית הגיבוי</string>
+    <string name="step_file">שליחה, קריאה ומחיקה של קובץ קטן</string>
+    <string name="step_fine">תקין</string>
+    <string name="step_failed">לא הצליח</string>
+    <string name="try_away">⁨%1$s⁩ לא עונה. כדאי לבדוק את הכתובת ואת החיבור לרשת.</string>
+    <string name="try_silent">⁨%1$s⁩ לא עונה. כדאי לבדוק את החיבור ולנסות שוב.</string>
+    <string name="fix_inside">השרת נמצא בבית, לנסות שוב</string>
+    <string name="fix_nearby">לתת הרשאה</string>
+    <string name="cert_show">להציג את טביעת האישור</string>
+    <string name="cert_about">זאת טביעת האישור שהשרת מציג. משווים אותה לזאת שכתובה בהגדרות של השרת עצמו. אם הן שונות, ייתכן שמישהו ברשת מתחזה אליו, ואסור לאשר.</string>
+    <string name="cert_changed">האישור של השרת השתנה מאז שאושר. זה קורה כשמחדשים אותו, אבל גם כשמישהו מתחזה.</string>
+    <string name="cert_same">הן זהות, לאשר ולנסות שוב</string>
+    <string name="cert_none">השרת לא הציג אישור. אפשר לנסות שוב.</string>
+    <string name="backup_after">הגיבוי יוכל לרוץ אחרי שזה יסתיים: %1$s</string>
+</resources>

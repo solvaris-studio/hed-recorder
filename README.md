@@ -13,7 +13,7 @@ An Android voice recorder that never loses a recording, turns Hebrew speech into
 - **Finds things.** Search by title, tag, date, or anything that was said.
 - **Edits without damage.** Cut, split, join and level the sound. The original never changes.
 - **Exports** to M4A, MP3, Opus, FLAC and WAV, and text to TXT, Markdown, DOCX, PDF, SRT, VTT and JSON.
-- **Backs up** to a folder or to your own computer, encrypted on the phone first.
+- **Backs up** to one or more places: a folder, your own computer, or a service you choose (Nextcloud, another WebDAV server or S3 storage, and Dropbox and Google Drive in versions that were built with them). Encryption on the phone is on by default: a service never gets your recordings or texts unencrypted, and for a folder or your own computer you can turn it off.
 - **Locks recordings.** A locked recording is encrypted, and the app opens it only after your fingerprint or the phone's code. A recovery code opens it on another phone.
 - **Works by rules**, for example: when a recording ends, transcribe it and put it in a folder.
 - **Optional: your own computer at home** can transcribe faster, tell speakers apart, summarize and answer questions. This part is experimental. See [home/](home/README.md).
@@ -59,6 +59,8 @@ git clone https://github.com/solvaris-studio/hed-recorder
 cd hed-recorder
 ./gradlew :app:assembleDebug
 ```
+
+The debug build is for testing only: it has test actions that other apps on the phone can use, so do not record anything real with it. For your own phone use `./gradlew :app:assemblePreview`. A build of your own cannot be installed over the official app, and removing an app deletes the recordings it keeps inside, so back up first.
 
 Tests: `./gradlew testDebugUnitTest`. The recorder is also tested by killing it and by cutting the power of an emulator in the middle of a recording: see `scripts/`.
 

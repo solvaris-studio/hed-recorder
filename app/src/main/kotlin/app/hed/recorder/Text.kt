@@ -65,10 +65,16 @@ val microphoneTypes = setOf(
 )
 
 fun Context.titleOf(r: Recording): String =
-    r.title ?: getString(R.string.item_title, resources.profileName(r.profile), DateFormat.getTimeFormat(this).format(Date(r.startedAt)))
+    r.title ?: getString(R.string.item_title, resources.profileName(r.profile), timeOf(r))
 
 fun Context.dateOf(r: Recording): String =
     DateUtils.formatDateTime(this, r.startedAt, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+
+fun Context.timeOf(r: Recording): String = DateFormat.getTimeFormat(this).format(Date(r.startedAt))
+
+/** The day and the time where there is little room. The names of the day and the month are in full only for who hears them. */
+fun Context.shortDateOf(r: Recording): String =
+    DateUtils.formatDateTime(this, r.startedAt, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL) + ", " + timeOf(r)
 
 /**
  * Everything a person might remember about a recording, ready for the search field. Kept between searches:

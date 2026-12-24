@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.IBinder
 import android.os.RemoteException
@@ -26,6 +27,10 @@ class RecorderClient(private val ctx: Context) {
         private set
     private var remote: IRecorder? = null
 
+    /** With the lock of the app on, the notification does not say what is recorded. The recorder's process cannot see that setting change by itself. */
+    private val prefs = ctx.getSharedPreferences("app", Context.MODE_PRIVATE)
+    private val lock = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "appLock") call { showNames(!Guard.wanted(ctx)) } }
+
     private val callback = object : IRecorderCallback.Stub() {
         override fun onStatus(b: Bundle) {
             val s = Status.from(b)
@@ -41,6 +46,7 @@ class RecorderClient(private val ctx: Context) {
             remote = IRecorder.Stub.asInterface(binder)
             connected = true
             call {
+                showNames(!Guard.wanted(ctx))
                 register(callback)
                 recover()
             }
@@ -55,10 +61,12 @@ class RecorderClient(private val ctx: Context) {
     }
 
     fun connect() {
+        prefs.registerOnSharedPreferenceChangeListener(lock)
         ctx.bindService(Intent(ctx, RecorderService::class.java), connection, Context.BIND_AUTO_CREATE)
     }
 
     fun disconnect() {
+        prefs.unregisterOnSharedPreferenceChangeListener(lock)
         call { unregister(callback) }
         ctx.unbindService(connection)
         remote = null
@@ -83,16 +91,20 @@ class RecorderClient(private val ctx: Context) {
     fun pause() = call { pause() }
     fun resume() = call { resume() }
     fun stop() = call { stop() }
-    fun mark(backMs: Long) = call { mark(backMs, null) }
+    /** Returns the frame of the marker, for a note on it. Null: nothing is recorded now. */
+    fun mark(backMs: Long): Long? = call { mark(backMs, null) }?.takeIf { it >= 0 }
+    /** This moment, for a note that is written in a while. */
+    fun place(): Long? = call { place() }?.takeIf { it >= 0 }
+    /** While it records only the recorder writes these. False: nobody took it, and it has to be sent again. */
+    fun name(id: String, title: String?, folder: String?) = call { name(id, title, folder) } != null
+    fun note(id: String, frame: Long, text: String) = call { note(id, frame, text) } != null
     fun setMicrophone(id: Int) = call { setMicrophone(id) }
     fun recover() = call { recover() }
     fun sync(ids: Collection<String>) = call { sync(ids.toTypedArray()) }
 
-    private fun call(block: IRecorder.() -> Unit) {
-        try {
-            remote?.block()
-        } catch (_: RemoteException) {
-            // The process died this moment. onServiceDisconnected follows, and recovery with it.
-        }
+    private fun <T> call(block: IRecorder.() -> T): T? = try {
+        remote?.block()
+    } catch (_: RemoteException) {
+        null // The process died this moment. onServiceDisconnected follows, and recovery with it.
     }
 }

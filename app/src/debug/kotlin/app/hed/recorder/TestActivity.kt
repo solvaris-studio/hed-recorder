@@ -39,10 +39,10 @@ class TestActivity : Activity() {
                 Log.i("HEDTEST", "refresh ${(System.nanoTime() - t0) / 1_000_000} ms")
                 val all = library.recordings.first()
                 val index = SearchIndex(ctx)
-                arrange(all, null, Filter.All, index, library::find)
+                arrange(all, null, Filter(), index::text, library::find)
                 all.forEach(index::text)
                 for (q in intent.getStringExtra("words")!!.split('|')) {
-                    val ms = List(10) { val t = System.nanoTime(); val n = arrange(all, q, Filter.All, index, library::find).ids.size; (System.nanoTime() - t) / 1_000_000 to n }
+                    val ms = List(10) { val t = System.nanoTime(); val n = arrange(all, q, Filter(), index::text, library::find).ids.size; (System.nanoTime() - t) / 1_000_000 to n }
                     Log.i("HEDTEST", "search \"$q\" in ${all.size}: found ${ms[0].second}, first ${ms[0].first} ms, median ${ms.map { it.first }.sorted()[5]} ms, worst ${ms.maxOf { it.first }} ms")
                 }
             }
@@ -100,7 +100,7 @@ class TestActivity : Activity() {
             val b = Backups(this, Library.get(this).store)
             val key = java.io.File(filesDir, "test-key").takeIf { it.exists() }?.readText()?.trim()
             if (intent.getBooleanExtra("begin", false)) { b.begin(key); b.home = true; AutoBackup.schedule(this, again = true) }
-            if (intent.getBooleanExtra("restore", false)) Jobs.start(this, Job.Restore(null, key, null)) else Jobs.start(this, Job.Backup(app.hed.backup.Backup.Look.valueOf(intent.getStringExtra("look") ?: "SOME")))
+            if (intent.getBooleanExtra("restore", false)) Jobs.start(this, Job.Restore(null, key, null, b.ready)) else Jobs.start(this, Job.Backup(app.hed.backup.Backup.Look.valueOf(intent.getStringExtra("look") ?: "SOME")))
             return finish()
         }
         // Rules from rules-test.json, saved like the editor saves them. {minute} in it becomes the minute that is [in] minutes away.

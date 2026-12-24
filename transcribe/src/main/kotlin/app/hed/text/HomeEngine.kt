@@ -25,6 +25,7 @@ import java.io.IOException
 class HomeEngine(private val ctx: Context, private val gate: Gate, private val voices: (() -> ((Map<String, FloatArray>) -> Unit)?) = { null }, private val what: () -> String) : Engine {
     override var name = "home"
         private set
+    override val begins = 0.2f
 
     /** No draft: an hour takes a few minutes, and if the connection breaks it is quicker to begin again. */
     override fun transcribe(sound: File, terms: List<Term>, draft: File?, cancelled: () -> Boolean, progress: (Float) -> Unit): Transcript {
@@ -45,7 +46,7 @@ class HomeEngine(private val ctx: Context, private val gate: Gate, private val v
                 if (keep != null) o.optJSONArray("voices")?.let { v ->
                     keep((0 until v.length()).associate { i -> (i + 1).toString() to v.getJSONArray(i).let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } } })
                 }
-                if (o.has("done")) progress(0.2f + 0.8f * o.getDouble("done").toFloat())
+                if (o.has("done")) progress(begins + (1 - begins) * o.getDouble("done").toFloat())
                 if (o.has("error")) throw IOException("home: ${o.getString("error").take(40)}")
                 if (o.optBoolean("end")) whole = true
             }

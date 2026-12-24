@@ -14,7 +14,7 @@ a shell am force-stop $K
 as="run-as $K"; dir=.
 a shell su 0 id 2>/dev/null | grep -q uid=0 && as="su 0" && dir=/data/data/$K
 # The first start after a boot or an installation can take many seconds in an emulator, and a kill before it ends tests nothing.
-go START --es test_source pattern --es profile music
+go START --es test_source pattern --es profile music --el notes_ms 40
 heard=0
 for _ in $(seq 1 60); do
   heard=$(a shell "run-as $K sh -c 'cat files/recordings/*/seg-* 2>/dev/null | wc -c'" | tr -d '\r'); [ "${heard:-0}" -gt 10000 ] && break; sleep 1
@@ -24,7 +24,7 @@ go STOP; sleep 4
 for i in $(seq 1 "$count"); do
   # Every third one starts from what was heard before it.
   [ $((i % 3)) = 0 ] && go READY --es test_source pattern --es profile music --ei back_seconds 30 && sleep "2.$((RANDOM % 9))"
-  go START --es test_source pattern --es profile music
+  go START --es test_source pattern --es profile music --el notes_ms 40
   ms=$((1500 + RANDOM % 7000)); [ $((i % 10)) = 0 ] && ms=$((29000 + RANDOM % 4000))   # some cross a segment boundary
   sleep "$(printf '%d.%03d' $((ms / 1000)) $((ms % 1000)))"
   mode=recording

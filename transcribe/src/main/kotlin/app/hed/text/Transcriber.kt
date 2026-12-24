@@ -26,6 +26,8 @@ import java.util.concurrent.TimeUnit
 /** A sound file in, words with times out. [draft] keeps what is ready, so work that was stopped goes on from the same place. */
 interface Engine : AutoCloseable {
     val name: String
+    /** Where in the progress the listening itself begins. What comes before it goes at another speed. */
+    val begins: Float
     fun transcribe(sound: File, terms: List<Term>, draft: File?, cancelled: () -> Boolean, progress: (Float) -> Unit): Transcript
     override fun close() {}
 }
@@ -34,6 +36,10 @@ interface Engine : AutoCloseable {
 class PhoneEngine(private val ctx: Context) : Engine {
     private val model = Model(ctx)
     override val name get() = model.name
+    override val begins = 0.04f
+
+    /** Android took the memory of the engine again and again. */
+    class NoMemory(why: Exception) : IOException("engine died", why)
 
     private var connection: ServiceConnection? = null
     private var remote: IEngine? = null
@@ -66,7 +72,7 @@ class PhoneEngine(private val ctx: Context) : Engine {
         val room = File(ctx.cacheDir, "text").apply { mkdirs() }
         val pcm = File(room, "sound.pcm")
         try {
-            decode(sound, pcm, cancelled) { progress(it * 0.04f) }
+            decode(sound, pcm, cancelled) { progress(it * begins) }
             val ready = System.currentTimeMillis()
             val total = (pcm.length() / 2).toInt()
             val hint = hint(terms)
@@ -89,14 +95,14 @@ class PhoneEngine(private val ctx: Context) : Engine {
                         so.words += Transcript.withoutLoops(sure.indices.map { Word(text[it], times[2 * it], times[2 * it + 1], sure[it]) })
                         so.done = p[i + 1]
                         draft?.save(write(so))
-                        progress(0.04f + 0.96f * so.done / total)
+                        progress(begins + (1 - begins) * so.done / total)
                     }
                     for (i in 2 until 2 + 2 * speech step 2) so.speech += p[i] / 16..p[i + 1] / 16
                     so.next = p[0]
                     draft?.save(write(so))
                 } catch (e: DeadObjectException) {
                     // Android took the engine's memory. What was ready is kept, and it starts again once or twice.
-                    if (++fell > 2) throw IOException("engine died", e)
+                    if (++fell > 2) throw NoMemory(e)
                     remote = null
                 }
             }

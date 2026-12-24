@@ -13,7 +13,7 @@ Un enregistreur vocal pour Android qui ne perd jamais un enregistrement, transcr
 - **Elle retrouve ce que vous cherchez.** Recherche par titre, par étiquette, par date ou par n'importe quel mot prononcé.
 - **Elle modifie sans rien abîmer.** Coupez, divisez, assemblez et égalisez le volume. L'original ne change jamais.
 - **Elle exporte** le son en M4A, MP3, Opus, FLAC et WAV, et le texte en TXT, Markdown, DOCX, PDF, SRT, VTT et JSON.
-- **Elle sauvegarde** dans un dossier ou sur votre propre ordinateur, après chiffrement sur le téléphone.
+- **Elle sauvegarde** dans un ou plusieurs emplacements : un dossier, votre propre ordinateur ou un service de votre choix (Nextcloud, un autre serveur WebDAV ou un stockage S3, ainsi que Dropbox et Google Drive dans les versions compilées avec eux). Par défaut, la sauvegarde est chiffrée sur le téléphone : un service ne reçoit jamais vos enregistrements ni vos textes en clair, et pour un dossier ou votre ordinateur vous pouvez désactiver le chiffrement.
 - **Elle peut verrouiller des enregistrements.** Un enregistrement verrouillé est chiffré, et l'application ne l'ouvre qu'après vérification de votre empreinte digitale ou du code du téléphone. Un code de récupération permet de l'ouvrir sur un autre téléphone.
 - **Elle suit des règles**, par exemple : quand un enregistrement se termine, le transcrire et le ranger dans un dossier.
 - **En option : votre propre ordinateur à la maison** peut transcrire plus vite, distinguer les personnes qui parlent, résumer et répondre à des questions. Cette partie est expérimentale. Voir [home/](home/README.md).
@@ -59,6 +59,8 @@ git clone https://github.com/solvaris-studio/hed-recorder
 cd hed-recorder
 ./gradlew :app:assembleDebug
 ```
+
+La version debug sert uniquement aux tests : elle contient des actions de test que d'autres applications du téléphone peuvent utiliser, n'y enregistrez donc rien de réel. Pour votre téléphone, utilisez `./gradlew :app:assemblePreview`. Une version que vous compilez ne peut pas être installée par-dessus l'application officielle, et désinstaller une application supprime les enregistrements qu'elle garde en interne : sauvegardez d'abord.
 
 Tests : `./gradlew testDebugUnitTest`. Nous testons aussi l'enregistreur en l'arrêtant de force et en coupant l'alimentation d'un émulateur en plein enregistrement : voir `scripts/`.
 

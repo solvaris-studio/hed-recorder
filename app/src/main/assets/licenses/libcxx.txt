@@ -1,0 +1,3 @@
+libc++, the C++ library of the LLVM project, is inside this app as the Android NDK ships it. Licence: Apache License 2.0 with LLVM exceptions.
+
+The text of the Apache License 2.0 is in this list. The exceptions and the whole text: https://llvm.org/LICENSE.txt

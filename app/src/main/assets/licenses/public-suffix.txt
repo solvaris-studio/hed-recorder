@@ -1,0 +1,3 @@
+The Public Suffix List comes with OkHttp, unchanged. Licence: Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+
+Its source: https://publicsuffix.org

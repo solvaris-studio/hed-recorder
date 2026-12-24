@@ -36,6 +36,8 @@ class Recorder(
     private val full = ArrayBlockingQueue<Chunk>(CHUNKS + 1)
     private val endOfStream = Chunk(ByteArray(0))
     private val journal = Journal(target.journal)
+    val notes = Notes(target)
+    private val taken = HashSet<Long>()
     private val meter = PeakMeter(spec)
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val lock = Object()
@@ -84,8 +86,15 @@ class Recorder(
         lock.notifyAll()
     }
 
+    /** This moment, or the one [backMs] ago, in frames. Nobody gets the same one twice, also while paused, so a note knows which marker it is on. */
+    fun place(backMs: Long = 0): Long = synchronized(taken) {
+        var at = (frames - backMs * spec.rate / 1000).coerceAtLeast(0)
+        while (!taken.add(at)) at++
+        at
+    }
+
     fun mark(backMs: Long = 0, text: String? = null): Long {
-        val at = (frames - backMs * spec.rate / 1000).coerceAtLeast(0)
+        val at = place(backMs)
         markers++
         runCatching { journal.add("mark", at, "text" to text) }
         listener.onChange()

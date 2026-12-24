@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hed.audio.Keys
 import app.hed.audio.AudioSpec
 import app.hed.audio.Container
@@ -82,7 +83,7 @@ import app.hed.design.R as D
 fun Dialogs(
     actions: Actions, library: Library, all: List<Recording>, profile: String, onListen: (Int) -> Unit, onExport: (List<Recording>, FileChoice, share: Boolean) -> Unit,
     onExportText: (List<Recording>, TextFormat, times: Boolean, share: Boolean) -> Unit, onPickModel: () -> Unit,
-    onFindEarlier: (inFolder: Boolean) -> Unit, onPickFolder: () -> Unit, onPickBackup: () -> Unit, onPickRestore: () -> Unit, found: String?, target: String, onTarget: (String) -> Unit,
+    onFindEarlier: (inFolder: Boolean) -> Unit, onPickFolder: () -> Unit, onPickRestore: () -> Unit, found: String?, target: String, onTarget: (String) -> Unit,
     /** Locked recordings that are not open now. */ hidden: Set<String>,
     /** The settings are open behind, and they already show what others go back to. */ inSettings: Boolean,
 ) {
@@ -115,7 +116,7 @@ fun Dialogs(
             TemplateDialog(d.old, close, { Templates.save(ctx, d.old, null); close() }) { Templates.save(ctx, d.old, it); close(); actions.sum(d.id, Templates.KIND + it.name) }
         }
         is Ask.Text -> WrittenSheet(d.r, d.written, actions, close)
-        Ask.Backup -> BackupSheet({ actions.dialog = it }, onPickBackup, { close(); onPickRestore() }, close)
+        Ask.Backup -> BackupSheet({ actions.dialog = it }, { close(); onPickRestore() }, close)
         is Ask.BackupKey -> BackupKeySheet(d.old, backup, backup)
         is Ask.Restore -> RestoreSheet(d.from, close)
         is Ask.Lock -> {
@@ -132,7 +133,7 @@ fun Dialogs(
         is Ask.LockCode -> LockCodeSheet(d.old, { close(); if (d.then.isNotEmpty()) actions.lock(d.then, true) }, close)
         Ask.HaveCode -> HaveCodeSheet({ close(); actions.scope.launch { library.refresh(); library.show(Guard.recordings) } }, close)
         Ask.Back -> BackSheet(profile, close) { close(); onListen(it) }
-        Ask.Copies -> Sheet(stringResource(R.string.copies), close) { CopyPlaces(all, target, onTarget, onPickFolder, onFindEarlier, found) }
+        Ask.Copies -> Sheet(stringResource(R.string.copies), close) { CopyBlocks(all, target, onTarget, onPickFolder, onFindEarlier, found) }
     }
 }
 
@@ -244,7 +245,9 @@ fun Choice(chosen: Boolean, text: String, about: String? = null, onClick: () -> 
 
 @Composable
 private fun FolderDialog(of: List<Recording>, all: List<Recording>, onClose: () -> Unit, onPick: (String?) -> Unit) {
-    val folders = remember(all) { all.mapNotNull { it.folder }.distinct().sorted() }
+    val ctx = LocalContext.current
+    val made by Library.get(ctx).folders.collectAsStateWithLifecycle() // also those that are still empty
+    val folders = remember(all, made) { (made + all.mapNotNull { it.folder }).distinct().sorted() }
     val same = of.map { it.folder }.distinct().singleOrNull()
     val mixed = of.map { it.folder }.distinct().size > 1
     var name by rememberSaveable { mutableStateOf("") }
@@ -338,23 +341,3 @@ private fun DetailsSheet(r: Recording, library: Library, onClose: () -> Unit) {
 @Composable
 private fun place(target: String): String = if (target == Store.COPY_RECORDINGS) stringResource(R.string.copies_recordings) else
     runCatching { DocumentsContract.getTreeDocumentId(Uri.parse(target)).substringAfter(':') }.getOrNull()?.ifEmpty { null } ?: stringResource(R.string.copies_folder)
-
-/** Where the second copy of every recording goes. */
-@Composable
-fun CopyPlaces(all: List<Recording>, target: String, onTarget: (String) -> Unit, onPickFolder: () -> Unit, onFindEarlier: (Boolean) -> Unit, found: String?) = Column {
-    val c = Hed.colors
-    val other = target != Store.COPY_RECORDINGS && target != Store.COPY_NONE
-    val missing = all.count { it.deletedAt == 0L && !it.copied && !it.locked }
-    Text(stringResource(R.string.copies_about), Modifier.padding(vertical = 8.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-    Choice(target == Store.COPY_RECORDINGS, stringResource(R.string.copies_recordings), "Recordings/Hed") { onTarget(Store.COPY_RECORDINGS) }
-    Choice(other, stringResource(R.string.copies_folder), if (other) place(target) else null, onPickFolder)
-    Choice(target == Store.COPY_NONE, stringResource(R.string.copies_off), stringResource(R.string.copies_off_about)) { onTarget(Store.COPY_NONE) }
-    if (all.isNotEmpty() && target != Store.COPY_NONE) Text(
-        if (missing == 0) stringResource(R.string.copies_all) else pluralStringResource(R.plurals.copies_missing, missing, missing),
-        Modifier.padding(top = 8.dp), color = if (missing == 0) c.soft else c.mark, style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(stringResource(R.string.restore_title), Modifier.padding(top = 20.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-    TextButton({ onFindEarlier(false) }) { Text(stringResource(R.string.restore_phone), style = MaterialTheme.typography.bodyLarge) }
-    TextButton({ onFindEarlier(true) }) { Text(stringResource(R.string.restore_folder), style = MaterialTheme.typography.bodyLarge) }
-    if (found != null) Text(found, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-}

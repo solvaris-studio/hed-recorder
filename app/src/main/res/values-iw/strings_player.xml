@@ -1,0 +1,26 @@
+<resources>
+    <string name="go_to">מעבר לזמן</string>
+    <string name="go_to_label">שעות, דקות ושניות</string>
+    <string name="go_to_hint">אפשר להקליד רק ספרות: ⁨1234⁩ הוא ⁨12:34⁩. אורך ההקלטה: ⁨%1$s⁩</string>
+    <string name="go_to_far">הזמן הזה אחרי סוף ההקלטה. האורך שלה: ⁨%1$s⁩</string>
+    <string name="go_to_at">מעבר ל־⁨%1$s⁩</string>
+    <string name="way_back">חזרה ל־⁨%1$s⁩</string>
+    <string name="strip_hint">להרחיק את האצבע מהפס כדי לדייק</string>
+    <string name="strip_finer">מדויק פי ⁨%1$d⁩</string>
+    <string name="stop_previous">הקודם: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">הבא: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">לתחילת ההקלטה</string>
+    <string name="stop_last">אין סימניה או פרק בהמשך</string>
+    <string name="skip_title">אורך הדילוג, בשניות</string>
+    <string name="skip_choose">בחירת אורך הדילוג</string>
+    <plurals name="skip_back">
+        <item quantity="one">שנייה אחת אחורה</item>
+        <item quantity="two">שתי שניות אחורה</item>
+        <item quantity="other">%d שניות אחורה</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">שנייה אחת קדימה</item>
+        <item quantity="two">שתי שניות קדימה</item>
+        <item quantity="other">%d שניות קדימה</item>
+    </plurals>
+</resources>

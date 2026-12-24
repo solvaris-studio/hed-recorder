@@ -561,14 +561,18 @@ object Automation {
                 val open = Intent(ctx, MainActivity::class.java).setAction(SHARE).setData(Uri.parse("hed-rule:${e.id}")).putExtra("id", id).putExtra("by", e.id)
                 channel(ctx).notify(
                     e.id, SHARING,
-                    Notification.Builder(ctx, CHANNEL).setSmallIcon(A.drawable.ic_hed_wave).setContentTitle(ctx.getString(R.string.rule_share)).setContentText(title(ctx, d)).setAutoCancel(true)
+                    said(ctx).setContentText(if (Guard.wanted(ctx)) null else title(ctx, d)).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(said(ctx).build())
                         .setContentIntent(PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE)).build(),
                 )
+                News.gone(ctx, listOf(id)) // one notification about this recording is enough
                 return went(State.ASKED)
             }
             Do.START, Do.STOP, Do.PREPARE -> return went(State.SKIPPED, "NOTHING")
         }
     }
+
+    /** That a rule has something to share, without what. */
+    private fun said(ctx: Context) = Notification.Builder(ctx, CHANNEL).setSmallIcon(A.drawable.ic_hed_wave).setContentTitle(ctx.getString(R.string.rule_share))
 
     fun title(ctx: Context, d: RecordingDir): String = runCatching { d.readInfo().let { i -> d.readUser().title ?: i.meta.title ?: ctx.resources.profileName(i.meta.profile.id) } }.getOrDefault("")
 

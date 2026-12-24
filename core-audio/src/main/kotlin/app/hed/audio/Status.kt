@@ -29,6 +29,8 @@ data class Status(
     val revision: Int = 0,
     /** The mark that whoever started this recording gave it, when it was a rule. */
     val by: String? = null,
+    /** Goes up whenever the name, the folder or a note of the running recording reached the disk. What they say is only there, never here. */
+    val written: Int = 0,
 ) {
     enum class Phase { IDLE, READY, RECORDING, PAUSED, SAVING }
 
@@ -37,14 +39,14 @@ data class Status(
         putLong("frames", frames); putInt("rate", rate); putLong("at", at); putInt("level", level); putInt("markers", markers)
         putLong("silenced", silencedSince); putLong("lost", lostSince); putBoolean("clipped", clipped)
         putLong("left", secondsLeft); putString("mic", microphone); putString("problem", problem)
-        putString("done", lastDone); putInt("rescued", rescued); putInt("revision", revision); putInt("back", backSeconds); putString("by", by)
+        putString("done", lastDone); putInt("rescued", rescued); putInt("revision", revision); putInt("back", backSeconds); putString("by", by); putInt("written", written)
     }
 
     companion object {
         fun from(b: Bundle) = Status(
             Phase.valueOf(b.getString("phase")!!), b.getString("id"), b.getString("profile")!!, b.getLong("frames"), b.getInt("rate"),
             b.getLong("at"), b.getInt("level"), b.getInt("markers"), b.getLong("silenced"), b.getLong("lost"), b.getBoolean("clipped"),
-            b.getLong("left"), b.getString("mic"), b.getString("problem"), b.getString("done"), b.getInt("rescued"), b.getInt("back"), b.getInt("revision"), b.getString("by"),
+            b.getLong("left"), b.getString("mic"), b.getString("problem"), b.getString("done"), b.getInt("rescued"), b.getInt("back"), b.getInt("revision"), b.getString("by"), b.getInt("written"),
         )
     }
 }

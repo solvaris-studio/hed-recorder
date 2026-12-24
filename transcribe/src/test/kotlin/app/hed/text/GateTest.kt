@@ -2,6 +2,7 @@ package app.hed.text
 
 import app.hed.audio.Term
 import app.hed.audio.Word
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,11 +57,13 @@ class GateTest {
         assertTrue(h.length < 310 && h.endsWith("name200."))
     }
 
+    private fun allows(to: To, url: String) = url.toHttpUrlOrNull()?.let { allows(to, it) } ?: false
+
     @Test fun `only the files of Drive are allowed in the cloud`() {
-        for (yes in listOf("https://www.googleapis.com/drive/v3/files?q=a", "https://www.googleapis.com/drive/v3/files/abc?alt=media", "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=x")) assertTrue(yes, Gate.inCloud(yes))
+        for (yes in listOf("https://www.googleapis.com/drive/v3/files?q=a", "https://www.googleapis.com/drive/v3/files/abc?alt=media", "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=x")) assertTrue(yes, allows(Service.DRIVE, yes))
         for (no in listOf(
             "http://www.googleapis.com/drive/v3/files", "https://www.googleapis.com.evil.com/drive/v3/files", "https://evil.com/drive/v3/files", "https://www.googleapis.com@evil.com/drive/v3/files", "https://www.googleapis.com:444/drive/v3/files",
             "https://www.googleapis.com/gmail/v1/users", "https://www.googleapis.com/drive/v3/files/../../../gmail/v1", "https://www.googleapis.com/drive/v3/files/%2e%2e/%2e%2e/x", "https://www.googleapis.com/drive/v3/about", "ftp://www.googleapis.com/drive/v3/files", "", "x",
-        )) assertFalse(no, Gate.inCloud(no))
+        )) assertFalse(no, allows(Service.DRIVE, no))
     }
 }

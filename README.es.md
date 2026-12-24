@@ -13,7 +13,7 @@ Una grabadora de voz para Android que nunca pierde una grabación, convierte el 
 - **Encuentra lo que buscas.** Busca por título, etiqueta, fecha o cualquier cosa que se haya dicho.
 - **Edita sin dañar nada.** Corta, divide, une y nivela el sonido. El original nunca cambia.
 - **Exporta** a M4A, MP3, Opus, FLAC y WAV, y el texto a TXT, Markdown, DOCX, PDF, SRT, VTT y JSON.
-- **Hace copias de seguridad** en una carpeta o en tu propio ordenador, y las cifra antes en el teléfono.
+- **Hace copias de seguridad** en uno o varios lugares: una carpeta, tu propio ordenador o un servicio que elijas (Nextcloud, otro servidor WebDAV o almacenamiento S3, y también Dropbox y Google Drive en las versiones compiladas con ellos). De forma predeterminada se cifran en el teléfono: un servicio nunca recibe tus grabaciones ni textos sin cifrar, y para una carpeta o tu ordenador puedes desactivar el cifrado.
 - **Bloquea grabaciones.** Una grabación bloqueada está cifrada, y la app solo la abre después de tu huella o del código del teléfono. Un código de recuperación la abre en otro teléfono.
 - **Funciona con reglas**, por ejemplo: cuando termine una grabación, transcribirla y guardarla en una carpeta.
 - **Opcional: tu propio ordenador en casa** puede transcribir más rápido, distinguir quién habla, resumir y responder preguntas. Esta parte es experimental. Consulta [home/](home/README.md).
@@ -59,6 +59,8 @@ git clone https://github.com/solvaris-studio/hed-recorder
 cd hed-recorder
 ./gradlew :app:assembleDebug
 ```
+
+La compilación debug es solo para pruebas: tiene acciones de prueba que otras apps del teléfono pueden usar, así que no grabes nada real con ella. Para tu teléfono usa `./gradlew :app:assemblePreview`. Una compilación tuya no se puede instalar encima de la app oficial, y al desinstalar una app se borran las grabaciones que guarda dentro, así que haz antes una copia de seguridad.
 
 Pruebas: `./gradlew testDebugUnitTest`. La grabadora también se prueba forzando su cierre y cortando la corriente de un emulador en mitad de una grabación: consulta `scripts/`.
 

@@ -1,0 +1,24 @@
+<resources>
+    <string name="go_to">Go to a time</string>
+    <string name="go_to_label">Hours, minutes and seconds</string>
+    <string name="go_to_hint">Digits are enough: ⁨1234⁩ is ⁨12:34⁩. Length of the recording: ⁨%1$s⁩</string>
+    <string name="go_to_far">This is after the end of the recording. Its length: ⁨%1$s⁩</string>
+    <string name="go_to_at">Go to ⁨%1$s⁩</string>
+    <string name="way_back">Back to ⁨%1$s⁩</string>
+    <string name="strip_hint">Move the finger away from the strip for finer steps</string>
+    <string name="strip_finer">⁨%1$d⁩ times finer</string>
+    <string name="stop_previous">Previous: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">Next: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">To the beginning of the recording</string>
+    <string name="stop_last">No marker or chapter ahead</string>
+    <string name="skip_title">Length of a skip, in seconds</string>
+    <string name="skip_choose">Choose the length of a skip</string>
+    <plurals name="skip_back">
+        <item quantity="one">Back %d second</item>
+        <item quantity="other">Back %d seconds</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Forward %d second</item>
+        <item quantity="other">Forward %d seconds</item>
+    </plurals>
+</resources>

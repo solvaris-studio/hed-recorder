@@ -49,7 +49,7 @@ class BackupTest {
     private val shelf = Shelf()
     private var tick = 1_700_000_000_000L
 
-    private fun backup(root: File = phone, mem: File = memory, v: Vault = vault, voices: Boolean = false, locks: List<Vault> = emptyList()) = Backup(root, mem, v, voices, locks, part = 1000, wait = {})
+    private fun backup(root: File = phone, mem: File = memory, v: Vault = vault, voices: Boolean = false, locks: List<Vault> = emptyList(), me: String = "a1") = Backup(root, mem, v, me, voices, locks, part = 1000, wait = {})
     private fun Backup.go(look: Backup.Look = Backup.Look.NOTHING, erased: Set<String> = emptySet(), settings: JSONObject? = null) = run(shelf, settings, erased, look)
 
     private fun record(id: String, size: Int, seed: Long = 1): RecordingDir {
@@ -97,7 +97,7 @@ class BackupTest {
         record("20260101-100000", 3500); record("20260102-100000", 1000, 2); record("20260103-100000", 1, 3)
         val done = backup().go(settings = JSONObject().put("a", 1))
         assertEquals(Backup.Done(3, 3, 0, 0), done)
-        assertEquals(0, backup().waiting(shelf))
+        assertEquals(0, backup().waiting(shelf.id))
         val (r, there) = bring()
         assertEquals(3, r.made)
         assertEquals(1, r.settings!!.getInt("a"))
@@ -164,8 +164,8 @@ class BackupTest {
         backup().go()
         assertTrue("$broke", broke >= 10)
         shelf.breaks = { false }
-        val l = backup().ledger(shelf)
-        assertEquals(shelf.all.getValue(vault.id).keys, l.names)
+        val l = backup().ledger(shelf.id)
+        assertEquals(shelf.all.getValue(vault.id).keys - Backup.HOLDER, l.names)
         l.names.forEach { assertEquals(l[it]!!.sha, Vault.sha(shelf.all.getValue(vault.id).getValue(it))) }
         val (r, there) = bring()
         assertEquals(4, r.made)
@@ -176,10 +176,10 @@ class BackupTest {
         record("20260101-100000", 20_000)
         shelf.breaks = { it > 9 }
         try { backup().go(); fail() } catch (_: Backup.Lost) { }
-        val arrived = backup().ledger(shelf).names.size
+        val arrived = backup().ledger(shelf.id).names.size
         assertTrue("$arrived", arrived > 3)
         val before = shelf.puts
-        assertEquals(1, backup().waiting(shelf))
+        assertEquals(1, backup().waiting(shelf.id))
         assertEquals(Backup.Restored(0, 0, 0, 1, null), run { shelf.breaks = { false }; bring().first })
         backup().go()
         assertEquals("20 parts, the description and the page about it, without what arrived", 22 - arrived, shelf.puts - before)
@@ -192,7 +192,7 @@ class BackupTest {
         val puts = shelf.puts
         val size = shelf.all.getValue(vault.id).size
         title(d, "חדש")
-        assertEquals(1, backup().waiting(shelf))
+        assertEquals(1, backup().waiting(shelf.id))
         backup().go()
         assertEquals(puts + 1, shelf.puts)
         assertEquals(size, shelf.all.getValue(vault.id).size)
@@ -247,7 +247,7 @@ class BackupTest {
         fun told() = shelf.all.getValue(vault.id).let { v -> v.keys.single { "-d-" in it }.let { JSONObject(String(Backup.unzip(vault.open(it, v.getValue(it))))) } }
         assertEquals(77L, told().getJSONObject("user").getLong("deletedAt"))
         assertFalse(told().has("voices"))
-        backup(voices = true).run { ledger(shelf).again(); go() }
+        backup(voices = true).run { ledger(shelf.id).again(); go() }
         assertTrue(told().has("voices"))
     }
 
@@ -269,6 +269,195 @@ class BackupTest {
         assertNotEquals(Vault.newKey(), Vault.newKey())
         assertEquals(vault.id, Vault.of(key).id)
     }
+
+    @Test fun `an error of the place is not a damaged recording`() {
+        record("20260101-100000", 3500)
+        val strange = object : Place by shelf { override fun put(vault: String, name: String, data: ByteArray): String = if ("-p" in name) throw IllegalStateException("Failed to touch") else shelf.put(vault, name, data) }
+        try { fail("${backup().run(strange, null, emptySet(), Backup.Look.NOTHING)}") } catch (_: Place.Refused) { }
+        val gone = object : Place by shelf { override fun put(vault: String, name: String, data: ByteArray): String = if ("-p" in name) throw Vault.Damaged() else shelf.put(vault, name, data) }
+        try { fail("${backup().run(gone, null, emptySet(), Backup.Look.NOTHING)}") } catch (_: Place.Refused) { }
+    }
+
+    @Test fun `a size that the place does not say is not a file that is gone`() {
+        record("20260101-100000", 3500)
+        backup().go()
+        val silent = object : Place by shelf { override fun list(vault: String) = shelf.list(vault).mapValues { -1L } }
+        val puts = shelf.puts
+        assertEquals(0, backup().run(silent, null, emptySet(), Backup.Look.SOME).repaired)
+        assertEquals(puts, shelf.puts)
+    }
+
+    @Test fun `a place that has to send whole files is asked for them only when the owner wants it`() {
+        record("20260101-100000", 3500)
+        backup().go()
+        val v = shelf.all.getValue(vault.id)
+        v.getValue(v.keys.first { "-p" in it })[500]++
+        var read = 0
+        val heavy = object : Place by shelf { override val heavy = true; override fun sha(vault: String, name: String) = shelf.sha(vault, name).also { read++ } }
+        fun repaired(look: Backup.Look) = backup().run(heavy, null, emptySet(), look).repaired
+        assertEquals(listOf(0, 0), listOf(repaired(Backup.Look.SOME), read))
+        assertEquals(1, repaired(Backup.Look.ALL))
+        v.remove(v.keys.first { "-p" in it })
+        assertEquals("what is gone is still seen", 1, repaired(Backup.Look.SOME))
+    }
+
+    @Test fun `what was removed there is never remembered as being there`() {
+        val d = record("20260101-100000", 3500)
+        backup().go()
+        title(d, "new")
+        // It is removed, and the answer does not arrive.
+        val cut = object : Place by shelf { override fun remove(vault: String, name: String) { shelf.remove(vault, name); throw Place.Refused(Place.Why.FULL) } }
+        try { backup().run(cut, null, emptySet(), Backup.Look.NOTHING); fail() } catch (_: Place.Refused) { }
+        assertTrue(shelf.all.getValue(vault.id).keys.containsAll(backup().ledger(shelf.id).names))
+    }
+
+    @Test fun `a place that is busy for a while gets everything in the end, and one that is not is left at once`() {
+        record("20260101-100000", 3500)
+        var busy = 3
+        val later = object : Place by shelf { override fun put(vault: String, name: String, data: ByteArray): String = if ("-p" in name && busy-- > 0) throw Place.Refused(Place.Why.LATER) else shelf.put(vault, name, data) }
+        assertEquals(1, backup().run(later, null, emptySet(), Backup.Look.NOTHING).sent)
+        record("20260102-100000", 3500, 2)
+        var asked = 0
+        val wrong = object : Place by shelf { override fun get(vault: String, name: String): ByteArray { asked++; throw Place.Refused(Place.Why.SIGN_IN) } }
+        try { backup().run(wrong, null, emptySet(), Backup.Look.NOTHING); fail() } catch (e: Place.Refused) { assertEquals(Place.Why.SIGN_IN, e.why) }
+        assertEquals(1, asked)
+    }
+
+    @Test(timeout = 20_000) fun `what is stuck can be stopped, and does not last for ever`() {
+        record("20260101-100000", 3500)
+        val stuck = object : Place by shelf { override fun put(vault: String, name: String, data: ByteArray): String { Thread.sleep(60_000); return "" } }
+        val from = System.nanoTime()
+        try { backup().run(stuck, null, emptySet(), Backup.Look.NOTHING, { System.nanoTime() - from > 500_000_000 }); fail() } catch (_: java.util.concurrent.CancellationException) { }
+        try { Backup(phone, memory, vault, "a1", part = 1000, limit = 300, wait = {}).run(stuck, null, emptySet(), Backup.Look.NOTHING); fail() } catch (_: Backup.Lost) { }
+    }
+
+    @Test fun `a phone that cannot write down what it sent does not blame the recording`() {
+        record("20260101-100000", 3500)
+        try { backup().run(shelf, null, emptySet(), Backup.Look.NOTHING, note = { _, _ -> throw IOException("no room") }); fail() } catch (_: Ledger.Unwritten) { }
+        assertTrue("nothing left before it was written down", shelf.all.getValue(vault.id).keys.none { "-p" in it || "-d-" in it })
+    }
+
+    @Test fun `two phones do not clean up after each other`() {
+        val both = record("20260101-100000", 3500)
+        record("20260102-100000", 2500, 2)
+        backup().go(settings = JSONObject().put("a", 1))
+        val before = shelf.all.getValue(vault.id).toMap()
+        // The new phone brought everything back, and then the owner changed one and deleted the other there.
+        val memory2 = tmp.newFolder()
+        val phone2 = tmp.newFolder()
+        fun second() = backup(phone2, memory2, me = "b2")
+        second().restore(shelf) { o, _, sound -> sound(ByteArrayOutputStream()); File(phone, o.getString("id")).copyRecursively(File(phone2, o.getString("id"))) }
+        RecordingDir(File(phone2, both.id)).user.writeText(UserMeta(title = "on the new one").toJson().toString())
+        File(phone2, "20260102-100000").deleteRecursively()
+        val done = second().run(shelf, JSONObject().put("a", 2), setOf("20260102-100000"), Backup.Look.SOME)
+        assertTrue(done.held)
+        assertEquals("what it has is added", 1, done.sent)
+        assertTrue("and nothing is gone", before.all { (n, b) -> b.contentEquals(shelf.all.getValue(vault.id)[n]) })
+        assertEquals(1, shelf.all.getValue(vault.id).keys.count { it.startsWith("${Backup.SETTINGS}-") })
+        // The first one goes on as it was.
+        assertFalse(backup().go(Backup.Look.SOME).held)
+        // The owner decides that the new one goes on.
+        assertFalse(second().run(shelf, JSONObject().put("a", 2), setOf("20260102-100000"), Backup.Look.SOME, take = true).held)
+        val (r, there) = bring()
+        assertEquals(listOf(1, 0), listOf(r.made, r.damaged))
+        assertEquals("on the new one", RecordingDir(File(there, both.id)).readUser().title)
+        assertEquals(2, r.settings!!.getInt("a"))
+        assertTrue(backup().go().held)
+    }
+
+    @Test fun `a phone that only adds never sends again what the other one changed or deleted`() {
+        val both = record("20260101-100000", 3500)
+        record("20260102-100000", 2500, 2)
+        backup().go()
+        val memory2 = tmp.newFolder()
+        val phone2 = tmp.newFolder()
+        fun second() = backup(phone2, memory2, me = "b2")
+        second().restore(shelf) { o, _, sound -> sound(ByteArrayOutputStream()); File(phone, o.getString("id")).copyRecursively(File(phone2, o.getString("id"))) }
+        fun there() = shelf.all.getValue(vault.id).keys.toSet()
+        fun told(title: String) {
+            val (r, folder) = bring()
+            assertEquals(listOf(1, 0), listOf(r.made, r.damaged))
+            assertEquals(title, RecordingDir(File(folder, both.id)).readUser().title)
+        }
+        // The first one changes one recording and deletes the other for good.
+        title(both, "changed on the first")
+        File(phone, "20260102-100000").deleteRecursively()
+        backup().go(erased = setOf("20260102-100000"))
+        var before = there()
+        for (look in Backup.Look.entries) assertTrue(second().run(shelf, null, emptySet(), look).held)
+        assertEquals("nothing comes back and nothing old is added", before, there())
+        told("changed on the first")
+        // The second one takes over, and now the first one is the one that only adds. What the second one still had, it would keep there, so it is deleted there too.
+        File(phone2, "20260102-100000").deleteRecursively()
+        second().run(shelf, null, setOf("20260102-100000"), Backup.Look.SOME, take = true)
+        title(RecordingDir(File(phone2, both.id)), "changed on the second")
+        second().run(shelf, null, setOf("20260102-100000"), Backup.Look.SOME)
+        before = there()
+        for (look in Backup.Look.entries) assertTrue(backup().go(look).held)
+        assertEquals(before, there())
+        told("changed on the second")
+    }
+
+    @Test fun `a backup from before is taken by the phone that sent it, and not by one that only read it`() {
+        record("20260101-100000", 3500)
+        backup().go()
+        val v = shelf.all.getValue(vault.id)
+        v.remove(Backup.HOLDER) // the app before this one did not write it
+        val memory2 = tmp.newFolder()
+        backup(tmp.newFolder(), memory2, me = "b2").restore(shelf) { _, _, _ -> true }
+        assertTrue(backup(phone, memory2, me = "b2").go().held)
+        assertTrue("one that knows nothing about it", backup(phone, tmp.newFolder(), me = "c3").go().held)
+        assertFalse(Backup.HOLDER in v)
+        assertFalse(backup().go().held)
+        assertEquals("a1", String(vault.open(Backup.HOLDER, v.getValue(Backup.HOLDER))))
+        assertFalse("nobody there can tell which phone it is", "a1" in String(v.getValue(Backup.HOLDER), Charsets.ISO_8859_1))
+    }
+
+    @Test fun `whether a key is needed is never guessed`() {
+        record("20260101-100000", 3500)
+        fun told(v: Vault) = Backup.closed(shelf, v.id, shelf.all.getValue(v.id).keys)
+        val open = Vault.newOpen()
+        for ((v, closed) in listOf(vault to true, open to false)) {
+            backup(mem = tmp.newFolder(), v = v).go(settings = JSONObject().put("a", 1))
+            val files = shelf.all.getValue(v.id)
+            assertEquals(closed, told(v))
+            files[Backup.ABOUT] = "{".toByteArray()
+            assertEquals(closed, told(v))
+            files.remove(Backup.ABOUT); files.remove(Backup.HOLDER)
+            assertEquals(closed, told(v))
+            files.keys.removeAll { it.startsWith(Backup.SETTINGS) }
+        }
+        assertEquals("a description that is open says so", false, told(open))
+        assertNull("and one that is closed may be of a locked recording", told(vault))
+        val away = object : Place by shelf { override fun get(vault: String, name: String): ByteArray = throw IOException("away") }
+        try { Backup.closed(away, vault.id, setOf(Backup.ABOUT)); fail() } catch (_: IOException) { }
+    }
+
+    @Test fun `the ledger remembers what was about to be removed`() {
+        val f = File(memory, "l")
+        Ledger(f).run { add("a", 1, "0".repeat(64)); add("b", 1, "0".repeat(64)); leave("a"); leave("b"); drop("b"); borrow() }
+        Ledger(f).run { assertEquals(emptySet<String>(), names); assertEquals(setOf("a"), leaving); assertTrue(borrowed); own() }
+        assertFalse(Ledger(f).borrowed)
+        Ledger(f).run { borrow(); repeat(2000) { stamp("r", "$it") } }
+        // Only looking does not write it anew. Somebody else may be adding a line.
+        val long = f.length()
+        Ledger(f)
+        assertEquals(long, f.length())
+        Ledger(f).shorten()
+        assertTrue(f.length() < 200)
+        Ledger(f).run { assertEquals(setOf("a"), leaving); assertTrue(borrowed); assertEquals("1999", stamp("r")) }
+    }
+
+    @Test fun `a restore goes on when what it learns cannot be written down`() {
+        record("20260101-100000", 3500); record("20260102-100000", 1000, 2)
+        backup().go()
+        val mem = tmp.newFolder()
+        // The owner stops the backup while it brings back: the folder it writes in is gone.
+        val r = backup(tmp.newFolder(), mem).restore(shelf) { _, _, sound -> mem.deleteRecursively(); sound(ByteArrayOutputStream()); true }
+        assertEquals(listOf(2, 0), listOf(r.made, r.damaged))
+    }
+
+    @Test fun `every place keeps the contract`() = contract { Shelf() }
 
     @Test fun `a torn line of the ledger costs one file`() {
         val f = File(memory, "l")

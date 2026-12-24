@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -118,6 +119,7 @@ fun LiveTape(
 /**
  * The wave of a finished recording. The head stays in the middle and the tape is dragged under it.
  * [position] is in peaks and is read while drawing only. [onDrag] gets the distance dragged, in peaks.
+ * [markers] and [removed] are in order, and only those in sight are looked at, so a long recording costs no more than a short one.
  */
 @Composable
 fun PlayTape(
@@ -156,14 +158,20 @@ fun PlayTape(
             val first = maxOf(((now - window / 2) / COLUMN).toInt() - 1, 0)
             val last = minOf(((now + window / 2) / COLUMN).toInt() + 1, (peaks.size - 1) / COLUMN)
             val w = perPeak * COLUMN
+            var cut = removed.binarySearchBy(first * COLUMN) { it.last }.let { if (it < 0) -it - 1 else it }
             for (i in first..last) {
                 val left = x(i * COLUMN.toFloat())
-                if (removed.any { i * COLUMN + COLUMN / 2 in it }) bar(wave, 0, left, w * 0.6f, deck, c.soft.copy(alpha = 0.45f))
+                val middle = i * COLUMN + COLUMN / 2
+                while (cut < removed.size && removed[cut].last < middle) cut++
+                if (cut < removed.size && middle in removed[cut]) bar(wave, 0, left, w * 0.6f, deck, c.soft.copy(alpha = 0.45f))
                 else bar(wave, peaks.max(i * COLUMN, (i + 1) * COLUMN), left, w * 0.6f, deck, if (left < head) c.tape else c.tape.copy(alpha = 0.45f))
             }
-            for ((at, text) in markers) {
+            // The text of a marker is still in sight after its line has left.
+            var m = markers.binarySearchBy((now - (head + 160.dp.toPx()) / perPeak).toInt()) { it.first }.let { if (it < 0) -it - 1 else it }
+            while (m < markers.size) {
+                val (at, text) = markers[m++]
                 val left = x(at.toFloat())
-                if (left < -160.dp.toPx() || left > size.width) continue
+                if (left > size.width) break
                 drawRect(c.mark, Offset(left, 0f), Size(2.dp.toPx(), deck))
                 if (text != null) drawText(measurer, text, Offset(left + 8.dp.toPx(), 6.dp.toPx()), note, TextOverflow.Ellipsis, maxLines = 1, size = Size(150.dp.toPx(), 24.sp.toPx()))
             }
@@ -179,51 +187,52 @@ fun PlayTape(
     }
 }
 
-/** The whole recording in one line. A touch anywhere goes there. [onHold] tells when a finger starts and ends dragging along it. */
+private const val STEPS = 2000
+
+/**
+ * The whole recording in one line. A touch anywhere goes there. A finger that drags and moves away from the line, up or down, goes slower,
+ * because in an hour every step of it is many seconds. [onDrag] gets the place and the [pace] of the finger.
+ */
 @Composable
 fun SeekStrip(
     columns: IntArray, height: Dp, position: () -> Float, markers: List<Float>, modifier: Modifier = Modifier,
     removed: List<ClosedFloatingPointRange<Float>> = emptyList(), chosen: ClosedFloatingPointRange<Float>? = null,
-    onHold: (Boolean) -> Unit = {}, onSeek: (Float) -> Unit,
+    onDrag: (Float, Float) -> Unit, onDragEnd: () -> Unit, onSeek: (Float) -> Unit,
 ) {
     val c = Hed.colors
     val wave = Hed.look.wave
     val seek by rememberUpdatedState(onSeek)
-    val hold by rememberUpdatedState(onHold)
+    val drag by rememberUpdatedState(onDrag)
+    val end by rememberUpdatedState(onDragEnd)
+    val place by rememberUpdatedState(position)
+    // In a long recording most frames change nothing here, and then nothing is drawn.
+    val step by remember { derivedStateOf { (place() * STEPS).toInt() } }
+    val cut = remember(columns, removed) { BooleanArray(columns.size) { i -> removed.any { (i + 0.5f) / columns.size in it } } }
     Canvas(
         modifier.fillMaxWidth().height(height)
             .pointerInput(Unit) { detectTapGestures { seek((it.x / size.width).coerceIn(0f, 1f)) } }
             .pointerInput(Unit) {
-                detectHorizontalDragGestures({ hold(true) }, { hold(false) }, { hold(false) }) { change, _ -> change.consume(); seek((change.position.x / size.width).coerceIn(0f, 1f)) }
+                // The head is under the finger until the first slow step. From then on it only follows the finger's steps.
+                var slow = false
+                detectHorizontalDragGestures({ slow = false; drag((it.x / size.width).coerceIn(0f, 1f), 1f) }, { end() }, { end() }) { change, dx ->
+                    change.consume()
+                    val pace = pace(maxOf(-change.position.y, change.position.y - size.height, 0f) / density)
+                    slow = slow || pace < 1f
+                    drag((if (slow) place() + dx / size.width * pace else change.position.x / size.width).coerceIn(0f, 1f), pace)
+                }
             },
     ) {
         if (columns.isEmpty()) return@Canvas
         val w = size.width / columns.size
-        val now = position() * size.width
+        val now = step * size.width / STEPS
         val soft = c.tape.copy(alpha = 0.45f)
         if (chosen != null) drawRect(c.tape.copy(alpha = 0.16f), Offset(chosen.start * size.width, 0f), Size((chosen.endInclusive - chosen.start) * size.width, size.height))
         columns.forEachIndexed { i, v ->
-            if (removed.any { (i + 0.5f) / columns.size in it }) bar(wave, 0, i * w, w * 0.6f, size.height, c.soft.copy(alpha = 0.45f))
+            if (cut[i]) bar(wave, 0, i * w, w * 0.6f, size.height, c.soft.copy(alpha = 0.45f))
             else bar(wave, v, i * w, w * 0.6f, size.height, if (i * w < now) c.tape else soft)
         }
         markers.forEach { drawRect(c.mark, Offset(it * size.width, 0f), Size(2.dp.toPx(), size.height)) }
         drawRect(c.rec, Offset((now - 1.5.dp.toPx()).coerceIn(0f, size.width - 3.dp.toPx()), 0f), Size(3.dp.toPx(), size.height))
-    }
-}
-
-/** One line of the list: the wave at its true length out of [fraction] of the width, and a thin line for the rest. Drawn as one piece, so long lists scroll well. */
-@Composable
-fun ScaledStrip(columns: ByteArray, fraction: Float, height: Dp, modifier: Modifier = Modifier) {
-    val c = Hed.colors
-    val wave = Hed.look.wave
-    Canvas(modifier.fillMaxWidth().height(height)) {
-        val strip = (size.width * fraction).coerceIn(7.dp.toPx(), size.width)
-        if (columns.isNotEmpty()) {
-            val w = strip / columns.size
-            for (i in columns.indices) bar(wave, columns[i].toInt() and 0xFF, i * w, w * 0.6f, size.height, c.tape)
-        }
-        val from = strip + 10.dp.toPx()
-        if (from < size.width) drawRect(c.soft.copy(alpha = 0.45f), Offset(from, size.height / 2), Size(size.width - from, 1.dp.toPx()))
     }
 }
 

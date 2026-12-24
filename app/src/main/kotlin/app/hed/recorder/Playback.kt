@@ -2,10 +2,13 @@ package app.hed.recorder
 
 import android.content.ComponentName
 import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -37,11 +40,16 @@ class Playback(private val ctx: Context) {
         private set
     var skipSilence by mutableStateOf(prefs.getBoolean("skipSilence", false))
         private set
+    /** Seconds, of the buttons that go back and forward. */
+    var skip by mutableIntStateOf(prefs.getInt("skip", 10))
+        private set
     var loop by mutableStateOf(Tuning.loop.value)
         private set
 
     init {
         Tuning.skipSilence.value = skipSilence
+        Tuning.skip.value = skip
+        Tuning.offered = ctx.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(20_000, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
     }
 
     val positionMs get() = controller?.takeIf { it.currentMediaItem != null }?.currentPosition ?: last
@@ -110,11 +118,15 @@ class Playback(private val ctx: Context) {
     /** From [atMs], or from where the owner stopped listening. */
     fun open(r: Recording, title: String, play: Boolean, atMs: Long? = null) {
         if (id == r.id && failed == null) {
-            if (atMs != null) seek(atMs)
+            if (atMs != null) {
+                Tuning.jumped(positionMs, atMs)
+                seek(atMs)
+            }
             if (play) play()
             return
         }
         changeLoop(null)
+        Tuning.trail.value = null
         failed = null
         id = r.id
         // The notification of the player is seen by everybody.
@@ -153,6 +165,7 @@ class Playback(private val ctx: Context) {
 
     fun close() {
         changeLoop(null)
+        Tuning.trail.value = null
         if (PlayerService.running) run { it.stop(); it.clearMediaItems() }
         id = null
         item = null
@@ -161,14 +174,20 @@ class Playback(private val ctx: Context) {
 
     fun changeSpeed(v: Float) {
         speed = v
-        prefs.edit().putFloat("speed", v).apply()
+        prefs.edit { putFloat("speed", v) }
         controller?.setPlaybackSpeed(v)
     }
 
     fun changeSkipSilence(v: Boolean) {
         skipSilence = v
-        prefs.edit().putBoolean("skipSilence", v).apply()
+        prefs.edit { putBoolean("skipSilence", v) }
         Tuning.skipSilence.value = v
+    }
+
+    fun changeSkip(v: Int) {
+        skip = v
+        prefs.edit { putInt("skip", v) }
+        Tuning.skip.value = v
     }
 
     fun changeLoop(v: Tuning.Loop?) {

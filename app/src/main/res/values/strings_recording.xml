@@ -1,0 +1,13 @@
+<resources>
+    <string name="rec_called">Name and folder</string>
+    <string name="rec_name_add">Add a name</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">Saved while you type. The recording goes on.</string>
+    <string name="rec_note">Note</string>
+    <string name="rec_note_add">Add a note</string>
+    <string name="rec_notes">Notes (%1$d)</string>
+    <string name="rec_note_on_marker">Note on the marker</string>
+    <string name="rec_note_at">Note at ⁨%1$s⁩</string>
+    <string name="rec_marker_added">Marker added.</string>
+    <string name="rec_moments">Markers and notes so far</string>
+</resources>

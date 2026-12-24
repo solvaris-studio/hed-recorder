@@ -124,7 +124,11 @@ class RecordWidget : AppWidgetProvider() {
 }
 
 class RecordTile : TileService() {
+    override fun onTileAdded() = tilePlaced(this, true)
+    override fun onTileRemoved() = tilePlaced(this, false)
+
     override fun onStartListening() {
+        tilePlaced(this, true) // one that was added by hand before this was noticed
         val active = LastState.active(this)
         qsTile?.apply {
             state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE

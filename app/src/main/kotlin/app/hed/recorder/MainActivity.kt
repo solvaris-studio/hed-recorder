@@ -30,12 +30,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
@@ -43,18 +45,21 @@ import androidx.core.content.edit
 import androidx.core.os.BundleCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import app.hed.audio.Keys
 import app.hed.audio.FileChoice
+import app.hed.audio.Keys
 import app.hed.audio.Status.Phase
 import app.hed.audio.Store
+import app.hed.audio.Task
 import app.hed.audio.fileName
 import app.hed.backup.Backups
 import app.hed.data.Library
 import app.hed.data.Recording
 import app.hed.design.HedTheme
+import app.hed.design.R as D
 import app.hed.text.Pairing
 import app.hed.text.TextFormat
 import app.hed.text.Voices
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -71,8 +76,8 @@ class MainActivity : ComponentActivity() {
     private var welcomed by mutableStateOf(true)
     private var startAfterGrant: String? = null
     private var opened by mutableStateOf<String?>(null) // the recording in the player
-    private var trash by mutableStateOf(false)
-    private var tasks by mutableStateOf(false)
+    private var page by mutableStateOf(Tab.RECORD)
+    private var over by mutableStateOf<Over?>(null)
     private var rules by mutableStateOf(false)
     private var settings by mutableStateOf(false)
     private var appLock by mutableStateOf(false)
@@ -87,6 +92,7 @@ class MainActivity : ComponentActivity() {
     private var exporting: Pair<List<String>, FileChoice>? = null // waits for the place to save to
     private var writing: Job.Text? = null // the same, for transcripts
     private var searched: String? = null // what was searched for when the recording was opened
+    private var visit by mutableIntStateOf(0) // a notification may ask for another tab of what is open already
 
     private val pickImport = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) Jobs.start(this, Job.Import(it)) }
     private val pickFile = registerForActivityResult(object : ActivityResultContracts.CreateDocument("audio/*") {
@@ -94,14 +100,6 @@ class MainActivity : ComponentActivity() {
     }) { export(it, folder = false) }
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { export(it, folder = true) }
 
-    private val pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
-        if (it != null) {
-            keep(it)
-            Backups(this, library.store).folder = it
-            AutoBackup.schedule(this, again = true)
-            Backups.changed.value++
-        }
-    }
     private val pickRestore = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { if (it != null) { keep(it); actions.dialog = Ask.Restore(it) } }
     private val saveSettings = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { if (it != null) settingsTo(it) }
     private val loadSettings = registerForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) settingsFrom(it) }
@@ -158,12 +156,13 @@ class MainActivity : ComponentActivity() {
         savedInstanceState?.let {
             minimized = it.getBoolean("minimized")
             opened = it.getString("opened")
-            trash = it.getBoolean("trash")
-            tasks = it.getBoolean("tasks")
+            page = it.getString("page")?.let(Tab::valueOf) ?: Tab.RECORD // 0.11.0 saved no page
+            over = it.getString("over")?.let(Over::valueOf)
             rules = it.getBoolean("rules")
             settings = it.getBoolean("settings")
             asking = it.getString("asking")
             actions.notice = it.getString("notice")
+            if (it.getBoolean("backup")) actions.dialog = Ask.Backup
             later = BundleCompat.getParcelableArrayList(it, "later", Intent::class.java) ?: later
         }
         exporting = savedInstanceState?.getStringArrayList("exporting")?.let { ids -> ids to FileChoice.parse(savedInstanceState.getString("choice")) }
@@ -171,7 +170,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         AutoText.schedule(this)
         lifecycleScope.launch(Dispatchers.IO) { AutoBackup.schedule(applicationContext) }
-        val state = LibraryState()
+        val state = LibraryState(Order.of(this))
         lifecycleScope.launch {
             library.eraseOld()
             // Never in the way of somebody who opened the app in order to record.
@@ -221,6 +220,10 @@ class MainActivity : ComponentActivity() {
                     if (actions.dialog?.about()?.any(hidden::contains) == true) actions.dialog = null
                     if (opened in hidden) opened = null
                 }
+                // What ended while its owner was here gets its name and its folder with one tap.
+                var running by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(active, s.id) { if (active) { running = s.id; state.saved = null } }
+                LaunchedEffect(s.lastDone) { if (s.lastDone != null && s.lastDone == running) { state.saved = running; running = null } }
                 LaunchedEffect(active) {
                     if (active) {
                         question?.cancel()
@@ -232,6 +235,10 @@ class MainActivity : ComponentActivity() {
                 }
                 Box(Modifier.fillMaxSize()) {
                     val r = all?.find { it.id == opened }
+                    // What its owner is looking at needs no notification.
+                    val seen = if (shut || !welcomed || active && !minimized) null else if (r != null && !active) r.id.takeIf { asking != it }
+                        else if (asking == null && !settings && !rules && over == null && page == Tab.LIST) "" else null
+                    LaunchedEffect(seen, resumes) { News.look(applicationContext, seen) }
                     if (shut && !(active && !minimized)) {
                         // Only once it is known that nothing is being recorded, or the question would cover the button that stops.
                         LaunchedEffect(client.known) { if (client.known && Guard.able(this@MainActivity)) unlockApp() }
@@ -268,15 +275,11 @@ class MainActivity : ComponentActivity() {
                         }
                         r != null && !active -> {
                             BackHandler { opened = null }
-                            PlayerScreen(r, all.orEmpty(), everyTodo, playback, library, actions, searched, tab, { tab = SUM_TAB; asking = r.id }, moment) { opened = null }
+                            key(visit) { PlayerScreen(r, all.orEmpty(), everyTodo, playback, library, actions, searched, tab, { tab = SUM_TAB; asking = r.id }, moment) { opened = null } }
                         }
                         asking == "" -> {
                             BackHandler { asking = null }
                             AskScreen(null, plain.orEmpty(), playback, moment, { actions.dialog = Ask.Speech }) { asking = null }
-                        }
-                        tasks -> {
-                            BackHandler { tasks = false }
-                            TasksScreen(todos, all.orEmpty(), actions, moment) { tasks = false }
                         }
                         settings && !rules -> {
                             BackHandler { settings = false }
@@ -288,9 +291,9 @@ class MainActivity : ComponentActivity() {
                                     // Whatever a window changed is read again when it closes.
                                     key(actions.dialog == null) {
                                         when (topic) {
-                                            Topic.TEXT -> Speech({ actions.dialog = it }, { pickModel.launch(arrayOf("*/*")) }) { }
-                                            Topic.BACKUP -> Backup({ actions.dialog = it }, { pickBackup.launch(null) }, { pickRestore.launch(null) }) { }
-                                            Topic.COPIES -> CopyPlaces(all.orEmpty(), target, ::changeTarget, { pickTarget.launch(null) }, ::findEarlier, found)
+                                            Topic.TEXT -> SpeechPage({ actions.dialog = it }, { pickModel.launch(arrayOf("*/*")) }) { }
+                                            Topic.BACKUP -> Backup({ actions.dialog = it }, { pickRestore.launch(null) }) { }
+                                            Topic.COPIES -> CopyBlocks(all.orEmpty(), target, ::changeTarget, { pickTarget.launch(null) }, ::findEarlier, found)
                                             else -> {}
                                         }
                                     }
@@ -305,32 +308,74 @@ class MainActivity : ComponentActivity() {
                                 opened = to.id
                             }
                         }) { rules = false }
-                        trash -> {
-                            BackHandler { trash = false }
-                            TrashScreen(all.orEmpty(), every.orEmpty().count { it.id in hidden && it.deletedAt > 0 }, actions, { unlockThen { } }) { trash = false }
+                        over == Over.FOLDERS -> {
+                            BackHandler { over = null }
+                            FoldersScreen(all.orEmpty(), actions, { folder, tag -> state.filter = Filter(folder = folder, tag = tag); state.query = null; page = Tab.LIST; over = null }, hidden.size, active || s.phase == Phase.SAVING) { over = null }
                         }
-                        else -> HomeScreen(
-                            s, client.connected, library, denied, all, state, playback, actions,
-                            onOpen = { it, query, at ->
+                        // The player opens above it, and back returns here.
+                        over == Over.STORAGE -> {
+                            BackHandler { over = null }
+                            StorageScreen(all.orEmpty(), actions, { to ->
+                                if (!active) {
+                                    searched = null
+                                    tab = 0
+                                    playback.open(to, titleOf(to), play = false, null)
+                                    opened = to.id
+                                }
+                            }, { over = Over.TRASH }) { over = null }
+                        }
+                        over == Over.TRASH -> {
+                            BackHandler { over = null }
+                            TrashScreen(all.orEmpty(), every.orEmpty().count { it.id in hidden && it.deletedAt > 0 }, actions, { unlockThen { } }) { over = null }
+                        }
+                        else -> {
+                            val open = { it: Recording, query: String?, at: Long? ->
                                 if (!active) {
                                     searched = query
                                     tab = 0
                                     playback.open(it, titleOf(it), play = playback.id != it.id && query == null, at)
                                     opened = it.id
                                 }
-                            },
-                            onRecord = ::record,
-                            onOpenRecording = { minimized = false },
-                            onSettings = {
-                                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-                            },
-                            onTrash = { trash = true },
-                            onCopies = { found = null; actions.dialog = Ask.Copies }, onBackup = { actions.dialog = Ask.Backup }, onRules = { rules = true }, onOptions = { settings = true },
-                            locked = every.orEmpty().count { it.locked && it.deletedAt == 0L }, onUnlock = { then -> unlockThen(then) },
-                            onImport = { pickImport.launch(arrayOf("audio/*", "video/*", "application/ogg")) },
-                            onUnlisten = client::unlisten, todos = todos, onTasks = { tasks = true },
-                            onAsk = { q -> asking = ""; if (q != null) Thoughts.ask(this@MainActivity, "", q, plain.orEmpty()) },
-                        )
+                            }
+                            BackHandler(page != Tab.RECORD) { page = Tab.RECORD }
+                            Home(page, { if (it == Tab.RECORD && active) minimized = false else page = it }, below = {
+                                if (active) { if (page != Tab.RECORD) Running(s) { minimized = false } } else {
+                                    all?.find { it.id == state.saved && it.deletedAt == 0L }?.let { Saved(it, actions, { open(it, null, null) }) { state.saved = null } }
+                                    if (playback.id != null) all?.find { it.id == playback.id }.let { now -> NowPlaying(playback, now?.let(::titleOf) ?: playback.title) { now?.let { open(it, null, null) } } }
+                                    if (s.phase == Phase.READY) Listening(s, client::unlisten)
+                                    if (s.phase == Phase.SAVING && page == Tab.RECORD) Saving()
+                                }
+                            }) {
+                                places.SaveableStateProvider(page.name) {
+                                    when (page) {
+                                        Tab.RECORD -> RecordPage(
+                                            s, client.connected, denied, library.store, all?.isEmpty() == true, playback, ::record, { minimized = false }, { actions.dialog = Ask.Back },
+                                            onPermissions = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }, onOptions = { settings = true },
+                                            notices = {
+                                                // The end of the day: what was said today that somebody has to do.
+                                                val fresh = remember(todos, all) { val today = all.orEmpty().filter { it.deletedAt == 0L && it.day() == LocalDate.now() }.mapTo(HashSet()) { it.id }; todos.count { it.recording in today && it.state == Task.State.SUGGESTED } }
+                                                if (fresh > 0) Line(D.drawable.ic_check, pluralStringResource(R.plurals.tasks_today, fresh, fresh)) { page = Tab.TASKS }
+                                                // A backup that stopped working is worse than none, because nobody looks after it.
+                                                val changed by Backups.changed.collectAsStateWithLifecycle()
+                                                val trouble by produceState<Backups.Trouble?>(null, all, changed) { value = withContext(Dispatchers.IO) { Backups(applicationContext, library.store).trouble() } }
+                                                // Which place, and why, when that is known. Otherwise only that a week has passed.
+                                                val words by produceState<String?>(null, trouble, all, changed) {
+                                                    value = if (trouble != Backups.Trouble.LATE) null else withContext(Dispatchers.IO) { Backups(applicationContext, library.store).let { b -> standing(b.status(), b.somewhere).takeIf { it.second }?.first } }
+                                                }
+                                                if (trouble != null) Line(D.drawable.ic_warn, words ?: stringResource(when (trouble) { Backups.Trouble.LATE -> R.string.backup_late; Backups.Trouble.KEY -> R.string.backup_key_lost; else -> R.string.backup_nowhere })) { actions.dialog = Ask.Backup }
+                                            },
+                                            card = { SetupCard(all.orEmpty(), { actions.dialog = Ask.Speech }, { actions.dialog = Ask.Backup }, { pinWidget(this@MainActivity) }, { addTile(this@MainActivity) }, again = actions.dialog) },
+                                        )
+                                        Tab.LIST -> ListScreen(
+                                            s.phase == Phase.SAVING, library, all, state, playback.takeIf { !active }, actions, open, every.orEmpty().count { it.locked && it.deletedAt == 0L }, { then -> unlockThen(then) },
+                                            onCopies = { found = null; actions.dialog = Ask.Copies }, onBackup = { actions.dialog = Ask.Backup }, onImport = { pickImport.launch(arrayOf("audio/*", "video/*", "application/ogg")) },
+                                            onAsk = { q -> asking = ""; if (q != null) Thoughts.ask(this@MainActivity, "", q, plain.orEmpty()) }, onGo = { over = it },
+                                        )
+                                        Tab.TASKS -> TasksScreen(todos, all.orEmpty(), actions, moment)
+                                    }
+                                }
+                            }
+                        }
                     }
                     if (shut) return@Box // a recording goes on in front of the lock, and nothing else does
                     Undo(Modifier.align(Alignment.BottomCenter))
@@ -343,7 +388,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(all) { if (all != null) Meanings.update(this@MainActivity) }
                     LaunchedEffect(ready) { if (ready.isNotEmpty()) { client.sync(ready); Texts.ready.value -= ready.toSet() } }
                     if (actions.dialog?.about()?.any(hidden::contains) != true) Dialogs(
-                        actions, library, all.orEmpty(), s.profile.takeIf { active } ?: library.store.lastProfile, ::listen, ::export, ::exportText, { pickModel.launch(arrayOf("*/*")) }, found = found, target = target, onTarget = ::changeTarget, onPickFolder = { pickTarget.launch(null) }, onPickBackup = { pickBackup.launch(null) }, onPickRestore = { pickRestore.launch(null) }, hidden = hidden, inSettings = settings && !rules,
+                        actions, library, all.orEmpty(), s.profile.takeIf { active } ?: library.store.lastProfile, ::listen, ::export, ::exportText, { pickModel.launch(arrayOf("*/*")) }, found = found, target = target, onTarget = ::changeTarget, onPickFolder = { pickTarget.launch(null) }, onPickRestore = { pickRestore.launch(null) }, hidden = hidden, inSettings = settings && !rules,
                         onFindEarlier = ::findEarlier,
                     )
                 }
@@ -365,7 +410,7 @@ class MainActivity : ComponentActivity() {
     /** Files another app shared with us are only copied in. A code from the computer at home only opens a question. */
     private fun receive(intent: Intent) {
         // Files are taken in right away. Nothing is shown before the lock is opened.
-        if (appLock && !Guard.app && intent.action in setOf(Automation.SHARE, Intent.ACTION_VIEW)) {
+        if (appLock && !Guard.app && intent.action in setOf(Automation.SHARE, Intent.ACTION_VIEW, News.OPEN)) {
             later += intent
             return
         }
@@ -381,6 +426,32 @@ class MainActivity : ComponentActivity() {
                     Unit
                 }
                 if (r.locked) unlockThen(go) else go()
+            }
+            return
+        }
+        if (intent.action == News.OPEN) {
+            val id = intent.getStringExtra("id")
+            lifecycleScope.launch {
+                library.refresh()
+                val r = library.recordings.first().find { it.id == id && it.deletedAt == 0L }
+                if (id != null && r == null) {
+                    actions.notice = getString(R.string.went_gone)
+                    News.gone(applicationContext, listOf(id))
+                    return@launch
+                }
+                val go = {
+                    if (client.status.phase != Phase.RECORDING && client.status.phase != Phase.PAUSED) {
+                        actions.dialog = null; searched = null; asking = null; settings = false; rules = false; over = null
+                        page = Tab.LIST
+                        if (r == null) opened = null else {
+                            tab = intent.getIntExtra("tab", 0)
+                            visit++
+                            playback.open(r, titleOf(r), play = false, null)
+                            opened = r.id
+                        }
+                    }
+                }
+                if (r?.locked == true) unlockThen(go) else go()
             }
             return
         }
@@ -456,7 +527,7 @@ class MainActivity : ComponentActivity() {
             }
             is Outcome.BackedUp -> {
                 val bad = o.why.firstOrNull()
-                actions.notice = if (bad != null) getString(backupProblem(bad.first, bad.second)) else if (o.damaged > 0) resources.getQuantityString(R.plurals.backup_damaged, o.damaged, o.damaged) else getString(R.string.backup_done)
+                actions.notice = if (bad != null) o.said ?: getString(backupProblem(bad.first, bad.second)) else if (o.damaged > 0) resources.getQuantityString(R.plurals.backup_damaged, o.damaged, o.damaged) else getString(R.string.backup_done)
             }
             is Outcome.Restored -> {
                 if (o.what.made > 0) client.recover() // the copies outside the app
@@ -513,11 +584,12 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean("minimized", minimized)
         outState.putString("opened", opened)
-        outState.putBoolean("trash", trash)
-        outState.putBoolean("tasks", tasks)
+        outState.putString("page", page.name)
+        outState.putString("over", over?.name)
         outState.putBoolean("rules", rules)
         outState.putBoolean("settings", settings)
         outState.putString("notice", actions.notice)
+        outState.putBoolean("backup", actions.dialog == Ask.Backup)
         outState.putParcelableArrayList("later", later)
         outState.putString("asking", asking)
         writing?.let {

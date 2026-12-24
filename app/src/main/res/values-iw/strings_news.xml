@@ -1,0 +1,44 @@
+<resources>
+    <!-- Notifications that a transcript or a summary is ready, or did not work -->
+    <string name="news_channel">תמלולים ותקצירים</string>
+    <string name="news_channel_about">הודעה שקטה כשהם מוכנים, או כשמשהו לא הצליח</string>
+    <string name="news_text">התמלול מוכן</string>
+    <string name="news_sum">התקציר מוכן</string>
+    <string name="news_written">הטקסט מוכן</string>
+    <string name="news_both">התמלול והתקציר מוכנים</string>
+    <string name="news_all">הטקסטים מוכנים</string>
+    <plurals name="news_texts">
+        <item quantity="one">תמלול אחד מוכן</item>
+        <item quantity="two">שני תמלולים מוכנים</item>
+        <item quantity="other">⁨%d⁩ תמלולים מוכנים</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">הקלטה אחת מוכנה לקריאה</item>
+        <item quantity="two">שתי הקלטות מוכנות לקריאה</item>
+        <item quantity="other">⁨%d⁩ הקלטות מוכנות לקריאה</item>
+    </plurals>
+    <string name="news_text_failed">התמלול לא הצליח</string>
+    <string name="news_sum_failed">התקציר לא הצליח</string>
+    <string name="news_written_failed">הטקסט לא נכתב</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">התמלול לא הצליח בהקלטה אחת</item>
+        <item quantity="two">התמלול לא הצליח בשתי הקלטות</item>
+        <item quantity="other">התמלול לא הצליח ב־⁨%d⁩ הקלטות</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">התמלול או התקציר לא הצליחו בהקלטה אחת</item>
+        <item quantity="two">התמלול או התקציר לא הצליחו בשתי הקלטות</item>
+        <item quantity="other">התמלול או התקציר לא הצליחו ב־⁨%d⁩ הקלטות</item>
+    </plurals>
+    <string name="news_unknown">ההקלטה עצמה לא נפגעה. אפשר לנסות שוב.</string>
+    <string name="news_memory">התמלול נעצר כמה פעמים, כנראה כי אין בטלפון מספיק זיכרון פנוי. מה שכבר מוכן נשמר. כדאי לסגור אפליקציות אחרות ולנסות שוב.</string>
+    <!-- How long is left -->
+    <string name="left_moment">נשארה פחות מדקה</string>
+    <plurals name="left_minutes">
+        <item quantity="one">נשארה בערך דקה</item>
+        <item quantity="two">נשארו בערך שתי דקות</item>
+        <item quantity="other">נשארו בערך ⁨%d⁩ דקות</item>
+    </plurals>
+    <string name="left_hour">נשארה בערך שעה</string>
+    <string name="left_long">נשארו בערך %1$s</string>
+</resources>

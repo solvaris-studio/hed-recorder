@@ -1,0 +1,39 @@
+<resources>
+    <!-- Notifications that a transcript or a summary is ready, or did not work -->
+    <string name="news_channel">Transcripts and summaries</string>
+    <string name="news_channel_about">A quiet notification when they are ready, or when something did not work</string>
+    <string name="news_text">The transcript is ready</string>
+    <string name="news_sum">The summary is ready</string>
+    <string name="news_written">The text is ready</string>
+    <string name="news_both">The transcript and the summary are ready</string>
+    <string name="news_all">The texts are ready</string>
+    <plurals name="news_texts">
+        <item quantity="one">%d transcript is ready</item>
+        <item quantity="other">%d transcripts are ready</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">%d recording is ready to read</item>
+        <item quantity="other">%d recordings are ready to read</item>
+    </plurals>
+    <string name="news_text_failed">Transcribing did not work</string>
+    <string name="news_sum_failed">The summary did not work</string>
+    <string name="news_written_failed">The text was not written</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">Transcribing did not work for %d recording</item>
+        <item quantity="other">Transcribing did not work for %d recordings</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">The transcript or the summary did not work for %d recording</item>
+        <item quantity="other">The transcript or the summary did not work for %d recordings</item>
+    </plurals>
+    <string name="news_unknown">The recording itself is fine. You can try again.</string>
+    <string name="news_memory">Transcribing was cut short a few times, probably because the phone is low on free memory. What was ready is kept. Close other apps and try again.</string>
+    <!-- How long is left -->
+    <string name="left_moment">Less than a minute left</string>
+    <plurals name="left_minutes">
+        <item quantity="one">About %d minute left</item>
+        <item quantity="other">About %d minutes left</item>
+    </plurals>
+    <string name="left_hour">About an hour left</string>
+    <string name="left_long">About %1$s left</string>
+</resources>

@@ -6,7 +6,7 @@ export ADB_MDNS_AUTO_CONNECT=0 MSYS_NO_PATHCONV=1
 port=$1 out=$2 K=io.github.solvaris_studio.hed
 adb="${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}/platform-tools/adb"
 a() { "$adb" -s "emulator-$port" "$@"; }
-rec() { a shell am start -n $K/app.hed.recorder.TestActivity --es action START --es test_source pattern --es profile music >/dev/null 2>&1; }
+rec() { a shell am start -n $K/app.hed.recorder.TestActivity --es action START --es test_source pattern --es profile music --el notes_ms 40 >/dev/null 2>&1; }
 last() { a shell "run-as $K ls files/recordings" | tr -d '\r' | tail -1; }
 mark() { echo "$(last) $(a shell date +%s%3N | tr -d '\r') recording"; }
 files() { a shell "run-as $K ls files/recordings/$1" | tr -d '\r' | tr '\n' ' '; echo; }

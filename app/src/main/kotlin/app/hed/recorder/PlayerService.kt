@@ -4,12 +4,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -24,11 +25,18 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import app.hed.audio.Claim
 import app.hed.audio.Edits
 import app.hed.audio.FadedSamples
 import app.hed.audio.Leveler
+import app.hed.audio.Marker
 import app.hed.audio.Span
 import app.hed.data.Library
+import app.hed.design.Stop
+import app.hed.design.Trail
+import app.hed.design.after
+import app.hed.design.around
+import app.hed.design.together
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
@@ -42,6 +50,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -52,6 +61,21 @@ object Tuning {
 
     val skipSilence = MutableStateFlow(false)
     val loop = MutableStateFlow<Loop?>(null)
+    /** How many seconds back and forward go. */
+    val skip = MutableStateFlow(10)
+
+    /** Where next and previous go in the recording [id]. */
+    class Way(val id: String, val stops: List<Stop>)
+
+    val way = MutableStateFlow<Way?>(null)
+
+    /** The way back after a long jump, for a while. */
+    val trail = MutableStateFlow<Trail?>(null)
+    /** How long it is offered. The phone asks for more for whoever needs the time. */
+    var offered = 20_000L
+    fun jumped(from: Long, to: Long) {
+        trail.value = trail.value.after(from, to, SystemClock.elapsedRealtime(), offered)
+    }
 
     /** The edits of what is playing, in milliseconds of the original. They are applied while it plays, and the file stays as it is. */
     class Edited(val id: String, private val edits: Edits, private val frames: Long, private val rate: Int) {
@@ -73,6 +97,15 @@ object Tuning {
     /** Back and forward count only what was not cut out. */
     fun step(id: String?, ms: Long, by: Long) = edited.value?.takeIf { it.id == id }?.step(ms, by) ?: (ms + by)
 }
+
+/** The markers and the chapters, as places to jump between. */
+fun stopsOf(markers: List<Marker>, chapters: List<Claim>, edits: Edits, frames: Long, rate: Int): List<Stop> = together(
+    markers.map { Stop(it.frame * 1000 / rate, it.text) }, chapters.map { Stop(it.at.first().toLong(), it.text) },
+    edits.removed(frames).map { it.from * 1000 / rate until it.to * 1000 / rate }, frames * 1000 / rate,
+)
+
+/** How long after the start of a stop "previous" still means the one before it. At a high speed the same moment is a longer way. */
+fun graceMs(speed: Float) = (3_000 * maxOf(speed, 1f)).toLong()
 
 /** The volume of an edited recording. The same code as in an exported file, so it sounds the same. */
 @OptIn(UnstableApi::class)
@@ -158,7 +191,6 @@ class PlayerService : MediaSessionService() {
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
-            .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
             .build()
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -181,11 +213,34 @@ class PlayerService : MediaSessionService() {
 
             override fun onPlayerError(error: PlaybackException) = player.clearMediaItems()
         })
-        // The buttons of the notification, the headphones and the car
-        val buttons = object : ForwardingPlayer(player) {
-            override fun seekBack() = step(-seekBackIncrement)
-            override fun seekForward() = step(seekForwardIncrement)
-            private fun step(by: Long) = seekTo(Tuning.step(currentMediaItem?.mediaId, currentPosition, by).coerceIn(0, duration.coerceAtLeast(0)))
+        // The buttons of the notification, the headphones and the car. Next is there only when there is a marker or a chapter to go to.
+        val buttons = object : ForwardingSimpleBasePlayer(player) {
+            private val id get() = player.currentMediaItem?.mediaId
+            private val stops get() = Tuning.way.value?.takeIf { it.id == id }?.stops.orEmpty()
+
+            init {
+                scope.launch { Tuning.way.collect { invalidateState() } }
+            }
+
+            override fun getState(): State {
+                val s = super.getState()
+                return if (stops.isEmpty()) s else s.buildUpon().setAvailableCommands(s.availableCommands.buildUpon().add(Player.COMMAND_SEEK_TO_NEXT).build()).build()
+            }
+
+            override fun handleSeek(index: Int, ms: Long, command: Int): ListenableFuture<*> {
+                val at = player.currentPosition
+                val around = stops.around(at, graceMs(player.playbackParameters.speed))
+                val to = when (command) {
+                    Player.COMMAND_SEEK_BACK -> Tuning.step(id, at, -player.seekBackIncrement)
+                    Player.COMMAND_SEEK_FORWARD -> Tuning.step(id, at, player.seekForwardIncrement)
+                    Player.COMMAND_SEEK_TO_PREVIOUS -> (around.previous?.ms ?: 0).also { Tuning.jumped(at, it) }
+                    Player.COMMAND_SEEK_TO_NEXT -> around.next?.ms?.also { Tuning.jumped(at, it) }
+                    else -> return super.handleSeek(index, ms, command)
+                }
+                // Until the file is ready its length is not known.
+                if (to != null) player.seekTo(to.coerceIn(0, player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE))
+                return Futures.immediateVoidFuture()
+            }
         }
         session = MediaSession.Builder(this, buttons)
             .setSessionActivity(PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
@@ -197,12 +252,16 @@ class PlayerService : MediaSessionService() {
                         items.map { item ->
                             val d = library.store.dir(item.mediaId)
                             val info = d.readInfo()
-                            Tuning.edited.value = Tuning.Edited(d.id, d.readUser().edits, info.frames, info.meta.profile.spec.rate)
+                            val user = d.readUser()
+                            val rate = info.meta.profile.spec.rate
+                            Tuning.edited.value = Tuning.Edited(d.id, user.edits, info.frames, rate)
+                            Tuning.way.value = Tuning.Way(d.id, stopsOf(user.markers ?: info.markers, runCatching { d.readInsight() }.getOrNull()?.chapters.orEmpty(), user.edits, info.frames, rate))
                             item.buildUpon().setUri(Uri.fromFile(java.io.File(d.dir, info.file))).build()
                         }
                     }
             }).build()
         scope.launch { Tuning.skipSilence.collect { player.skipSilenceEnabled = it } }
+        scope.launch { Tuning.skip.collect { player.setSeekBackIncrementMs(it * 1000L); player.setSeekForwardIncrementMs(it * 1000L) } }
         scope.launch {
             Tuning.loop.collect { loop ->
                 turn?.cancel()
@@ -212,7 +271,8 @@ class PlayerService : MediaSessionService() {
             }
         }
         scope.launch {
-            Tuning.edited.collect { e ->
+            // collectLatest: a fade goes on for as long as its recording is loaded, and the next one ends it.
+            Tuning.edited.collectLatest { e ->
                 jumps.forEach(PlayerMessage::cancel)
                 jumps = e?.removed.orEmpty().map { s -> player.createMessage { _, _ -> jump() }.setLooper(mainLooper).setPosition(s.from).setDeleteAfterDelivery(false).send() }
                 level.gainDb = e?.gainDb ?: 0.0

@@ -49,6 +49,10 @@ class RecorderService : Service() {
     private var alerted = 0L
     private var quietTold = false
     private var quietLimitMs = 10 * 60_000L
+    /** What the running recording is called, for the notification. */
+    @Volatile private var called: String? = null
+    /** The setting is in the other process, so until that one speaks names stay out of sight. */
+    @Volatile private var namesShown = false
     private lateinit var copies: Copies
 
     override fun onCreate() {
@@ -240,7 +244,8 @@ class RecorderService : Service() {
         val r = try {
             target = newDir(now)
             synchronized(busy) { busy.add(target.id) }
-            target.meta.writeAtomically(RecordingDir.Meta(profile, now, TimeZone.getDefault().id, intent.getStringExtra(EXTRA_TITLE)?.ifBlank { null }).toJson().toString())
+            called = intent.getStringExtra(EXTRA_TITLE)?.ifBlank { null }
+            target.meta.writeAtomically(RecordingDir.Meta(profile, now, TimeZone.getDefault().id, called).toJson().toString())
             val folder = intent.getStringExtra(EXTRA_FOLDER)?.ifBlank { null }
             val tags = intent.getStringArrayExtra(EXTRA_TAGS).orEmpty().toList()
             if (folder != null || tags.isNotEmpty()) target.user.writeAtomically(UserMeta(folder = folder, tags = tags).toJson().toString())
@@ -271,6 +276,18 @@ class RecorderService : Service() {
         publish { Status(Status.Phase.RECORDING, target.id, profile.id, rate = profile.spec.rate, lastDone = lastDone, rescued = rescued, revision = revision, by = by) }
         work.removeCallbacks(tick)
         work.post(tick)
+        work.post { refresh(notify = true) } // the first one was shown before there was anything to stop, to mark or to name
+        val often = if (BuildConfig.DEBUG) intent.getLongExtra("notes_ms", 0) else 0L
+        if (often > 0) work.post(object : Runnable { // for tests that kill it in the middle of writing
+            private var n = 0
+            override fun run() {
+                if (recorder !== r) return
+                n++
+                change(target.id) { it.name("name $n", "folder $n") }
+                change(target.id) { it.note(r.place(), "note $n") }
+                work.postDelayed(this, often)
+            }
+        })
         // The phone stays awake while it records, so this comes on time. It ends this recording and no other.
         // An event that is over by the time of the tap still gets its minute, because the tap asked for a recording.
         val end = intent.getLongExtra(EXTRA_STOP_AT, 0)
@@ -306,6 +323,7 @@ class RecorderService : Service() {
                 headset = null
                 buzz(2)
                 val problem = if (end == Recorder.End.STOPPED) null else end.name
+                r.notes.write()
                 publish { copy(phase = Status.Phase.SAVING, frames = r.writtenFrames, level = 0, problem = problem, silencedSince = 0, lostSince = 0) }
                 getSystemService(NotificationManager::class.java).run {
                     cancel(PROBLEM)
@@ -401,6 +419,12 @@ class RecorderService : Service() {
             .notify(NOTIFICATION, ongoing(getString(if (r.paused) R.string.hed_paused else R.string.hed_recording)))
     }
 
+    /** On the work thread, where the recording also ends. So it is written before the saving begins or not at all, and never after the app got the files. */
+    private fun change(id: String, what: (Notes) -> Boolean) = work.post {
+        val r = recorder?.takeIf { it.target.id == id } ?: return@post
+        if (what(r.notes)) publish { copy(written = written + 1) }
+    }
+
     private fun microphoneName(m: MicSource): String? = runCatching { m.microphone?.let { "${it.type}:${it.id}" } }.getOrNull()
 
     /** Say it while it happens, not an hour later. */
@@ -443,7 +467,24 @@ class RecorderService : Service() {
         }
         override fun pause() { recorder?.pause() }
         override fun resume() { recorder?.resume() }
-        override fun mark(backMs: Long, text: String?) { recorder?.mark(backMs, text) }
+        override fun mark(backMs: Long, text: String?) = recorder?.mark(backMs, text) ?: -1L
+        override fun place() = recorder?.place() ?: -1L
+        override fun name(id: String, title: String?, folder: String?) {
+            change(id) { n ->
+                n.name(title, folder).also {
+                    called = title?.ifBlank { null } ?: runCatching { store.dir(id).readMeta().title }.getOrNull()
+                    if (namesShown) refresh(notify = true)
+                }
+            }
+        }
+        override fun note(id: String, frame: Long, text: String?) { change(id) { it.note(frame, text) } }
+        override fun showNames(on: Boolean) {
+            work.post {
+                if (namesShown == on) return@post
+                namesShown = on
+                refresh(notify = true)
+            }
+        }
         override fun stop() = stopRecording()
         override fun setMicrophone(deviceId: Int) {
             micId = deviceId
@@ -508,7 +549,11 @@ class RecorderService : Service() {
             if (r.paused) action(R.drawable.ic_hed_record, R.string.hed_resume, RESUME) else action(R.drawable.ic_hed_pause, R.string.hed_pause, PAUSE)
             action(R.drawable.ic_hed_flag, R.string.hed_mark, MARK)
         }
-        return b.build()
+        val name = called
+        if (r == null || name == null || !namesShown) return b.build()
+        // A locked phone that hides what is private shows it without the name.
+        // A copy: build() hands out the builder's own notification, and one that is its own public version is copied without end.
+        return b.setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(b.build().clone()).setContentText(name).build()
     }
 
     private fun alert(title: String, text: String, tap: PendingIntent?, id: Int = PROBLEM, action: Notification.Action? = null) {
