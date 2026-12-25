@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_called">Nombre y carpeta</string>
+    <string name="rec_name_add">Añadir un nombre</string>
+    <string name="rec_called_in">&#x2068;%1$s&#x2069; · &#x2068;%2$s&#x2069;</string>
+    <string name="rec_typing">Se guarda mientras escribes. La grabación continúa.</string>
+    <string name="rec_note">Nota</string>
+    <string name="rec_note_add">Añadir una nota</string>
+    <string name="rec_notes">Notas (%1$d)</string>
+    <string name="rec_note_on_marker">Nota en el marcador</string>
+    <string name="rec_note_at">Nota en &#x2068;%1$s&#x2069;</string>
+    <string name="rec_marker_added">Marcador añadido.</string>
+    <string name="rec_moments">Marcadores y notas hasta ahora</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="go_to">Ir para um momento</string>
+    <string name="go_to_label">Horas, minutos e segundos</string>
+    <string name="go_to_hint">Basta digitar os números: ⁨1234⁩ é ⁨12:34⁩. Duração da gravação: ⁨%1$s⁩</string>
+    <string name="go_to_far">Isso fica depois do fim da gravação. A duração dela: ⁨%1$s⁩</string>
+    <string name="go_to_at">Ir para ⁨%1$s⁩</string>
+    <string name="way_back">Voltar para ⁨%1$s⁩</string>
+    <string name="strip_hint">Afaste o dedo da barra para ajustes mais finos</string>
+    <string name="strip_finer">Ajuste ⁨%1$d⁩× mais fino</string>
+    <string name="stop_previous">Anterior: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">Próximo: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">Ir para o começo da gravação</string>
+    <string name="stop_last">Nenhum marcador ou capítulo à frente</string>
+    <string name="skip_title">Duração do salto, em segundos</string>
+    <string name="skip_choose">Escolher a duração do salto</string>
+    <plurals name="skip_back">
+        <item quantity="one">Voltar %d segundo</item>
+        <item quantity="many">Voltar %d segundos</item>
+        <item quantity="other">Voltar %d segundos</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Avançar %d segundo</item>
+        <item quantity="many">Avançar %d segundos</item>
+        <item quantity="other">Avançar %d segundos</item>
+    </plurals>
+</resources>

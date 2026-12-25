@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -92,7 +93,7 @@ fun AskScreen(of: Recording?, all: List<Recording>, playback: Playback, onOpen: 
                 IconButton(onBack) { Icon(painterResource(D.drawable.ic_back), stringResource(R.string.back)) }
                 Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                     Text(stringResource(if (of == null) R.string.ask_all else R.string.ask_here), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                    if (of != null) Text(ctx.titleOf(of), color = c.soft, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (of != null) ctx.titleOf(of).let { Text(it, color = c.soft, style = MaterialTheme.typography.bodySmall.named(it), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 if (list.isNotEmpty() && !waiting) TextButton({ Thoughts.forget(key) }) { Text(stringResource(R.string.clear), style = MaterialTheme.typography.bodyMedium) }
             }
@@ -134,6 +135,7 @@ fun AskScreen(of: Recording?, all: List<Recording>, playback: Playback, onOpen: 
                     }
                 }
             }
+            if (remember { Gate(ctx).active }) AllowNearby(Modifier.padding(horizontal = 20.dp))
             if (able || list.isNotEmpty()) OutlinedTextField(
                 question, { question = it }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), placeholder = { Text(stringResource(R.string.ask_hint), color = c.soft) }, maxLines = 4,
                 textStyle = MaterialTheme.typography.bodyLarge, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions { ask(question) },
@@ -154,9 +156,9 @@ private fun Passage(q: Thoughts.Quote, r: Recording?, tellWhere: Boolean, playin
             .drawBehind { drawRect(c.tape, Offset(if (rtl) size.width - 3.dp.toPx() else 0f, 0f), Size(3.dp.toPx(), size.height)) }.padding(start = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).clickable(enabled = r != null, onClickLabel = stringResource(R.string.ask_open), onClick = onOpen).defaultMinSize(minHeight = 48.dp).padding(vertical = 4.dp)) {
+        Column(Modifier.weight(1f).clickable(enabled = r != null, onClickLabel = stringResource(R.string.ask_open), role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 48.dp).padding(vertical = 4.dp)) {
             Text(q.text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.along(q.text))
-            val about = listOfNotNull(q.speaker, if (!tellWhere) null else if (r == null) stringResource(R.string.sent_gone) else ctx.titleOf(r), if (tellWhere && r != null) shortDay(r.startedAt) else null, clock(q.fromMs / 1000L))
+            val about = listOfNotNull(q.speaker, if (!tellWhere) null else if (r == null) stringResource(R.string.sent_gone) else isolated(ctx.titleOf(r)), if (tellWhere && r != null) shortDay(r.startedAt) else null, clock(q.fromMs / 1000L))
             Text(about.joinToString(", ") { "\u2068$it\u2069" }, color = c.soft, style = MaterialTheme.typography.bodySmall)
         }
         if (r != null) IconButton(onPlay) { Icon(painterResource(if (playing) D.drawable.ic_pause else D.drawable.ic_play), stringResource(if (playing) R.string.pause else R.string.ask_play), tint = c.tape) }

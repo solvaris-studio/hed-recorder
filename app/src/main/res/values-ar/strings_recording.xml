@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_called">الاسم والمجلد</string>
+    <string name="rec_name_add">إضافة اسم</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">يُحفظ أثناء الكتابة. يستمر التسجيل.</string>
+    <string name="rec_note">ملاحظة</string>
+    <string name="rec_note_add">إضافة ملاحظة</string>
+    <string name="rec_notes">الملاحظات (%1$d)</string>
+    <string name="rec_note_on_marker">ملاحظة على العلامة</string>
+    <string name="rec_note_at">ملاحظة عند ⁨%1$s⁩</string>
+    <string name="rec_marker_added">أُضيفت علامة.</string>
+    <string name="rec_moments">العلامات والملاحظات حتى الآن</string>
+</resources>

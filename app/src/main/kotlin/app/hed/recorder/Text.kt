@@ -5,8 +5,12 @@ import android.content.res.Resources
 import android.media.AudioDeviceInfo
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.hed.audio.profileName
 import app.hed.audio.rightToLeft
 import app.hed.data.Recording
@@ -67,8 +71,10 @@ val microphoneTypes = setOf(
 fun Context.titleOf(r: Recording): String =
     r.title ?: getString(R.string.item_title, resources.profileName(r.profile), timeOf(r))
 
-fun Context.dateOf(r: Recording): String =
-    DateUtils.formatDateTime(this, r.startedAt, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+fun Context.dateOf(r: Recording): String = dateOf(r.startedAt)
+
+fun Context.dateOf(at: Long): String =
+    DateUtils.formatDateTime(this, at, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
 
 fun Context.timeOf(r: Recording): String = DateFormat.getTimeFormat(this).format(Date(r.startedAt))
 
@@ -97,3 +103,16 @@ class SearchIndex(private val ctx: Context) {
 
 /** The direction of what was said, which is not always the direction of its first word. */
 fun TextStyle.along(said: String) = copy(textDirection = if (rightToLeft(said)) TextDirection.Rtl else TextDirection.Ltr)
+
+/** With no letters, like a date or a phone number, it is left to right, or its groups of digits would change places. */
+private fun nameRightToLeft(name: String) = name.any { it.isLetter() } && rightToLeft(name)
+
+/** A name runs the way most of it runs, not the way its first word does, and stays on the screen's side. */
+@Composable
+fun TextStyle.named(name: String) = copy(
+    textDirection = if (nameRightToLeft(name)) TextDirection.Rtl else TextDirection.Ltr,
+    textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left,
+)
+
+/** The same for a name inside a longer line. A first strong isolate would go by its first word again. */
+internal fun isolated(name: String) = (if (nameRightToLeft(name)) "\u2067" else "\u2066") + name + "\u2069"

@@ -1,0 +1,13 @@
+<resources>
+    <string name="rec_called">Nome e pasta</string>
+    <string name="rec_name_add">Dar um nome</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">Salvo enquanto você digita. A gravação continua.</string>
+    <string name="rec_note">Nota</string>
+    <string name="rec_note_add">Adicionar uma nota</string>
+    <string name="rec_notes">Notas (%1$d)</string>
+    <string name="rec_note_on_marker">Nota no marcador</string>
+    <string name="rec_note_at">Nota em ⁨%1$s⁩</string>
+    <string name="rec_marker_added">Marcador adicionado.</string>
+    <string name="rec_moments">Marcadores e notas até agora</string>
+</resources>

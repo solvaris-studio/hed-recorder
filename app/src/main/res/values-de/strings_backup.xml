@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of the backup: how it is doing, the places it goes to, adding one, and bringing back. -->
+<resources>
+    <!-- How it is doing, in one sentence -->
+    <plurals name="backup_there">
+        <item quantity="one">Alles ist an %d Ort gesichert</item>
+        <item quantity="other">Alles ist an %d Orten gesichert</item>
+    </plurals>
+    <string name="backup_first">Die erste Sicherung ist noch nicht fertig</string>
+    <string name="backup_needs_one">⁨%1$s⁩: %2$s</string>
+    <string name="backup_needs">Diese brauchen Aufmerksamkeit: %1$s</string>
+    <string name="backup_see">Einer der Sicherungsorte braucht Aufmerksamkeit. Die Sicherungsseite zeigt, was zu tun ist.</string>
+    <string name="backup_wifi">Ein Teil der Sicherung wartet auf eine kostenlose Verbindung wie Wi-Fi.</string>
+
+    <string name="backup_to">Sicherungsziele</string>
+    <string name="backup_add">Ort hinzufügen</string>
+    <string name="backup_how">Wann und wie</string>
+    <string name="backup_alone">Die Sicherung läuft von selbst</string>
+    <string name="backup_alone_about">Etwa einmal pro Stunde und kurz nach einer neuen Aufnahme. Gibt es nichts Neues, wird nichts gesendet.</string>
+    <string name="backup_bring">Aufnahmen wiederherstellen</string>
+    <string name="backup_from">Von ⁨%1$s⁩</string>
+    <string name="backup_from_any">Quelle für die Wiederherstellung wählen</string>
+    <string name="backup_from_any_about">Der Computer zu Hause, ein Ordner oder ein Dienst, der die Sicherung hat. Auch bei ausgeschalteter Sicherung.</string>
+
+    <!-- The sorts of places, and for whom each of them is -->
+    <string name="add_home">Der Computer zu Hause</string>
+    <string name="add_home_about">Für einen Computer, der eingeschaltet bleibt. Die Dateien verlassen dein Zuhause nie.</string>
+    <string name="add_folder">Ein Ordner oder eine Speicherkarte</string>
+    <string name="add_folder_about">Für eine Kopie, die du in der Hand halten kannst, auch auf einem am Handy angeschlossenen Laufwerk</string>
+    <string name="add_dropbox">Dropbox</string>
+    <string name="add_dropbox_about">Falls du schon ein Konto hast. Hed sieht dort nur einen eigenen Ordner.</string>
+    <string name="add_drive_about">Falls du schon ein Google-Konto hast. Hed sieht nur die Dateien, die es selbst dort gespeichert hat.</string>
+    <string name="add_nextcloud">Nextcloud</string>
+    <string name="add_nextcloud_about">Falls du einen Nextcloud-Server hast, zu Hause oder bei einem Anbieter</string>
+    <string name="add_dav">Ein anderer WebDAV-Server</string>
+    <string name="add_dav_about">Für einen Dateiserver zu Hause oder ein Konto bei einem Dienst wie ⁨Koofr⁩ oder ⁨pCloud⁩</string>
+    <string name="add_s3">S3-Speicher</string>
+    <string name="add_s3_about">Für eine große Sicherung, bezahlt nach Größe: ⁨Backblaze B2⁩, ⁨Cloudflare R2⁩, ⁨Wasabi⁩, ⁨Amazon⁩ oder dein eigener Server</string>
+
+    <!-- Why a place has no new backup, and what to do about it. The first is always the name of the place. -->
+    <string name="place_sign_in">⁨%1$s⁩ akzeptiert Benutzername oder Passwort nicht. Viele Dienste brauchen ein eigenes App-Passwort, das in den Kontoeinstellungen erstellt wird.</string>
+    <string name="place_sign_key">⁨%1$s⁩ akzeptiert den Schlüssel nicht. Prüfe beide Teile und ob er lesen, schreiben, löschen und auflisten darf.</string>
+    <string name="place_sign_again">Passwort oder Schlüssel ziehen nicht auf ein neues Handy mit um. Sie müssen neu eingegeben werden.</string>
+    <string name="place_allow_again">Die Verbindung zu ⁨%1$s⁩ muss erneut bestätigt werden.</string>
+    <string name="place_code">Der Code passt nicht, ist abgelaufen oder wurde schon benutzt. Öffne die Dropbox-Seite erneut und kopiere einen neuen Code.</string>
+    <string name="place_no_folder">Der Sicherungsordner lässt sich nicht öffnen oder anlegen. Prüfe seinen Namen und die Berechtigungen.</string>
+    <string name="place_no_bucket">Es gibt keinen Bucket namens ⁨%1$s⁩. Er wird auf der Website des Dienstes angelegt; die App legt keinen an.</string>
+    <string name="place_moved">Unter dieser Adresse gibt es keinen WebDAV-Dienst. Kopiere die vollständige Adresse aus den Einstellungen des Dienstes.</string>
+    <string name="place_moved_s3">Die Adresse passt nicht zu diesem Speicher. Meist stimmt die Region nicht.</string>
+    <string name="place_full">⁨%1$s⁩ hat keinen Platz mehr oder hat ein im Konto gesetztes Limit erreicht.</string>
+    <string name="place_too_large">⁨%1$s⁩ nimmt keine Dateien mit 8 MB an. Auf einem Heimserver lässt sich das Limit in seinen Einstellungen erhöhen.</string>
+    <string name="place_clock">Datum oder Uhrzeit des Handys stimmen nicht, daher wurde die Verbindung abgelehnt.</string>
+    <string name="place_untrusted">Es lässt sich nicht bestätigen, dass dies wirklich ⁨%1$s⁩ ist. Vielleicht gibt sich jemand in diesem Netzwerk dafür aus.</string>
+    <string name="place_untrusted_own">Es lässt sich nicht bestätigen, dass dies wirklich ⁨%1$s⁩ ist. Prüfe bei einem Heimserver den Fingerabdruck des Zertifikats und bestätige ihn.</string>
+    <string name="place_inside">Diese Adresse liegt in einem Heimnetz. Steht der Server zu Hause, kennzeichne ihn so.</string>
+    <string name="place_nearby">Die Berechtigung fehlt, mit Geräten im Heimnetz zu kommunizieren.</string>
+    <string name="place_open">Das ist der Computer von jemand anderem, schalte also zuerst die Verschlüsselung der Sicherung ein.</string>
+    <string name="place_other">Das Handy ist jetzt mit einem anderen Computer verbunden, daher wird hier nichts mehr gesichert.</string>
+    <string name="place_wifi">⁨%1$s⁩ wartet auf eine kostenlose Verbindung wie Wi-Fi.</string>
+    <string name="place_broken">⁨%1$s⁩ hat mit einem Fehler geantwortet. Du kannst es erneut versuchen, und die Sicherung versucht es auch von selbst.</string>
+    <string name="place_later">⁨%1$s⁩ ist beschäftigt. Du kannst es erneut versuchen, und die Sicherung versucht es auch von selbst.</string>
+    <string name="place_away">⁨%1$s⁩ antwortet nicht. Die Sicherung macht an derselben Stelle weiter, sobald eine Verbindung besteht.</string>
+    <string name="place_here">Auf dem Handy ist etwas schiefgegangen, vielleicht wird der Platz knapp. Die Sicherung versucht es erneut.</string>
+    <string name="place_week">Die Sicherung hierher wurde seit einer Woche nicht abgeschlossen.</string>
+    <string name="place_held">Auch ein anderes Handy sichert hierher.</string>
+    <string name="place_room">Freier Platz: ⁨%1$s⁩</string>
+
+    <!-- The window of one place -->
+    <string name="place_test">Verbindung testen</string>
+    <string name="place_fine">Alles funktioniert. Eine kleine Datei wurde hingeschickt, kam vollständig zurück und wurde gelöscht.</string>
+    <string name="place_mobile">Auch über mobile Daten sichern</string>
+    <string name="place_mobile_about">Sonst wartet die Sicherung auf eine kostenlose Verbindung wie Wi-Fi</string>
+    <string name="place_mobile_twice">Sonst wartet die Sicherung auf eine kostenlose Verbindung wie Wi-Fi. Jede Datei hier kommt auch zur Prüfung zurück, daher kann doppelt so viel Datenvolumen anfallen.</string>
+    <string name="place_sign">Neu anmelden</string>
+    <string name="place_sign_typed">Passwort oder Schlüssel neu eingeben</string>
+    <string name="place_sign_page">Im Konto selbst erneut bestätigen</string>
+    <string name="place_instead">Stattdessen auf den Computer ⁨%1$s⁩ sichern</string>
+    <string name="place_pick">Ordner neu auswählen</string>
+    <string name="place_on">Hierher wieder sichern</string>
+    <string name="place_stop">Sicherung hierher beenden</string>
+    <string name="place_stop_about">Was schon dort ist, bleibt</string>
+    <string name="place_stop_title">Sicherung auf ⁨%1$s⁩ beenden?</string>
+    <string name="place_stop_text">Was schon dort ist, bleibt, und du kannst später daraus wiederherstellen. Neue Aufnahmen werden nicht dorthin gesendet.</string>
+    <string name="place_dropbox_left">Die Berechtigung bei Dropbox ließ sich nicht zurücknehmen. Es wird nichts mehr gesendet, und du kannst Hed in deinem Dropbox-Konto unter ⁨Verbundene Apps⁩ trennen.</string>
+
+    <!-- Two phones with one backup -->
+    <string name="held_about">Ein anderes Handy sendet in dieselbe Sicherung, oder es war dieses Handy vor einem Zurücksetzen. Bis du dich entscheidest, fügt dieses Handy nur Aufnahmen hinzu: Dort wird nichts gelöscht, und die Einstellungen werden nicht gesendet.</string>
+    <string name="held_take">Die Sicherung von hier aus fortsetzen</string>
+    <string name="held_take_about">Nach dem Umzug auf ein neues Handy oder nach einem Zurücksetzen. Das andere Handy räumt dort dann nicht mehr auf. Ton, den das andere Handy von sich entfernt hat, bleibt dort, auch wenn du die Aufnahme auf diesem Handy löschst.</string>
+    <string name="held_new">Eine eigene Sicherung für dieses Handy starten</string>
+    <string name="held_new_about">Wenn beide Handys benutzt werden. Was auf diesem Handy ist, wird erneut an jeden Ort gesendet. Die frühere Sicherung bleibt, und wenn sie verschlüsselt ist, öffnet sie nur ihr Wiederherstellungsschlüssel.</string>
+
+    <!-- A backup that is not encrypted -->
+    <string name="encrypt_start">Verschlüsselte Sicherung starten</string>
+    <string name="encrypt_why">Das ist der Computer von jemand anderem, daher wird nur eine verschlüsselte Sicherung dorthin gesendet. Deine Sicherung ist nicht verschlüsselt.</string>
+    <string name="encrypt_about">Zuerst speicherst du einen Wiederherstellungsschlüssel. Dann wird alles, was auf diesem Handy ist, noch einmal verschlüsselt an jeden Ort gesendet. Die alte Sicherung bleibt unverschlüsselt, wo sie ist. Was nur in ihr ist, bleibt nur dort.</string>
+
+    <!-- What is typed for a new place -->
+    <string name="form_example">Zum Beispiel: ⁨%1$s⁩</string>
+    <string name="form_address">Serveradresse</string>
+    <string name="form_dav">Die vollständige WebDAV-Adresse</string>
+    <string name="form_user">Benutzername</string>
+    <string name="form_password">Passwort</string>
+    <string name="form_app_password">App-Passwort</string>
+    <string name="form_nextcloud_about">Das App-Passwort wird in Nextcloud erstellt, in den persönlichen Einstellungen unter „Sicherheit“. Es ist von deinem normalen Passwort getrennt, und du kannst es jederzeit widerrufen.</string>
+    <string name="form_dav_about">Viele Dienste brauchen ein eigenes App-Passwort, das in den Kontoeinstellungen erstellt wird.</string>
+    <string name="form_service">Dienst</string>
+    <string name="form_own">Eigener Server</string>
+    <string name="form_endpoint">Adresse (⁨Endpoint⁩)</string>
+    <string name="form_account">Konto-ID</string>
+    <string name="form_account_about">32 Buchstaben und Ziffern. Du kannst auch die ganze Adresse einfügen.</string>
+    <string name="form_region">Region</string>
+    <string name="form_region_maybe">Region, falls vorhanden</string>
+    <string name="form_bucket">Bucket-Name</string>
+    <string name="form_key_id">Schlüssel-ID</string>
+    <string name="form_key">Geheimer Schlüssel</string>
+    <string name="form_within">Ordner innerhalb des Ortes</string>
+    <string name="form_within_about">Kann leer bleiben</string>
+    <string name="form_b2">Lege auf der Website von Backblaze einen privaten Bucket an und dann einen Anwendungsschlüssel, der nur diesen Bucket nutzen darf. Damit gelöschte Dateien dort nicht aufbewahrt werden, wähle für den Bucket ⁨Keep only the last version⁩.</string>
+    <string name="form_r2">Lege auf der Website von Cloudflare unter R2 einen Bucket an und dann ein API-Token mit ⁨Object Read &amp; Write⁩ nur für diesen Bucket.</string>
+    <string name="form_wasabi">Lege auf der Website von Wasabi einen Bucket an und dann einen Zugriffsschlüssel, der nur diesen Bucket nutzen darf.</string>
+    <string name="form_aws">Lege in AWS einen Bucket an und dann einen IAM-Benutzer mit einem Zugriffsschlüssel, der nur diesen Bucket nutzen darf.</string>
+    <string name="form_s3_own">Jeder Server, der S3 spricht, etwa ⁨MinIO⁩ oder ⁨Garage⁩. Der Bucket muss dort schon vorhanden sein.</string>
+    <string name="form_bad_address">Es muss eine Adresse sein, die mit https beginnt, ohne Benutzername oder Passwort darin</string>
+    <string name="form_bad_word">Das sieht nicht richtig aus. Du kannst die Adresse so kopieren, wie sie auf der Website des Dienstes steht.</string>
+    <string name="form_bad_bucket">Mindestens drei Zeichen: Buchstaben von a bis z, Ziffern, Punkte und Bindestriche</string>
+    <string name="form_bad">Hier passt etwas nicht</string>
+    <string name="form_empty">Wird benötigt</string>
+    <string name="form_show">Anzeigen</string>
+    <string name="form_hide">Verbergen</string>
+    <string name="form_add">Testen und hinzufügen</string>
+    <string name="form_save">Testen und speichern</string>
+    <string name="form_look">Dort nach Sicherungen suchen</string>
+    <string name="form_busy">Test läuft: Eine kleine Datei wird gesendet, zurückgelesen und gelöscht…</string>
+    <string name="form_sees">Dort kommen nur verschlüsselte Dateien an. Sichtbar ist dort, wie viele es sind, wie groß sie sind, wann sie ankamen und von welcher Netzwerkadresse, nicht aber, was darin ist.</string>
+
+    <!-- Dropbox -->
+    <string name="dropbox_about">Öffne die Dropbox-Seite und bestätige. Sie zeigt einen Code: Kopiere ihn, komm hierher zurück und füge ihn ein.</string>
+    <string name="dropbox_open">Dropbox öffnen</string>
+    <string name="dropbox_code">Der Code von Dropbox</string>
+    <string name="drive_open">Weiter zu Google</string>
+
+    <!-- The steps of a try, and what can be done right there -->
+    <string name="step_reach">Server erreichen</string>
+    <string name="step_sure">Prüfen, ob es der richtige Server ist</string>
+    <string name="step_sign">Anmelden</string>
+    <string name="step_folder">Der Sicherungsordner</string>
+    <string name="step_file">Kleine Datei senden, lesen und löschen</string>
+    <string name="step_fine">In Ordnung</string>
+    <string name="step_failed">Fehlgeschlagen</string>
+    <string name="try_away">⁨%1$s⁩ antwortet nicht. Prüfe die Adresse und die Netzwerkverbindung.</string>
+    <string name="try_silent">⁨%1$s⁩ antwortet nicht. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="fix_inside">Der Server steht zu Hause, erneut versuchen</string>
+    <string name="fix_nearby">Berechtigung erteilen</string>
+    <string name="cert_show">Fingerabdruck des Zertifikats anzeigen</string>
+    <string name="cert_about">Das ist der Fingerabdruck des Zertifikats, das der Server zeigt. Vergleiche ihn mit dem in den Einstellungen des Servers selbst. Unterscheiden sie sich, gibt sich vielleicht jemand im Netzwerk als dieser Server aus, und du darfst nicht bestätigen.</string>
+    <string name="cert_changed">Das Zertifikat des Servers hat sich seit der Bestätigung geändert. Das passiert bei einer Erneuerung, aber auch, wenn sich jemand als der Server ausgibt.</string>
+    <string name="cert_same">Sie sind gleich, bestätigen und erneut versuchen</string>
+    <string name="cert_none">Der Server hat kein Zertifikat gezeigt. Du kannst es erneut versuchen.</string>
+    <string name="backup_after">Die Sicherung kann starten, sobald dies erledigt ist: %1$s</string>
+</resources>

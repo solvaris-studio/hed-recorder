@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_to">Перейти ко времени</string>
+    <string name="go_to_label">Часы, минуты и секунды</string>
+    <string name="go_to_hint">Достаточно цифр: ⁨1234⁩ означает ⁨12:34⁩. Длительность записи: ⁨%1$s⁩</string>
+    <string name="go_to_far">Это дальше конца записи. Её длительность: ⁨%1$s⁩</string>
+    <string name="go_to_at">Перейти к ⁨%1$s⁩</string>
+    <string name="way_back">Назад к ⁨%1$s⁩</string>
+    <string name="strip_hint">Отведите палец от полосы, чтобы двигаться точнее</string>
+    <string name="strip_finer">Точность: ×⁨%1$d⁩</string>
+    <string name="stop_previous">Предыдущая точка: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">Следующая точка: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">К началу записи</string>
+    <string name="stop_last">Дальше нет меток и глав</string>
+    <string name="skip_title">Длина перемотки в секундах</string>
+    <string name="skip_choose">Выбрать длину перемотки</string>
+    <plurals name="skip_back">
+        <item quantity="one">Назад на %d секунду</item>
+        <item quantity="few">Назад на %d секунды</item>
+        <item quantity="many">Назад на %d секунд</item>
+        <item quantity="other">Назад на %d секунды</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Вперёд на %d секунду</item>
+        <item quantity="few">Вперёд на %d секунды</item>
+        <item quantity="many">Вперёд на %d секунд</item>
+        <item quantity="other">Вперёд на %d секунды</item>
+    </plurals>
+</resources>

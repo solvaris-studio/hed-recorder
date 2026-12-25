@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -93,9 +95,10 @@ fun SumTab(
     val before = remember(all, todos, r.id, r.folder, r.title) { openBefore(all, todos, r) }
     val mine = todos.filter { it.recording == r.id && it.state != Task.State.REJECTED }
     LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)) {
+        if (gate.active) item { AllowNearby(Modifier.padding(horizontal = 20.dp)) }
         if (before.isNotEmpty()) {
             item { Heading(R.string.sum_before) }
-            items(before) { t -> all.find { it.id == t.recording }?.let { from -> TaskLine(t, "\u2068" + ctx.titleOf(from) + "\u2069, " + shortDay(from.startedAt), { onOpen(from, t.atMs.toLong()) }) { actions.mark(t, it) } } }
+            items(before) { t -> all.find { it.id == t.recording }?.let { from -> TaskLine(t, isolated(ctx.titleOf(from)) + ", " + shortDay(from.startedAt), { onOpen(from, t.atMs.toLong()) }) { actions.mark(t, it) } } }
         }
         if (busy) item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -137,7 +140,7 @@ fun SumTab(
             if (made != null && !writing) item(k.name) {
                 val about = made.title.ifEmpty { made.blocks.first().text }
                 Row(
-                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.write_open)) { actions.dialog = Ask.Text(r, made) }.defaultMinSize(minHeight = 60.dp).padding(horizontal = 20.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.write_open), role = Role.Button) { actions.dialog = Ask.Text(r, made) }.defaultMinSize(minHeight = 60.dp).padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(painterResource(D.drawable.ic_text), null, tint = c.tape)
@@ -165,7 +168,7 @@ fun Heading(title: Int) = Text(stringResource(title), Modifier.padding(start = 2
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClaimLine(claim: Claim, onGo: (Int) -> Unit, weight: FontWeight? = null) = Row(
-    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.play)) { onGo(claim.at.first()) }.defaultMinSize(minHeight = 52.dp).padding(horizontal = 20.dp, vertical = 8.dp),
+    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.play), role = Role.Button) { onGo(claim.at.first()) }.defaultMinSize(minHeight = 52.dp).padding(horizontal = 20.dp, vertical = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f)) {
@@ -211,8 +214,10 @@ fun TaskLine(t: Todo, from: String?, onPlay: () -> Unit, onState: (Task.State) -
             if (t.state == Task.State.SUGGESTED) {
                 if (!t.sure) Text(stringResource(R.string.task_unsure), color = c.mark, style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton({ onState(Task.State.ACCEPTED) }, Modifier.defaultMinSize(minHeight = 48.dp), shape = Hed.buttonShape) { Text(stringResource(R.string.task_accept), style = MaterialTheme.typography.bodyLarge) }
-                    TextButton({ onState(Task.State.REJECTED) }, Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(R.string.task_reject), style = MaterialTheme.typography.bodyLarge) }
+                    val accept = named(stringResource(R.string.task_accept), t.text)
+                    val reject = named(stringResource(R.string.task_reject), t.text)
+                    FilledTonalButton({ onState(Task.State.ACCEPTED) }, Modifier.defaultMinSize(minHeight = 48.dp).semantics { contentDescription = accept }, shape = Hed.buttonShape) { Text(stringResource(R.string.task_accept), style = MaterialTheme.typography.bodyLarge) }
+                    TextButton({ onState(Task.State.REJECTED) }, Modifier.defaultMinSize(minHeight = 48.dp).semantics { contentDescription = reject }) { Text(stringResource(R.string.task_reject), style = MaterialTheme.typography.bodyLarge) }
                 }
             }
         }
@@ -243,8 +248,8 @@ private fun NoSum(r: Recording, gate: Gate, actions: Actions) {
 private fun Below(r: Recording, insight: Insight?, busy: Boolean, actions: Actions, onAsk: () -> Unit) {
     val ctx = LocalContext.current
     val res = LocalResources.current
-    var open by remember { mutableStateOf(false) }
-    var write by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
+    var write by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         HorizontalDivider(color = Hed.colors.deck)
         FlowRow(Modifier.padding(horizontal = 8.dp)) {

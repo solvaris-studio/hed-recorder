@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="docs/images/icons/search.svg" width="40" alt=""></td>
-    <td><b>Finds things.</b> Search by title, tag, date, or anything that was said.</td>
+    <td><b>Finds things.</b> Search by title, tag, date, or anything that was said. A smart folder keeps a search and updates by itself.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="docs/images/icons/cut.svg" width="40" alt=""></td>
@@ -48,11 +48,15 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="docs/images/icons/share.svg" width="40" alt=""></td>
-    <td><b>Exports</b> to M4A, MP3, Opus, FLAC and WAV, and text to TXT, Markdown, DOCX, PDF, SRT, VTT and JSON.</td>
+    <td><b>Exports</b> to M4A, MP3, Opus, FLAC and WAV, and text to TXT, Markdown, DOCX, PDF, SRT, VTT and JSON. A recording can also be shared with everything inside (name, folder, tags, markers, text and summary, in a file that is not encrypted), for example over Bluetooth.</td>
+  </tr>
+  <tr>
+    <td width="64" align="center"><img src="docs/images/icons/computer.svg" width="40" alt=""></td>
+    <td><b>Moves recordings to and from a computer</b> on your home network, in the computer's browser, with nothing to install on it. It works only while its screen is open, after you type the code shown on the phone.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="docs/images/icons/backup.svg" width="40" alt=""></td>
-    <td><b>Backs up</b> to one or more places: a folder, your own computer, or a service you choose (Nextcloud, another WebDAV server or S3 storage, and Dropbox and Google Drive in versions that were built with them). Encryption on the phone is on by default: a service never gets your recordings or texts unencrypted, and for a folder or your own computer you can turn it off.</td>
+    <td><b>Backs up</b> to one or more places: a folder, your own computer, or a service you choose (Nextcloud, another WebDAV server or S3 storage, and Dropbox and Google Drive in versions that were built with them). Encryption on the phone is on by default: a service never gets your recordings or texts unencrypted, and for a folder or your own computer you can turn it off. Once a computer or a service has a backup of a recording, you can remove its audio from the phone to make room, and bring it back later.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="docs/images/icons/lock.svg" width="40" alt=""></td>
@@ -68,7 +72,7 @@
   </tr>
 </table>
 
-The screens are in Hebrew and English. There are no ads, no tracking and no account, and all of it is free.
+The screens are in eight languages: Hebrew, English, Spanish, Arabic, Russian, French, German and Brazilian Portuguese. Transcription is for Hebrew. There are no ads, no tracking and no account, and all of it is free.
 
 ## Install
 

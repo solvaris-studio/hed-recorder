@@ -20,6 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -116,6 +119,7 @@ fun LivePanel(s: Status, store: Store, modifier: Modifier) {
         now.done.forEach { Text(it, Modifier.fillMaxWidth().padding(vertical = 3.dp), color = c.soft, style = MaterialTheme.typography.bodyLarge.along(it)) }
         if (now.open.isNotEmpty()) Text(now.open, Modifier.fillMaxWidth().padding(vertical = 3.dp), color = c.ink, style = MaterialTheme.typography.bodyLarge.along(now.open))
         val note = if (now.failed) R.string.live_failed else if (now.behind > 10) R.string.live_slow else if (!now.begun && now.open.isEmpty()) R.string.live_wait else null
-        if (note != null) Text(stringResource(note), Modifier.padding(vertical = 3.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
+        // Only the failure is read out: the other two come and go, and the microphone is open.
+        if (note != null) Text(stringResource(note), Modifier.padding(vertical = 3.dp).semantics { if (now.failed) liveRegion = LiveRegionMode.Polite }, color = c.soft, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">أزرار شاشة التسجيل</string>
+    <string name="rec_buttons_about">زرّا الإيقاف المؤقت والإيقاف موجودان دائمًا.</string>
+    <string name="rec_button_live_about">الزر وحده. يُشغَّل النص المباشر ويُوقَف من إعدادات التحويل إلى نص.</string>
+</resources>

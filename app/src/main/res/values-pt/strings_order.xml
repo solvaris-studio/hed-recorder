@@ -1,0 +1,105 @@
+<resources>
+    <!-- Folders and tags -->
+    <string name="order_folders">Pastas</string>
+    <string name="order_folders_none">Ainda não há pastas. Crie uma aqui ou pelo menu de uma gravação.</string>
+    <string name="order_tags_none">Ainda não há etiquetas. Adicione pelo menu de uma gravação.</string>
+    <string name="order_empty">Vazia</string>
+    <string name="order_show">Mostrar as gravações</string>
+    <string name="order_more">Ações para ⁨%1$s⁩</string>
+    <string name="order_into">Mesclar com outra</string>
+    <string name="order_into_title">Mesclar ⁨%1$s⁩ com</string>
+    <string name="order_merge">Mesclar</string>
+    <string name="order_merge_title">Mesclar ⁨%1$s⁩ com ⁨%2$s⁩?</string>
+    <string name="order_taken_folder">Já existe uma pasta com este nome.</string>
+    <string name="order_taken_tag">Já existe uma etiqueta com este nome.</string>
+    <string name="order_merge_empty">O nome ⁨%1$s⁩ será removido da lista.</string>
+    <string name="order_can_undo">Você pode desfazer logo em seguida.</string>
+    <string name="order_remove">Remover</string>
+    <string name="order_remove_folder">Remover a pasta ⁨%1$s⁩?</string>
+    <string name="order_remove_tag">Remover a etiqueta ⁨%1$s⁩?</string>
+    <string name="order_progress">Gravações: ⁨%1$d⁩ de ⁨%2$d⁩</string>
+    <string name="order_renamed">⁨%1$s⁩ agora se chama ⁨%2$s⁩.</string>
+    <string name="order_merged">⁨%1$s⁩ foi mesclada com ⁨%2$s⁩.</string>
+    <string name="order_removed">⁨%1$s⁩ foi removida. As gravações continuam.</string>
+    <string name="order_failed">A mudança não foi concluída, talvez porque o celular esteja sem espaço. Você pode tentar de novo.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d gravação, %2$s</item>
+        <item quantity="many">%1$d gravações, %2$s</item>
+        <item quantity="other">%1$d gravações, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Só %1$d gravação, na lixeira ou bloqueada</item>
+        <item quantity="many">Só %1$d gravações, na lixeira ou bloqueadas</item>
+        <item quantity="other">Só %1$d gravações, na lixeira ou bloqueadas</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">%1$d delas está na lixeira ou bloqueada.</item>
+        <item quantity="many">%1$d delas estão na lixeira ou bloqueadas.</item>
+        <item quantity="other">%1$d delas estão na lixeira ou bloqueadas.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d gravação vai para a pasta ⁨%2$s⁩, e a pasta ⁨%3$s⁩ será removida.</item>
+        <item quantity="many">%1$d gravações vão para a pasta ⁨%2$s⁩, e a pasta ⁨%3$s⁩ será removida.</item>
+        <item quantity="other">%1$d gravações vão para a pasta ⁨%2$s⁩, e a pasta ⁨%3$s⁩ será removida.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d gravação vai receber a etiqueta ⁨%2$s⁩ no lugar de ⁨%3$s⁩.</item>
+        <item quantity="many">%1$d gravações vão receber a etiqueta ⁨%2$s⁩ no lugar de ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d gravações vão receber a etiqueta ⁨%2$s⁩ no lugar de ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">%1$d gravação dentro dela não será excluída. Ela ficará sem pasta.</item>
+        <item quantity="many">%1$d gravações dentro dela não serão excluídas. Elas ficarão sem pasta.</item>
+        <item quantity="other">%1$d gravações dentro dela não serão excluídas. Elas ficarão sem pasta.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">A etiqueta será retirada de %1$d gravação. A gravação não é excluída.</item>
+        <item quantity="many">A etiqueta será retirada de %1$d gravações. As gravações não são excluídas.</item>
+        <item quantity="other">A etiqueta será retirada de %1$d gravações. As gravações não são excluídas.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">A regra ⁨%2$s⁩ dá este nome às novas gravações, então ele vai voltar com elas. Você pode mudar isso na página das regras.</item>
+        <item quantity="many">As regras %2$s dão este nome às novas gravações, então ele vai voltar com elas. Você pode mudar isso na página das regras.</item>
+        <item quantity="other">As regras %2$s dão este nome às novas gravações, então ele vai voltar com elas. Você pode mudar isso na página das regras.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d gravação bloqueada não é contada aqui e não muda até ser aberta.</item>
+        <item quantity="many">%1$d gravações bloqueadas não são contadas aqui e não mudam até serem abertas.</item>
+        <item quantity="other">%1$d gravações bloqueadas não são contadas aqui e não mudam até serem abertas.</item>
+    </plurals>
+
+    <!-- What takes space -->
+    <string name="space_looking">Verificando o que ocupa espaço</string>
+    <string name="space_copies">Cópias fora do app</string>
+    <string name="space_models">Modelos de transcrição e pesquisa</string>
+    <string name="space_other">Outros arquivos do app</string>
+    <string name="space_free">Livre no celular</string>
+    <string name="space_phone">Liberar espaço no celular</string>
+    <string name="space_phone_about">A página do próprio Android, com tudo o que ocupa espaço</string>
+    <string name="space_room">Quanto ainda dá para gravar</string>
+    <string name="space_room_about">Em uma única gravação longa, com a qualidade escolhida para cada tipo.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">Libera cerca de ⁨%1$s⁩</string>
+    <string name="space_empty_text">Isso libera cerca de ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">Excluir arquivos temporários</string>
+    <string name="space_left_about">Arquivos criados para compartilhar há mais de uma hora, ⁨%1$s⁩. As gravações em si não são excluídas.</string>
+    <string name="space_large">As maiores gravações</string>
+    <string name="space_large_about">Excluir move para a lixeira. O espaço só é liberado depois que a lixeira é esvaziada.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">Sem backup</string>
+    <string name="space_trash">Mover ⁨%1$s⁩ para a lixeira</string>
+    <string name="space_trash_title">Mover para a lixeira sem backup?</string>
+    <string name="space_trash_text">A gravação ⁨%1$s⁩ não tem um backup atualizado. Ela fica na lixeira por 30 dias e, depois de excluída de lá, não pode ser restaurada.</string>
+
+    <!-- After the first recording -->
+    <string name="setup_title">Algumas coisas que vale a pena preparar</string>
+    <string name="setup_text">Preparar a transcrição, para transformar gravações em texto</string>
+    <string name="setup_backup">Um backup, caso o celular seja perdido</string>
+    <string name="setup_button">Gravar sem abrir o app</string>
+    <string name="setup_widget">Botão na tela inicial</string>
+    <string name="setup_tile">Botão nas Configurações rápidas</string>
+    <string name="setup_by_hand">Toque e segure a tela inicial e escolha o Hed nos widgets.</string>
+    <string name="setup_done">Pronto</string>
+    <string name="setup_close">Fechar. Esta lista não vai voltar, e tudo está nas configurações.</string>
+    <string name="order_busy">Não é possível alterar nem remover nomes enquanto uma gravação está em andamento. Depois que ela for salva, será possível.</string>
+</resources>

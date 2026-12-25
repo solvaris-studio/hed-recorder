@@ -29,6 +29,14 @@ class TestActivity : Activity() {
             Fill.run(this, intent.getIntExtra("count", 5000), intent.getIntExtra("words", 0))
             return finish()
         }
+        // The transfer screen, with a server that answers this phone alone: `adb forward tcp:8765 tcp:8765`, then https://127.0.0.1:8765 on the computer.
+        // With --ez here false the server is the real one. It stays so until the app's process ends.
+        if (intent.getStringExtra("action") == "TRANSFER") {
+            Transfer.here = intent.getBooleanExtra("here", true)
+            Transfer.show = true
+            startActivity(android.content.Intent(this, MainActivity::class.java))
+            return finish()
+        }
         // How long a search takes, from the words to the lines on the screen: ten times each, the first one apart.
         if (intent.getStringExtra("action") == "SEARCH") {
             val library = Library.get(this)
@@ -119,9 +127,9 @@ class TestActivity : Activity() {
             }
             return
         }
-        // As if this Bluetooth device had connected. The emulator has none.
+        // As if this Bluetooth device had connected. The emulator has none. A device with both kinds of link is imitated with --ei transport 1 and 2.
         if (intent.getStringExtra("action") == "BLUETOOTH") {
-            Automation.bluetooth(applicationContext, intent.getStringExtra("address")!!, intent.getBooleanExtra("leaving", false))
+            Automation.bluetooth(applicationContext, intent.getStringExtra("address")!!, intent.getBooleanExtra("leaving", false), intent.getIntExtra("transport", 0))
             return finish()
         }
         if (intent.getStringExtra("action") == "HOOK") {

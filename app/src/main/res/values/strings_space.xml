@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">Free up space</string>
+    <string name="free_act_about">Remove the audio of recordings that are in your backup</string>
+    <string name="free_about">Choose recordings whose audio should leave this phone. The name, transcript, notes and markers stay here. Before anything is removed, the audio is read back from the backup and compared.</string>
+    <string name="free_no_place">Nothing can be removed yet. It takes a backup that is on and outside this phone: a computer at home, a server or a cloud service. A folder does not count.</string>
+    <string name="free_none">No recording is backed up outside this phone the way it is now.</string>
+    <plurals name="free_stale">
+        <item quantity="one">One recording changed since the last backup</item>
+        <item quantity="other">%d recordings changed since the last backup</item>
+    </plurals>
+    <string name="free_all">Select all</string>
+    <string name="free_in">In: %s</string>
+    <string name="free_remove">Remove audio from phone (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">Remove the audio of this recording?</item>
+        <item quantity="other">Remove the audio of %d recordings?</item>
+    </plurals>
+    <string name="free_ask_text">After this, the only copy of the audio is in your backup. A second copy that Hed keeps track of in the phone\'s own storage is removed too. Each recording is first read back, which downloads %s.</string>
+    <string name="free_ask_key">Keep your recovery key. Without it the audio cannot be brought back after a new installation or on a new phone.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">One of them has no transcript. It cannot be transcribed while its audio is not here.</item>
+        <item quantity="other">%d of them have no transcript. They cannot be transcribed while their audio is not here.</item>
+    </plurals>
+    <string name="free_confirm">Remove audio</string>
+    <string name="job_free">Freeing up space</string>
+    <string name="job_bring">Bringing audio back</string>
+    <plurals name="free_done">
+        <item quantity="one">Removed the audio of %1$d recording. %2$s freed.</item>
+        <item quantity="other">Removed the audio of %1$d recordings. %2$s freed.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">One copy of the audio is still on this phone, outside the app.</item>
+        <item quantity="other">%d copies of the audio are still on this phone, outside the app.</item>
+    </plurals>
+    <string name="free_kept">Not removed: %s</string>
+    <string name="free_why_changed">not backed up the way it is now</string>
+    <string name="free_why_answer">the backup did not answer</string>
+    <string name="free_why_differs">the copy in the backup does not match</string>
+    <string name="free_why_held">another phone manages this backup</string>
+    <string name="free_why_wifi">waits for Wi-Fi</string>
+    <string name="free_why_here">the file on this phone is damaged</string>
+    <string name="free_why_write">this phone could not change its files</string>
+    <string name="free_why_busy">locked, in the trash or being transcribed</string>
+    <string name="away_section">Audio in backup only (%d)</string>
+    <string name="away_mark">Audio in backup only</string>
+    <string name="away_title">The audio is in the backup</string>
+    <string name="away_text">It was removed from this phone to free up space. The transcript, notes and markers are here.</string>
+    <string name="away_bring">Bring back the audio</string>
+    <string name="away_bring_item">Bring back the audio, %1$s</string>
+    <string name="away_needed">To do this, bring the audio back first.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">One recording was not transcribed: its audio is only in the backup.</item>
+        <item quantity="other">%d recordings were not transcribed: their audio is only in the backup.</item>
+    </plurals>
+    <string name="bring_done">The audio is back on this phone.</string>
+    <string name="bring_missing">The audio was not found in any backup that is on. Connect again to the computer that has it, or, if it is in an earlier backup, restore that one with its recovery key.</string>
+    <string name="bring_away">The backup did not answer. Try again when it can be reached.</string>
+    <string name="bring_wifi">This backup is used only on Wi-Fi. Connect and try again.</string>
+    <string name="details_away">The audio is in the backup and not on this phone, so it cannot be checked now.</string>
+    <string name="details_away_where">Removed on %1$s. It was in: %2$s</string>
+    <string name="trash_away_title">Move to trash?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">The audio of one of these was removed from the phone to make room and is in the backup. It stays in the trash until you delete it for good.</item>
+        <item quantity="other">The audio of %d of these was removed from the phone to make room and is in the backup. They stay in the trash until you delete them for good.</item>
+    </plurals>
+    <string name="trash_away_deletes">Deleting for good is done in the backup too, unless another phone manages that backup or removed the audio from itself.</string>
+    <string name="erase_backup_off">No backup is on, so nothing is deleted from a backup now. If the same backup is turned on again, what you delete for good here may be deleted from it too.</string>
+    <plurals name="erase_away">
+        <item quantity="one">The audio of one of them was removed from the phone to make room and is in the backup. Once it is deleted there, nothing will be left of it.</item>
+        <item quantity="other">The audio of %d of them was removed from the phone to make room and is in the backup. Once it is deleted there, nothing will be left of it.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">The audio of one of them is only in an earlier backup. Deleting it here does not delete it there.</item>
+        <item quantity="other">The audio of %d of them is only in an earlier backup. Deleting them here does not delete it there.</item>
+    </plurals>
+    <string name="erase_one_text">The recording and its copies will be deleted now, and this cannot be undone.</string>
+    <string name="erase_one_backup">Its backup is deleted the next time a backup runs. It is kept if another phone manages that backup, or removed this audio from itself.</string>
+    <string name="erase_one_away">Its audio was removed from the phone to make room and is in the backup. Once it is deleted there, nothing will be left of it.</string>
+    <string name="erase_one_earlier">Its audio is only in an earlier backup. Deleting the recording here does not delete it there.</string>
+    <string name="trash_away_row">Stays until you delete it: its audio was removed from the phone to make room and is in the backup</string>
+    <plurals name="stranded">
+        <item quantity="one">The audio of %d recording is not on this phone, and no other backup outside the phone is sure to keep it. Bring it back first, or keep the recovery key.</item>
+        <item quantity="other">The audio of %d recordings is not on this phone, and no other backup outside the phone is sure to keep it. Bring it back first, or keep the recovery key.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">The audio of %d recording is not on this phone, and no other backup outside the phone is sure to keep it. Bring it back first.</item>
+        <item quantity="other">The audio of %d recordings is not on this phone, and no other backup outside the phone is sure to keep it. Bring it back first.</item>
+    </plurals>
+    <string name="stranded_wait">Wait until the phone has finished freeing up space.</string>
+    <string name="stranded_old_computer">Once the new computer is connected, this phone cannot reach the old one.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">A new backup cannot be started yet: the audio of %d recording is not on this phone, and the new one would not get it. Bring it back first.</item>
+        <item quantity="other">A new backup cannot be started yet: the audio of %d recordings is not on this phone, and the new one would not get it. Bring it back first.</item>
+    </plurals>
+    <string name="new_backup_anyway">Start anyway</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">The audio of %d recording is not on this phone, and the new backup will not get it. It stays only in the earlier backup, and later changes to that recording are not backed up. If the earlier backup is lost or cannot be opened, the audio is gone for good.</item>
+        <item quantity="other">The audio of %d recordings is not on this phone, and the new backup will not get it. It stays only in the earlier backup, and later changes to those recordings are not backed up. If the earlier backup is lost or cannot be opened, the audio is gone for good.</item>
+    </plurals>
+    <string name="stranded_title">Audio that is only there</string>
+    <string name="stranded_go">Continue</string>
+    <plurals name="place_gone">
+        <item quantity="one">The audio of %d recording, not on this phone, is no longer found here</item>
+        <item quantity="other">The audio of %d recordings, not on this phone, is no longer found here</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">%d recording not sent here: the audio is not on this phone</item>
+        <item quantity="other">%d recordings not sent here: the audio is not on this phone</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">%d recording deleted on this phone is still kept here, because another phone may have only this copy of the audio</item>
+        <item quantity="other">%d recordings deleted on this phone are still kept here, because another phone may have only this copy of their audio</item>
+    </plurals>
+    <string name="kept_erase">Delete from this backup too</string>
+    <string name="kept_erase_about">If the other phone is still in use, it loses this audio.</string>
+    <string name="went_offloaded">Its audio is only in the backup.</string>
+</resources>

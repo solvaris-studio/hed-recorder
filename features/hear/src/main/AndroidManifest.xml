@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Each in a process of its own. They only read files, so nothing that happens to them reaches the recorder or the screen. -->
+        <service android:name=".LiveService" android:exported="false" android:process=":live" />
+        <service android:name=".MeaningService" android:exported="false" android:process=":meaning" />
+        <!-- From 1.29.0 the library that runs the models reports its use to its makers, and this is what starts that.
+             The version that we hold to has no such thing, so lint does not find the class. The line stays for the day the library is raised. -->
+        <provider android:name="ai.onnxruntime.TelemetryInitializer" android:authorities="${applicationId}.onnxruntime_telemetry_initializer" tools:node="remove" tools:ignore="MissingClass" />
+    </application>
+</manifest>

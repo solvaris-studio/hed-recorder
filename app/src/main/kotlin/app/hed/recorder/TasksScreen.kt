@@ -28,7 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.hed.audio.Task
@@ -62,9 +65,10 @@ fun TasksScreen(todos: List<Todo>, all: List<Recording>, actions: Actions, onOpe
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
             Text(stringResource(R.string.tasks), Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-            if (any) Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!whole, { whole = false }, { Text(stringResource(R.string.tasks_open), style = MaterialTheme.typography.bodyMedium) })
-                FilterChip(whole, { whole = true }, { Text(stringResource(R.string.tasks_with_done), style = MaterialTheme.typography.bodyMedium) })
+            if (any) Row(Modifier.padding(horizontal = 20.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val one = Modifier.semantics { role = Role.RadioButton }
+                FilterChip(!whole, { whole = false }, { Text(stringResource(R.string.tasks_open), style = MaterialTheme.typography.bodyMedium) }, one)
+                FilterChip(whole, { whole = true }, { Text(stringResource(R.string.tasks_with_done), style = MaterialTheme.typography.bodyMedium) }, one)
             }
             if (lines.isEmpty()) Text(stringResource(if (any) R.string.tasks_none_open else R.string.tasks_none), Modifier.padding(20.dp), color = c.soft, style = MaterialTheme.typography.bodyLarge)
             LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -73,7 +77,7 @@ fun TasksScreen(todos: List<Todo>, all: List<Recording>, actions: Actions, onOpe
                     else {
                         @Suppress("UNCHECKED_CAST")
                         val (r, t) = l as Pair<Recording, Todo>
-                        TaskLine(t, ctx.titleOf(r), { onOpen(r, t.atMs.toLong()) }) { actions.mark(t, it) }
+                        TaskLine(t, isolated(ctx.titleOf(r)), { onOpen(r, t.atMs.toLong()) }) { actions.mark(t, it) }
                     }
                 }
             }

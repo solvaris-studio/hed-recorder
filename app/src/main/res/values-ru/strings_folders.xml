@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Умные папки</string>
+    <string name="smart_none">Умная папка — это сохранённый поиск. Её содержимое обновляется само.</string>
+    <string name="smart_new">Новая умная папка</string>
+    <string name="smart_edit">Изменить условия</string>
+    <string name="smart_edit_title">Умная папка</string>
+    <string name="smart_words">Слова</string>
+    <string name="smart_words_about">Каждое слово должно быть в названии, виде записи, папке, тегах, дате, сводке или расшифровке.</string>
+    <string name="smart_tags">Со всеми этими тегами</string>
+    <string name="smart_kind">Любой из этих видов записи</string>
+    <string name="smart_folder">В папке</string>
+    <string name="smart_favorite">Только избранное</string>
+    <string name="smart_date">Дата</string>
+    <string name="smart_any_time">За всё время</string>
+    <plurals name="smart_days">
+        <item quantity="one">Последний %1$d день</item>
+        <item quantity="few">Последние %1$d дня</item>
+        <item quantity="many">Последние %1$d дней</item>
+        <item quantity="other">Последние %1$d дня</item>
+    </plurals>
+    <string name="smart_between">Между датами</string>
+    <string name="smart_from">С: ⁨%1$s⁩</string>
+    <string name="smart_to">По: ⁨%1$s⁩</string>
+    <string name="smart_not_set">не выбрано</string>
+    <string name="smart_length">Длительность в минутах</string>
+    <string name="smart_at_least">Не меньше</string>
+    <string name="smart_at_most">Не больше</string>
+    <string name="smart_no_name">Дайте ей название.</string>
+    <string name="smart_no_condition">Выберите хотя бы одно условие.</string>
+    <string name="smart_bad_length">Минимальная длительность больше максимальной.</string>
+    <string name="smart_bad_dates">Первая дата позже последней.</string>
+    <string name="smart_taken">Умная папка с таким названием уже есть.</string>
+    <string name="smart_delete">Удалить</string>
+    <string name="smart_delete_title">Удалить умную папку ⁨%1$s⁩?</string>
+    <string name="smart_delete_about">Удаляется только сохранённый поиск. Записи остаются.</string>
+    <plurals name="order_smart">
+        <item quantity="one">Умная папка ⁨%2$s⁩ ищет это название и с ним ничего не найдёт.</item>
+        <item quantity="few">Умные папки %2$s ищут это название и с ним ничего не найдут.</item>
+        <item quantity="many">Умные папки %2$s ищут это название и с ним ничего не найдут.</item>
+        <item quantity="other">Умные папки %2$s ищут это название и с ним ничего не найдут.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_called">Название и папка</string>
+    <string name="rec_name_add">Добавить название</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">Сохраняется, пока вы печатаете. Запись продолжается.</string>
+    <string name="rec_note">Заметка</string>
+    <string name="rec_note_add">Добавить заметку</string>
+    <string name="rec_notes">Заметки (%1$d)</string>
+    <string name="rec_note_on_marker">Заметка к метке</string>
+    <string name="rec_note_at">Заметка на ⁨%1$s⁩</string>
+    <string name="rec_marker_added">Метка добавлена.</string>
+    <string name="rec_moments">Метки и заметки на данный момент</string>
+</resources>

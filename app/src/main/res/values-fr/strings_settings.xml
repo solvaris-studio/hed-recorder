@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_text">Texte et automatisation</string>
+    <string name="group_keep">Conservation et confidentialité</string>
+    <string name="group_app">L’application</string>
+    <string name="page_sound">Types d’enregistrement et qualité</string>
+    <string name="page_export">Export et noms de fichiers</string>
+    <string name="page_text">Transcription et résumé</string>
+    <string name="page_backup">Sauvegarde et restauration</string>
+    <string name="page_look">Apparence et liste</string>
+    <string name="what_means">Ce que cela veut dire</string>
+    <!-- What is chosen now, in one short line under the name of a page -->
+    <string name="now_kind">⁨%1$s⁩ : ⁨%2$s⁩</string>
+    <string name="now_home">Sur ⁨%1$s⁩</string>
+    <string name="now_no_model">Pas encore de modèle de transcription</string>
+    <plurals name="now_rules">
+        <item quantity="one">%d règle activée</item>
+        <item quantity="many">%d règles activées</item>
+        <item quantity="other">%d règles activées</item>
+    </plurals>
+    <string name="now_rules_none">Aucune règle pour le moment</string>
+    <string name="now_rules_off">Toutes les règles sont désactivées</string>
+    <string name="now_backup_off">La sauvegarde est désactivée</string>
+    <string name="now_backup_on">La sauvegarde est activée</string>
+    <string name="now_backup_nowhere">Pas encore de destination de sauvegarde</string>
+    <string name="now_backup_wrong">Il y a un problème avec la sauvegarde</string>
+    <string name="now_locked">Le verrouillage de l’application est activé</string>
+    <string name="now_open">Le verrouillage de l’application est désactivé</string>
+    <string name="now_look">Couleurs : ⁨%1$s⁩, texte : ⁨%2$s⁩</string>
+    <string name="sound_kinds">Types d’enregistrement</string>
+    <string name="sound_file">Le fichier</string>
+    <string name="sound_mic">Micro</string>
+    <string name="sound_format">Type de fichier</string>
+    <string name="sound_headset">Casque</string>
+    <string name="headset_short">Deux appuis sur son bouton ajoutent un repère</string>
+    <string name="export_when">L’enregistrement lui-même ne change pas</string>
+    <string name="names_parts">Ce que dit le nom</string>
+    <string name="speech_model">Modèle de transcription</string>
+    <string name="speech_absent">Non installé</string>
+    <string name="speech_on">Activé</string>
+    <string name="speech_off">Désactivé</string>
+    <string name="speech_new">Nouveaux enregistrements</string>
+    <string name="speech_words">Mots et intervenants</string>
+    <string name="speech_extra">Fonctions supplémentaires</string>
+    <string name="home_short">Transcrit plus vite et rédige des résumés</string>
+    <string name="home_leave">Se déconnecter de ⁨%1$s⁩ ?</string>
+    <string name="home_leave_about">Le téléphone transcrira, et les résumés ne seront plus rédigés. La sauvegarde vers cet ordinateur s’arrêtera, et ce qui s’y trouve reste. Pour se reconnecter, scannez un nouveau code sur l’ordinateur.</string>
+    <string name="voices_short">Quand vous nommez un intervenant, la fois suivante le téléphone demande s’il s’agit de cette personne. Le désactiver efface ce qui a été appris.</string>
+    <string name="copies_place">Où la copie est conservée</string>
+    <string name="move_phone">Passer à un autre téléphone</string>
+    <string name="move_save">Aucun enregistrement ni aucune clé</string>
+    <string name="move_load">Remplace les paramètres d’ici</string>
+    <string name="move_what">Ce que contient le fichier, et ce que fait le chargement</string>
+    <string name="lock_block">Verrouillage</string>
+    <string name="app_lock_short">S’ouvre avec l’empreinte ou le code du téléphone</string>
+    <string name="lock_recordings">Enregistrements verrouillés</string>
+    <string name="code_show">Afficher le code de récupération</string>
+    <string name="code_show_about">Après votre empreinte ou le code du téléphone</string>
+    <string name="left_phone">Ce qui a quitté le téléphone</string>
+    <string name="look_screen">Écran</string>
+    <string name="about_project">Le projet</string>
+    <string name="about_law">Quand une conversation peut être enregistrée</string>
+</resources>

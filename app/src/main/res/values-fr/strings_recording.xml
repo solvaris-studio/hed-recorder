@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_called">Nom et dossier</string>
+    <string name="rec_name_add">Ajouter un nom</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">Conservé au fil de la saisie. L’enregistrement continue.</string>
+    <string name="rec_note">Note</string>
+    <string name="rec_note_add">Ajouter une note</string>
+    <string name="rec_notes">Notes (%1$d)</string>
+    <string name="rec_note_on_marker">Note sur le repère</string>
+    <string name="rec_note_at">Note à ⁨%1$s⁩</string>
+    <string name="rec_marker_added">Repère ajouté.</string>
+    <string name="rec_moments">Repères et notes jusqu’ici</string>
+</resources>

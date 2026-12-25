@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -165,11 +166,18 @@ private fun went(why: String?): Int? = when (why) {
     "NOTHING" -> R.string.went_nothing
     "NO_TEXT" -> R.string.went_no_text
     "AWAY" -> R.string.went_away
+    "NEARBY" -> R.string.place_nearby
+    "CHANGED" -> R.string.home_changed
+    "STRANGER" -> R.string.home_stranger
+    "HOME_BUSY" -> R.string.home_busy
+    "HOME_FULL" -> R.string.home_full
+    "HOME_FAILED" -> R.string.home_failed
     "REFUSED" -> R.string.went_refused
     "HERE" -> R.string.went_here
     "UNREADABLE" -> R.string.went_unreadable
     "GONE" -> R.string.went_gone
     "LOCKED" -> R.string.went_locked
+    "OFFLOADED" -> R.string.went_offloaded
     "QUEUED" -> R.string.went_queued
     else -> Reason.entries.firstOrNull { it.name == why }?.let(::reason) ?: R.string.went_failed
 }
@@ -239,13 +247,13 @@ fun RulesScreen(all: List<Recording>, hidden: Set<String>, onOpen: (Recording) -
             Seen(rules.all().map { it to it.verdict(phone) }, rules.standing)
         }
     }
-    fun run(what: () -> Unit) { scope.launch(Dispatchers.IO) { what() } }
+    fun run(what: () -> Unit) { scope.launch { ctx.kept { withContext(Dispatchers.IO) { what() } } } }
     Page(stringResource(R.string.rules), onBack, { TextButton({ log = true }) { Text(stringResource(R.string.rules_log), style = MaterialTheme.typography.bodyLarge) } }) {
         val s = seen ?: return@Page
         LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             if (s.rules.isEmpty()) item { Text(stringResource(R.string.rules_about), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge) }
             items(s.rules, { it.first.id }) { (r, v) ->
-                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(c.deck, Hed.buttonShape).clickable(onClickLabel = stringResource(R.string.rule_edit)) { editing = r.toJson().toString() }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(c.deck, Hed.buttonShape).clickable(onClickLabel = stringResource(R.string.rule_edit), role = Role.Button) { editing = r.toJson().toString() }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(nameOf(ctx, r), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         val name = nameOf(ctx, r)
@@ -290,29 +298,34 @@ private fun JournalScreen(changed: Int, all: List<Recording>, hidden: Set<String
                 item { Text(dayName(day), Modifier.padding(top = 16.dp, bottom = 2.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium) }
                 items(of, { it.id }) { e ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(DateUtils.formatDateTime(ctx, e.at, DateUtils.FORMAT_SHOW_TIME) + "  " + e.name, style = MaterialTheme.typography.bodyLarge)
-                        // A new file is told by its name.
-                        if (e.about.isNotEmpty()) Text(if (e.on == On.FILE && e.recording in hidden) stringResource(R.string.locked_one) else e.about, color = c.soft, style = MaterialTheme.typography.bodyMedium)
-                        if (e.late) Text(stringResource(R.string.log_late), color = c.rec, style = MaterialTheme.typography.bodyMedium)
-                        if (e.misses.isNotEmpty()) Text(stringResource(R.string.log_skipped, e.misses.map { stringResource(miss(it)) }.joinToString(", ")), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-                        e.went.forEach { w ->
-                            val state = stringResource(
-                                when (w.state) {
-                                    State.WAITING -> R.string.state_waiting
-                                    State.DONE -> if (w.tapped) R.string.state_tapped else R.string.state_done
-                                    State.ASKED -> R.string.state_asked
-                                    State.SKIPPED -> R.string.state_skipped
-                                    State.FAILED -> R.string.state_failed
-                                    State.UNDONE -> R.string.state_undone
-                                },
-                            )
-                            val why = went(w.why)?.let { stringResource(it) }
-                            Text(stringResource(R.string.log_step, ctx.sentence(w.step), state) + if (why == null) "" else "\n$why", color = if (w.state == State.FAILED || w.why == "SILENCED") c.rec else c.ink, style = MaterialTheme.typography.bodyMedium)
+                        val time = DateUtils.formatDateTime(ctx, e.at, DateUtils.FORMAT_SHOW_TIME)
+                        // What happened is read as one thing, and the buttons under it stay apart.
+                        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("$time  ${e.name}", style = MaterialTheme.typography.bodyLarge)
+                            // A new file is told by its name.
+                            if (e.about.isNotEmpty()) Text(if (e.on == On.FILE && e.recording in hidden) stringResource(R.string.locked_one) else e.about, color = c.soft, style = MaterialTheme.typography.bodyMedium)
+                            if (e.late) Text(stringResource(R.string.log_late), color = c.rec, style = MaterialTheme.typography.bodyMedium)
+                            if (e.misses.isNotEmpty()) Text(stringResource(R.string.log_skipped, e.misses.map { stringResource(miss(it)) }.joinToString(", ")), color = c.soft, style = MaterialTheme.typography.bodyMedium)
+                            e.went.forEach { w ->
+                                val state = stringResource(
+                                    when (w.state) {
+                                        State.WAITING -> R.string.state_waiting
+                                        State.DONE -> if (w.tapped) R.string.state_tapped else R.string.state_done
+                                        State.ASKED -> R.string.state_asked
+                                        State.SKIPPED -> R.string.state_skipped
+                                        State.FAILED -> R.string.state_failed
+                                        State.UNDONE -> R.string.state_undone
+                                    },
+                                )
+                                val why = went(w.why)?.let { stringResource(it) }
+                                Text(stringResource(R.string.log_step, ctx.sentence(w.step), state) + if (why == null) "" else "\n$why", color = if (w.state == State.FAILED || w.why == "SILENCED") c.rec else c.ink, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                         val r = all.find { it.id == e.recording }
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            if (r != null) TextButton({ onOpen(r) }, contentPadding = PaddingValues(0.dp)) { Text(ctx.titleOf(r), style = MaterialTheme.typography.bodyMedium) }
-                            if (r != null && Automation.canUndo(e)) TextButton({ scope.launch { Automation.undo(ctx.applicationContext, e) } }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.undo), style = MaterialTheme.typography.bodyMedium) }
+                            if (r != null) TextButton({ onOpen(r) }, contentPadding = PaddingValues(0.dp)) { val name = ctx.titleOf(r); Text(name, style = MaterialTheme.typography.bodyMedium.named(name)) }
+                            val undo = named(stringResource(R.string.undo), "${e.name}, $time")
+                            if (r != null && Automation.canUndo(e)) TextButton({ scope.launch { ctx.kept { Automation.undo(ctx.applicationContext, e) } } }, Modifier.semantics { contentDescription = undo }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.undo), style = MaterialTheme.typography.bodyMedium) }
                         }
                     }
                 }

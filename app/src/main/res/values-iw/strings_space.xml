@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">פינוי מקום</string>
+    <string name="free_act_about">הסרת הקול של הקלטות שכבר נמצאות בגיבוי</string>
+    <string name="free_about">בוחרים הקלטות שהקול שלהן יוסר מהטלפון. השם, התמלול, ההערות והסימניות נשארים כאן. לפני ההסרה הקול נקרא בחזרה מהגיבוי ומושווה.</string>
+    <string name="free_no_place">עדיין אי אפשר להסיר כלום. נדרש גיבוי מופעל מחוץ לטלפון: מחשב בבית, שרת או שירות ענן. תיקייה לא נחשבת.</string>
+    <string name="free_none">אין כרגע הקלטה שמגובה מחוץ לטלפון כפי שהיא.</string>
+    <plurals name="free_stale">
+        <item quantity="one">הקלטה אחת השתנתה מאז הגיבוי האחרון</item>
+        <item quantity="two">%d הקלטות השתנו מאז הגיבוי האחרון</item>
+        <item quantity="other">%d הקלטות השתנו מאז הגיבוי האחרון</item>
+    </plurals>
+    <string name="free_all">בחירת הכול</string>
+    <string name="free_in">נמצאת ב: %s</string>
+    <string name="free_remove">הסרת הקול מהטלפון (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">להסיר את הקול של הקלטה אחת?</item>
+        <item quantity="two">להסיר את הקול של %d הקלטות?</item>
+        <item quantity="other">להסיר את הקול של %d הקלטות?</item>
+    </plurals>
+    <string name="free_ask_text">אחרי ההסרה העותק היחיד של הקול יהיה בגיבוי. גם עותק נוסף באחסון הטלפון, שהד עוקבת אחריו, מוסר. קודם כל הקלטה נקראת בחזרה, ולכן יורדים %s.</string>
+    <string name="free_ask_key">חשוב לשמור את מפתח השחזור. בלעדיו אי אפשר יהיה להחזיר את הקול אחרי התקנה מחדש או בטלפון אחר.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">לאחת מהן אין תמלול, ואי אפשר לתמלל אותה כשהקול לא בטלפון.</item>
+        <item quantity="two">ל־%d מהן אין תמלול, ואי אפשר לתמלל אותן כשהקול לא בטלפון.</item>
+        <item quantity="other">ל־%d מהן אין תמלול, ואי אפשר לתמלל אותן כשהקול לא בטלפון.</item>
+    </plurals>
+    <string name="free_confirm">הסרת הקול</string>
+    <string name="job_free">מפנה מקום</string>
+    <string name="job_bring">מחזיר את הקול</string>
+    <plurals name="free_done">
+        <item quantity="one">הקול של הקלטה אחת הוסר. התפנו %2$s.</item>
+        <item quantity="two">הקול של %1$d הקלטות הוסר. התפנו %2$s.</item>
+        <item quantity="other">הקול של %1$d הקלטות הוסר. התפנו %2$s.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">עותק אחד של הקול עדיין בטלפון, מחוץ לאפליקציה.</item>
+        <item quantity="two">%d עותקים של הקול עדיין בטלפון, מחוץ לאפליקציה.</item>
+        <item quantity="other">%d עותקים של הקול עדיין בטלפון, מחוץ לאפליקציה.</item>
+    </plurals>
+    <string name="free_kept">לא הוסר: %s</string>
+    <string name="free_why_changed">לא מגובה כפי שהיא עכשיו</string>
+    <string name="free_why_answer">הגיבוי לא ענה</string>
+    <string name="free_why_differs">העותק בגיבוי לא תואם</string>
+    <string name="free_why_held">טלפון אחר מנהל את הגיבוי הזה</string>
+    <string name="free_why_wifi">מחכה ל־Wi-Fi</string>
+    <string name="free_why_here">הקובץ בטלפון פגום</string>
+    <string name="free_why_write">הטלפון לא הצליח לשנות את הקבצים</string>
+    <string name="free_why_busy">נעולה, בסל או בתמלול</string>
+    <string name="away_section">הקול רק בגיבוי (%d)</string>
+    <string name="away_mark">הקול רק בגיבוי</string>
+    <string name="away_title">הקול נמצא בגיבוי</string>
+    <string name="away_text">הקול הוסר מהטלפון כדי לפנות מקום. התמלול, ההערות והסימניות כאן.</string>
+    <string name="away_bring">החזרת הקול</string>
+    <string name="away_bring_item">החזרת הקול, %1$s</string>
+    <string name="away_needed">כדי לעשות את זה צריך קודם להחזיר את הקול.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">הקלטה אחת לא תומללה: הקול שלה רק בגיבוי.</item>
+        <item quantity="two">%d הקלטות לא תומללו: הקול שלהן רק בגיבוי.</item>
+        <item quantity="other">%d הקלטות לא תומללו: הקול שלהן רק בגיבוי.</item>
+    </plurals>
+    <string name="bring_done">הקול חזר לטלפון.</string>
+    <string name="bring_missing">הקול לא נמצא באף גיבוי מופעל. אפשר להתחבר שוב למחשב שהוא נמצא בו, ואם הוא בגיבוי קודם, לשחזר אותו עם מפתח השחזור שלו.</string>
+    <string name="bring_away">הגיבוי לא ענה. אפשר לנסות שוב כשתהיה אליו גישה.</string>
+    <string name="bring_wifi">הגיבוי הזה עובד רק ב־Wi-Fi. כדאי להתחבר ולנסות שוב.</string>
+    <string name="details_away">הקול בגיבוי ולא בטלפון, ולכן אי אפשר לבדוק אותו עכשיו.</string>
+    <string name="details_away_where">הוסר ב־%1$s. היה ב: %2$s</string>
+    <string name="trash_away_title">להעביר לסל?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">הקול של אחת מההקלטות הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. היא תישאר בסל עד מחיקה לצמיתות.</item>
+        <item quantity="two">הקול של %d מההקלטות הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. הן יישארו בסל עד מחיקה לצמיתות.</item>
+        <item quantity="other">הקול של %d מההקלטות הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. הן יישארו בסל עד מחיקה לצמיתות.</item>
+    </plurals>
+    <string name="trash_away_deletes">המחיקה לצמיתות חלה גם על הגיבוי, אלא אם טלפון אחר מנהל את הגיבוי הזה או הסיר את הקול מעצמו.</string>
+    <string name="erase_backup_off">אין כרגע גיבוי מופעל, ולכן שום דבר לא נמחק עכשיו מגיבוי. אם אותו גיבוי יופעל שוב, מה שנמחק כאן לצמיתות עלול להימחק גם ממנו.</string>
+    <plurals name="erase_away">
+        <item quantity="one">הקול של אחת מהן הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. אחרי שיימחק גם שם לא יישאר ממנו כלום.</item>
+        <item quantity="two">הקול של %d מהן הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. אחרי שיימחק גם שם לא יישאר ממנו כלום.</item>
+        <item quantity="other">הקול של %d מהן הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. אחרי שיימחק גם שם לא יישאר ממנו כלום.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">הקול של אחת מהן נמצא רק בגיבוי קודם. מחיקה כאן לא מוחקת אותו שם.</item>
+        <item quantity="two">הקול של %d מהן נמצא רק בגיבוי קודם. מחיקה כאן לא מוחקת אותו שם.</item>
+        <item quantity="other">הקול של %d מהן נמצא רק בגיבוי קודם. מחיקה כאן לא מוחקת אותו שם.</item>
+    </plurals>
+    <string name="erase_one_text">ההקלטה והעותקים שלה יימחקו עכשיו, ואי אפשר לבטל את זה.</string>
+    <string name="erase_one_backup">הגיבוי שלה יימחק בגיבוי הבא. הוא יישאר אם טלפון אחר מנהל את הגיבוי הזה, או הסיר את הקול הזה מעצמו.</string>
+    <string name="erase_one_away">הקול שלה הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי. אחרי שיימחק גם שם לא יישאר ממנו כלום.</string>
+    <string name="erase_one_earlier">הקול שלה נמצא רק בגיבוי קודם. מחיקת ההקלטה כאן לא מוחקת אותו שם.</string>
+    <string name="trash_away_row">נשארת עד מחיקה ידנית: הקול שלה הוסר מהטלפון כדי לפנות מקום, והוא בגיבוי</string>
+    <plurals name="stranded">
+        <item quantity="one">הקול של הקלטה אחת לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם, או לשמור את מפתח השחזור.</item>
+        <item quantity="two">הקול של %d הקלטות לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם, או לשמור את מפתח השחזור.</item>
+        <item quantity="other">הקול של %d הקלטות לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם, או לשמור את מפתח השחזור.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">הקול של הקלטה אחת לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם.</item>
+        <item quantity="two">הקול של %d הקלטות לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם.</item>
+        <item quantity="other">הקול של %d הקלטות לא נמצא בטלפון, ואין גיבוי מופעל אחר מחוץ לטלפון שבטוח ישמור אותו. כדאי להחזיר אותו קודם.</item>
+    </plurals>
+    <string name="stranded_wait">צריך לחכות עד שהטלפון יסיים לפנות מקום.</string>
+    <string name="stranded_old_computer">אחרי שמתחברים למחשב החדש, הטלפון הזה כבר לא יכול להגיע למחשב הישן.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">אי אפשר עדיין להתחיל גיבוי חדש: הקול של הקלטה אחת לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. קודם צריך להחזיר אותו.</item>
+        <item quantity="two">אי אפשר עדיין להתחיל גיבוי חדש: הקול של %d הקלטות לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. קודם צריך להחזיר אותו.</item>
+        <item quantity="other">אי אפשר עדיין להתחיל גיבוי חדש: הקול של %d הקלטות לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. קודם צריך להחזיר אותו.</item>
+    </plurals>
+    <string name="new_backup_anyway">להתחיל בכל זאת</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">הקול של הקלטה אחת לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. הוא נשאר רק בגיבוי הקודם, ושינויים בהקלטה הזאת לא יגובו יותר. אם הגיבוי הקודם יאבד או שלא יהיה אפשר לפתוח אותו, הקול אבוד לתמיד.</item>
+        <item quantity="two">הקול של %d הקלטות לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. הוא נשאר רק בגיבוי הקודם, ושינויים בהקלטות האלה לא יגובו יותר. אם הגיבוי הקודם יאבד או שלא יהיה אפשר לפתוח אותו, הקול אבוד לתמיד.</item>
+        <item quantity="other">הקול של %d הקלטות לא נמצא בטלפון, והגיבוי החדש לא יקבל אותו. הוא נשאר רק בגיבוי הקודם, ושינויים בהקלטות האלה לא יגובו יותר. אם הגיבוי הקודם יאבד או שלא יהיה אפשר לפתוח אותו, הקול אבוד לתמיד.</item>
+    </plurals>
+    <string name="stranded_title">קול שנמצא רק שם</string>
+    <string name="stranded_go">להמשיך</string>
+    <plurals name="place_gone">
+        <item quantity="one">הקול של הקלטה אחת כבר לא נמצא כאן, והוא לא בטלפון</item>
+        <item quantity="two">הקול של %d הקלטות כבר לא נמצא כאן, והוא לא בטלפון</item>
+        <item quantity="other">הקול של %d הקלטות כבר לא נמצא כאן, והוא לא בטלפון</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">הקלטה אחת לא נשלחת לכאן, כי הקול שלה לא בטלפון</item>
+        <item quantity="two">%d הקלטות לא נשלחות לכאן, כי הקול שלהן לא בטלפון</item>
+        <item quantity="other">%d הקלטות לא נשלחות לכאן, כי הקול שלהן לא בטלפון</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">הקלטה אחת שנמחקה בטלפון הזה עדיין שמורה כאן, כי ייתכן שלטלפון אחר יש רק את העותק הזה של הקול</item>
+        <item quantity="two">%d הקלטות שנמחקו בטלפון הזה עדיין שמורות כאן, כי ייתכן שלטלפון אחר יש רק את העותק הזה של הקול</item>
+        <item quantity="other">%d הקלטות שנמחקו בטלפון הזה עדיין שמורות כאן, כי ייתכן שלטלפון אחר יש רק את העותק הזה של הקול</item>
+    </plurals>
+    <string name="kept_erase">למחוק גם מהגיבוי הזה</string>
+    <string name="kept_erase_about">אם הטלפון השני עדיין בשימוש, הקול הזה יאבד לו.</string>
+    <string name="went_offloaded">הקול שלה רק בגיבוי.</string>
+</resources>

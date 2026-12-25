@@ -19,11 +19,12 @@ a shell am force-stop $K; clean
 a shell pm grant $K android.permission.RECORD_AUDIO; a shell pm grant $K android.permission.POST_NOTIFICATIONS 2>/dev/null  # without it the warning is not shown
 
 echo "1. space runs out slowly"
-fill 72 1
+fill 96 1
 # Android answers a full disk by clearing caches, which gives space back. Take it again until it stays taken.
-for i in 2 3 4 5; do sleep 4; [ "$(free_mb)" -gt 74 ] && fill 72 $i; done
-echo "   free: $(free_mb) MB"; rec; sleep 2; d=$(last)
-for _ in $(seq 1 75); do sleep 1; a shell "run-as $K cat files/recordings/$d/journal.jsonl" | grep -q '"stop"' && break; done
+for i in 2 3 4 5; do sleep 4; [ "$(free_mb)" -gt 98 ] && fill 96 $i; done
+echo "   free: $(free_mb) MB"; before=$(last); rec; sleep 2; d=$(last)
+[ "$d" != "$before" ] || { echo "   no recording started, so nothing was tried: more room is needed"; exit 1; }
+for _ in $(seq 1 150); do sleep 1; a shell "run-as $K cat files/recordings/$d/journal.jsonl" | grep -q '"stop"' && break; done
 a shell "run-as $K cat files/recordings/$d/journal.jsonl" | tail -1; sleep 3; echo "   free at the end: $(free_mb) MB"; files "$d"
 echo "$d $(a shell "run-as $K cat files/recordings/$d/journal.jsonl" | tail -1 | grep -oE '"t":[0-9]+' | cut -d: -f2) recording" >> "$out/kills.txt"
 echo "   a new recording now:"; rec; sleep 2; a shell dumpsys notification --noredact | grep -A25 "pkg=$K" | grep -E 'android.title=|android.text=' | tail -2

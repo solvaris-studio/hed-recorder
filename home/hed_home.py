@@ -268,6 +268,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
         self.close_connection = True
 
+    def no(self, code: int, why: str, size: int):
+        """Says no, then takes what the phone is still sending. Closing at once would reset the connection, and the phone would not hear the answer."""
+        self.answer(code, {"error": why})
+        try:
+            while size > 0 and (b := self.rfile.read(min(size, 1 << 20))):
+                size -= len(b)
+        except OSError:  # the phone left, or said nothing for too long
+            pass
+
     def token(self) -> str:
         kind, _, token = self.headers.get("Authorization", "").partition(" ")
         return token if kind == "Bearer" else ""
@@ -355,9 +364,9 @@ class Handler(BaseHTTPRequestHandler):
         terms = base64.b64decode(self.headers.get("X-Terms", ""), validate=False).decode("utf-8", "replace")[:400]
         people, voices = self.headers.get("X-People") == "1", self.headers.get("X-Voices") == "1"
         if shutil.disk_usage(self.incoming).free < size + SPARE:
-            return self.answer(507, {"error": "no room"})
+            return self.no(507, "no room", size)
         if not self.uploads.acquire(blocking=False):
-            return self.answer(503, {"error": "busy"})
+            return self.no(503, "busy", size)
         sound = None
         try:
             fd, sound = tempfile.mkstemp(prefix="hed-", dir=self.incoming)

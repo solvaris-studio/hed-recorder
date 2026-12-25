@@ -102,9 +102,11 @@ fun Block(title: String? = null, rows: @Composable () -> Unit) = Column(Modifier
  */
 @Composable
 fun Cell(
-    title: String, about: String? = null, value: String? = null, icon: Int? = null, acts: Boolean = false, tint: Color = Hed.colors.tape, end: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null,
+    title: String, about: String? = null, value: String? = null, icon: Int? = null, acts: Boolean = false, tint: Color = Hed.colors.tape, end: (@Composable () -> Unit)? = null,
+    /** For a row that opens something right under itself: whether that is open now. */ opened: Boolean? = null, onClick: (() -> Unit)? = null,
 ) = Body(
-    if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.clickable(role = Role.Button, onClick = onClick),
+    if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.clickable(role = Role.Button, onClick = onClick)
+        .semantics { if (opened == true) collapse { onClick(); true } else if (opened == false) expand { onClick(); true } },
     title, about, value, icon, tint, if (acts) tint else Hed.colors.ink, end ?: if (onClick == null || acts) null else ({ Icon(painterResource(D.drawable.ic_go), null, tint = Hed.colors.soft) }),
 )
 
@@ -178,6 +180,9 @@ fun <T> Pick(
         }
     }
 }
+
+/** Which of several buttons that look alike: what it does, then to what, kept in its own direction. */
+internal fun named(action: String, what: String) = "$action, \u2068$what\u2069"
 
 /** A long explanation of the row above it, closed until it is asked for. [apart]: it is about the whole card, so a line comes before it. */
 @Composable

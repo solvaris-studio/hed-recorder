@@ -56,7 +56,8 @@
             android:layout_weight="1"
             android:background="@drawable/widget_soft"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp">
             <ImageView
                 android:id="@+id/pause_icon"
                 android:layout_width="24dp"
@@ -64,16 +65,19 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_pause"
                 android:tint="@color/widget_ink" />
+            <!-- Under the icon it has the whole button, and a long word is made smaller: beside it "Продолжить" was cut off. -->
             <TextView
                 android:id="@+id/pause_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="24sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeTextType="uniform"
                 android:ellipsize="end"
+                android:gravity="center"
                 android:maxLines="1"
                 android:text="@string/pause"
-                android:textColor="@color/widget_ink"
-                android:textSize="15sp" />
+                android:textColor="@color/widget_ink" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/mark"
@@ -83,7 +87,8 @@
             android:layout_weight="1"
             android:background="@drawable/widget_soft"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp">
             <ImageView
                 android:id="@+id/mark_icon"
                 android:layout_width="24dp"
@@ -93,14 +98,16 @@
                 android:tint="@color/widget_ink" />
             <TextView
                 android:id="@+id/mark_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="24sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeTextType="uniform"
                 android:ellipsize="end"
+                android:gravity="center"
                 android:maxLines="1"
                 android:text="@string/marker"
-                android:textColor="@color/widget_ink"
-                android:textSize="15sp" />
+                android:textColor="@color/widget_ink" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

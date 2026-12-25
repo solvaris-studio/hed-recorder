@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of the backup: how it is doing, the places it goes to, adding one, and bringing back. -->
+<resources>
+    <!-- How it is doing, in one sentence -->
+    <plurals name="backup_there">
+        <item quantity="one">O backup de tudo está em %d lugar</item>
+        <item quantity="many">O backup de tudo está em %d lugares</item>
+        <item quantity="other">O backup de tudo está em %d lugares</item>
+    </plurals>
+    <string name="backup_first">O primeiro backup ainda não terminou</string>
+    <string name="backup_needs_one">⁨%1$s⁩: %2$s</string>
+    <string name="backup_needs">Precisam de atenção: %1$s</string>
+    <string name="backup_see">Um dos lugares de backup precisa de atenção. A tela de backup diz o que fazer.</string>
+    <string name="backup_wifi">Parte do backup está esperando uma conexão sem custo, como o Wi-Fi.</string>
+
+    <string name="backup_to">Para onde vai</string>
+    <string name="backup_add">Adicionar um lugar</string>
+    <string name="backup_how">Quando e como</string>
+    <string name="backup_alone">O backup roda sozinho</string>
+    <string name="backup_alone_about">Cerca de uma vez por hora, e logo depois de uma gravação nova. Quando não há nada novo, nada é enviado.</string>
+    <string name="backup_bring">Restaurar gravações</string>
+    <string name="backup_from">De ⁨%1$s⁩</string>
+    <string name="backup_from_any">Escolher de onde restaurar</string>
+    <string name="backup_from_any_about">O computador de casa, uma pasta ou um serviço que tenha o backup. Também com o backup desativado.</string>
+
+    <!-- The sorts of places, and for whom each of them is -->
+    <string name="add_home">O computador de casa</string>
+    <string name="add_home_about">Para um computador que fica ligado. Os arquivos nunca saem da sua casa.</string>
+    <string name="add_folder">Uma pasta ou um cartão de memória</string>
+    <string name="add_folder_about">Para uma cópia que fica nas suas mãos, também em uma unidade conectada ao celular</string>
+    <string name="add_dropbox">Dropbox</string>
+    <string name="add_dropbox_about">Se você já tem uma conta. O Hed vê lá apenas uma pasta própria.</string>
+    <string name="add_drive_about">Se você já tem uma Conta do Google. O Hed vê apenas os arquivos que ele mesmo salvou lá.</string>
+    <string name="add_nextcloud">Nextcloud</string>
+    <string name="add_nextcloud_about">Se você tem um servidor Nextcloud, em casa ou com um provedor</string>
+    <string name="add_dav">Outro servidor WebDAV</string>
+    <string name="add_dav_about">Para um servidor de arquivos em casa, ou uma conta em um serviço como ⁨Koofr⁩ ou ⁨pCloud⁩</string>
+    <string name="add_s3">Armazenamento S3</string>
+    <string name="add_s3_about">Para um backup grande, pago pelo tamanho: ⁨Backblaze B2⁩, ⁨Cloudflare R2⁩, ⁨Wasabi⁩, ⁨Amazon⁩ ou o seu próprio servidor</string>
+
+    <!-- Why a place has no new backup, and what to do about it. The first is always the name of the place. -->
+    <string name="place_sign_in">⁨%1$s⁩ não aceita o nome de usuário ou a senha. Muitos serviços exigem uma senha de app separada, criada nas configurações da conta.</string>
+    <string name="place_sign_key">⁨%1$s⁩ não aceita a chave. Confira as duas partes e se ela pode ler, gravar, excluir e listar.</string>
+    <string name="place_sign_again">A senha ou a chave não passa para um celular novo. É preciso digitar de novo.</string>
+    <string name="place_allow_again">A conexão com ⁨%1$s⁩ precisa ser aprovada de novo.</string>
+    <string name="place_code">O código não confere, venceu ou já foi usado. Abra a página do Dropbox de novo e copie um novo código.</string>
+    <string name="place_no_folder">Não é possível abrir nem criar a pasta de backup. Confira o nome e as permissões.</string>
+    <string name="place_no_bucket">Não existe um bucket chamado ⁨%1$s⁩. Ele é criado no site do serviço; o app não cria buckets.</string>
+    <string name="place_moved">Não há um serviço WebDAV neste endereço. Copie o endereço completo nas configurações do serviço.</string>
+    <string name="place_moved_s3">O endereço não serve para este armazenamento. Geralmente a região está errada.</string>
+    <string name="place_full">⁨%1$s⁩ está sem espaço, ou atingiu um limite definido na conta.</string>
+    <string name="place_too_large">⁨%1$s⁩ não aceita arquivos de 8 MB. Em um servidor doméstico, o limite pode ser aumentado nas configurações dele.</string>
+    <string name="place_clock">A data ou a hora do celular está errada, por isso a conexão foi recusada.</string>
+    <string name="place_untrusted">Não é possível confirmar que este é mesmo ⁨%1$s⁩. Alguém nesta rede pode estar se passando por ele.</string>
+    <string name="place_untrusted_own">Não é possível confirmar que este é mesmo ⁨%1$s⁩. Se for um servidor doméstico, confira a impressão digital do certificado e aprove-o.</string>
+    <string name="place_inside">Este endereço é de uma rede doméstica. Se o servidor está em casa, marque isso.</string>
+    <string name="place_nearby">Falta a permissão para se comunicar com aparelhos na rede de casa.</string>
+    <string name="place_open">Este é um computador de outra pessoa, então ative primeiro a criptografia do backup.</string>
+    <string name="place_other">O celular está conectado a outro computador agora, então o backup não é mais feito aqui.</string>
+    <string name="place_wifi">⁨%1$s⁩ está esperando uma conexão sem custo, como o Wi-Fi.</string>
+    <string name="place_broken">⁨%1$s⁩ respondeu com um erro. Você pode tentar de novo, e o backup também tenta sozinho.</string>
+    <string name="place_later">⁨%1$s⁩ está ocupado. Você pode tentar de novo, e o backup também tenta sozinho.</string>
+    <string name="place_away">⁨%1$s⁩ não responde. O backup continua do mesmo ponto quando houver conexão.</string>
+    <string name="place_here">Algo deu errado no celular, talvez falte espaço. O backup vai tentar de novo.</string>
+    <string name="place_week">O backup aqui não é concluído há uma semana.</string>
+    <string name="place_held">Outro celular também faz backup aqui.</string>
+    <string name="place_room">Espaço livre: ⁨%1$s⁩</string>
+
+    <!-- The window of one place -->
+    <string name="place_test">Testar a conexão</string>
+    <string name="place_fine">Está tudo funcionando. Um pequeno arquivo foi enviado para lá, voltou inteiro e foi excluído.</string>
+    <string name="place_mobile">Fazer backup também pelos dados móveis</string>
+    <string name="place_mobile_about">Caso contrário, ele espera uma conexão sem custo, como o Wi-Fi</string>
+    <string name="place_mobile_twice">Caso contrário, ele espera uma conexão sem custo, como o Wi-Fi. Cada arquivo aqui também volta para ser conferido, então o uso de dados pode dobrar.</string>
+    <string name="place_sign">Entrar de novo</string>
+    <string name="place_sign_typed">Digitar a senha ou a chave de novo</string>
+    <string name="place_sign_page">Aprovar de novo na própria conta</string>
+    <string name="place_instead">Fazer backup no computador ⁨%1$s⁩ em vez deste</string>
+    <string name="place_pick">Escolher a pasta de novo</string>
+    <string name="place_on">Voltar a fazer backup aqui</string>
+    <string name="place_stop">Parar de fazer backup aqui</string>
+    <string name="place_stop_about">O que já está lá continua lá</string>
+    <string name="place_stop_title">Parar de fazer backup em ⁨%1$s⁩?</string>
+    <string name="place_stop_text">O que já está lá continua lá, e você ainda pode restaurar dali depois. Novas gravações não serão enviadas para lá.</string>
+    <string name="place_dropbox_left">Não foi possível retirar a permissão no Dropbox. Nada mais é enviado, e você pode desconectar o Hed na sua conta do Dropbox, em ⁨Apps conectados⁩.</string>
+
+    <!-- Two phones with one backup -->
+    <string name="held_about">Outro celular envia para o mesmo backup, ou era este celular antes de uma redefinição. Até você escolher, este celular só adiciona gravações: nada é excluído lá, e as configurações não são enviadas.</string>
+    <string name="held_take">Continuar o backup a partir daqui</string>
+    <string name="held_take_about">Depois de mudar para um celular novo ou de uma redefinição. O outro celular vai parar de fazer a limpeza lá. O áudio que o outro celular removeu dele mesmo continua lá, mesmo que você exclua a gravação neste celular.</string>
+    <string name="held_new">Começar um backup separado para este celular</string>
+    <string name="held_new_about">Para quando os dois celulares estão em uso. O que está neste celular é enviado de novo para todos os lugares. O backup anterior continua e, se for criptografado, só a chave de recuperação dele o abre.</string>
+
+    <!-- A backup that is not encrypted -->
+    <string name="encrypt_start">Começar um backup criptografado</string>
+    <string name="encrypt_why">Este é um computador de outra pessoa, então só um backup criptografado é enviado para ele. O seu backup não é criptografado.</string>
+    <string name="encrypt_about">Primeiro você salva uma chave de recuperação. Depois o que está neste celular é enviado de novo, criptografado, para todos os lugares. O backup antigo continua onde está, sem criptografia. O que está só nele continua só lá.</string>
+
+    <!-- What is typed for a new place -->
+    <string name="form_example">Por exemplo: ⁨%1$s⁩</string>
+    <string name="form_address">Endereço do servidor</string>
+    <string name="form_dav">O endereço WebDAV completo</string>
+    <string name="form_user">Nome de usuário</string>
+    <string name="form_password">Senha</string>
+    <string name="form_app_password">Senha de app</string>
+    <string name="form_nextcloud_about">A senha de app é criada no Nextcloud, nas configurações pessoais, em segurança. Ela é separada da sua senha normal, e você pode cancelá-la quando quiser.</string>
+    <string name="form_dav_about">Muitos serviços exigem uma senha de app separada, criada nas configurações da conta.</string>
+    <string name="form_service">Serviço</string>
+    <string name="form_own">Seu próprio servidor</string>
+    <string name="form_endpoint">Endereço (⁨Endpoint⁩)</string>
+    <string name="form_account">ID da conta</string>
+    <string name="form_account_about">32 letras e números. Você também pode colar o endereço inteiro.</string>
+    <string name="form_region">Região</string>
+    <string name="form_region_maybe">Região, se houver</string>
+    <string name="form_bucket">Nome do bucket</string>
+    <string name="form_key_id">ID da chave</string>
+    <string name="form_key">Chave secreta</string>
+    <string name="form_within">Pasta dentro do lugar</string>
+    <string name="form_within_about">Pode ficar em branco</string>
+    <string name="form_b2">No site do Backblaze, crie um bucket privado e depois uma application key que só possa usar esse bucket. Para que os arquivos excluídos não fiquem guardados lá, escolha ⁨Keep only the last version⁩ no bucket.</string>
+    <string name="form_r2">No site do Cloudflare, em R2, crie um bucket e depois um token de API com ⁨Object Read &amp; Write⁩ somente para esse bucket.</string>
+    <string name="form_wasabi">No site do Wasabi, crie um bucket e depois uma chave de acesso que só possa usar esse bucket.</string>
+    <string name="form_aws">Na AWS, crie um bucket e depois um usuário do IAM com uma chave de acesso que só possa usar esse bucket.</string>
+    <string name="form_s3_own">Qualquer servidor compatível com S3, como ⁨MinIO⁩ ou ⁨Garage⁩. O bucket já precisa existir.</string>
+    <string name="form_bad_address">Precisa ser um endereço que comece com https, sem nome nem senha dentro dele</string>
+    <string name="form_bad_word">Isso não parece certo. Você pode copiar o endereço como está escrito no site do serviço.</string>
+    <string name="form_bad_bucket">Pelo menos três caracteres: letras sem acento, números, pontos e traços</string>
+    <string name="form_bad">Há algo aqui que não serve</string>
+    <string name="form_empty">Campo obrigatório</string>
+    <string name="form_show">Mostrar</string>
+    <string name="form_hide">Ocultar</string>
+    <string name="form_add">Testar e adicionar</string>
+    <string name="form_save">Testar e salvar</string>
+    <string name="form_look">Procurar backups lá</string>
+    <string name="form_busy">Testando: enviando um pequeno arquivo, lendo de volta e excluindo…</string>
+    <string name="form_sees">Só arquivos criptografados chegam lá. O que dá para ver lá é quantos são, o tamanho, quando chegaram e de qual endereço de rede, mas não o que há neles.</string>
+
+    <!-- Dropbox -->
+    <string name="dropbox_about">Abra a página do Dropbox e aprove. Ela mostra um código: copie, volte aqui e cole.</string>
+    <string name="dropbox_open">Abrir o Dropbox</string>
+    <string name="dropbox_code">O código do Dropbox</string>
+    <string name="drive_open">Continuar no Google</string>
+
+    <!-- The steps of a try, and what can be done right there -->
+    <string name="step_reach">Acessando o servidor</string>
+    <string name="step_sure">Confirmando que é o servidor certo</string>
+    <string name="step_sign">Fazendo login</string>
+    <string name="step_folder">A pasta de backup</string>
+    <string name="step_file">Enviando, lendo e excluindo um pequeno arquivo</string>
+    <string name="step_fine">Tudo certo</string>
+    <string name="step_failed">Falhou</string>
+    <string name="try_away">⁨%1$s⁩ não responde. Confira o endereço e a conexão de rede.</string>
+    <string name="try_silent">⁨%1$s⁩ não responde. Confira a conexão e tente de novo.</string>
+    <string name="fix_inside">O servidor está em casa, tentar de novo</string>
+    <string name="fix_nearby">Dar permissão</string>
+    <string name="cert_show">Mostrar a impressão digital do certificado</string>
+    <string name="cert_about">Esta é a impressão digital do certificado que o servidor apresenta. Compare com a que aparece nas configurações do próprio servidor. Se forem diferentes, alguém na rede pode estar se passando por ele, e você não deve aprovar.</string>
+    <string name="cert_changed">O certificado do servidor mudou desde que foi aprovado. Isso acontece quando ele é renovado, mas também quando alguém está se passando pelo servidor.</string>
+    <string name="cert_same">São iguais, aprovar e tentar de novo</string>
+    <string name="cert_none">O servidor não apresentou nenhum certificado. Você pode tentar de novo.</string>
+    <string name="backup_after">O backup pode começar quando isto terminar: %1$s</string>
+</resources>

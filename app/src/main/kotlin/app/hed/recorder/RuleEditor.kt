@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -79,19 +80,26 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun <T> Chips(all: List<T>, chosen: (T) -> Boolean, text: @Composable (T) -> String, /** What is chosen here, when only one of them can be. */ one: String? = null, onClick: (T) -> Unit) =
+internal fun <T> Chips(
+    all: List<T>, chosen: (T) -> Boolean, text: @Composable (T) -> String, /** What is chosen here, when only one of them can be. */ one: String? = null,
+    /** How a chip is read, where the short words on it would not do. */ said: ((T) -> String)? = null, onClick: (T) -> Unit,
+) =
     FlowRow(if (one == null) Modifier else Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         all.forEach {
             val name = text(it)
+            val full = said?.invoke(it) ?: name
             FilterChip(
                 chosen(it), { onClick(it) }, { Text(name, style = MaterialTheme.typography.bodyMedium) },
-                if (one == null) Modifier else Modifier.semantics { role = Role.RadioButton; contentDescription = "$one, $name" },
+                if (one == null && said == null) Modifier else Modifier.semantics {
+                    if (one != null) role = Role.RadioButton
+                    contentDescription = if (one == null) full else "$one, $full"
+                },
             )
         }
     }
 
 @Composable
-private fun Field(value: String, label: String, ltr: Boolean = false, error: String? = null, onChange: (String) -> Unit) = OutlinedTextField(
+internal fun Field(value: String, label: String, ltr: Boolean = false, error: String? = null, onChange: (String) -> Unit) = OutlinedTextField(
     value, { onChange(it.take(if (ltr) 2000 else 120)) }, Modifier.fillMaxWidth().padding(vertical = 6.dp), label = { Text(label) }, singleLine = true, isError = error != null, supportingText = error?.let { { Text(it) } },
     textStyle = MaterialTheme.typography.bodyLarge.let { if (ltr) it.copy(textDirection = TextDirection.Ltr) else it }, keyboardOptions = if (ltr) KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri) else KeyboardOptions.Default,
 )
@@ -152,7 +160,7 @@ fun RuleEditor(rule: Rule, onClose: () -> Unit, onChange: (Rule) -> Unit) {
             Reason.NO_NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
             Reason.LATE -> ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", ctx.packageName, null)))
             Reason.NO_TEXT_ADDRESS -> widen = known?.hooks?.firstOrNull { it.id == rule.step(Do.HOOK)?.text }
-            Reason.NOT_STANDING -> scope.launch(Dispatchers.IO) { Automation.wait(ctx, true); again++ }
+            Reason.NOT_STANDING -> scope.launch { if (ctx.kept { withContext(Dispatchers.IO) { Automation.wait(ctx, true) } }) again++ }
             else -> {}
         }
     }
@@ -173,7 +181,8 @@ fun RuleEditor(rule: Rule, onClose: () -> Unit, onChange: (Rule) -> Unit) {
             if (ready) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ trying = true }) { Text(stringResource(R.string.rule_try), style = MaterialTheme.typography.bodyLarge) }
-                    Column(Modifier.weight(1f)) { Main(stringResource(R.string.save)) { scope.launch(Dispatchers.IO) { Automation.save(ctx, rule); withContext(Dispatchers.Main) { onClose() } } } }
+                    // The page closes only when the rule was written.
+                    Column(Modifier.weight(1f)) { Main(stringResource(R.string.save)) { scope.launch { if (ctx.kept { withContext(Dispatchers.IO) { Automation.save(ctx, rule) } }) onClose() } } }
                 }
             }
         }
@@ -181,7 +190,7 @@ fun RuleEditor(rule: Rule, onClose: () -> Unit, onChange: (Rule) -> Unit) {
     Page(stringResource(if (known?.old == true) R.string.rule_edit else R.string.rule_new), onClose) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Part(R.string.part_when)
-            Chips(On.entries, { it == rule.on.on }, { stringResource(kind(it)) }) { on ->
+            Chips(On.entries, { it == rule.on.on }, { stringResource(kind(it)) }, one = stringResource(R.string.part_when)) { on ->
                 onChange(rule.copy(on = rule.on.copy(on = on), steps = rule.steps.filter { it.what.fits(on) }, only = if (on.about) rule.only else rule.only.copy(seconds = 0, profile = "", word = "", speaker = "")))
             }
             WhenFields(rule, again, onChange, { ask.launch(Manifest.permission.BLUETOOTH_CONNECT) }) { folderFor = "when"; pick.launch(null) }
@@ -207,7 +216,7 @@ fun RuleEditor(rule: Rule, onClose: () -> Unit, onChange: (Rule) -> Unit) {
             }
             Part(R.string.name)
             Field(rule.name, ctx.sentence(rule.on)) { onChange(rule.copy(name = it)) }
-            if (known?.old == true) TextButton({ scope.launch(Dispatchers.IO) { Automation.remove(ctx, rule); withContext(Dispatchers.Main) { onClose() } } }) { Text(stringResource(R.string.rule_remove), color = c.rec, style = MaterialTheme.typography.bodyLarge) }
+            if (known?.old == true) TextButton({ scope.launch { if (ctx.kept { withContext(Dispatchers.IO) { Automation.remove(ctx, rule) } }) onClose() } }) { Text(stringResource(R.string.rule_remove), color = c.rec, style = MaterialTheme.typography.bodyLarge) }
             if (large) foot()
         }
         if (!large) foot()
@@ -255,15 +264,17 @@ private fun WhenFields(rule: Rule, again: Int, onChange: (Rule) -> Unit, onAskBl
     when (w.on) {
         On.TIME -> {
             Hour(w.minute, stringResource(R.string.at_hour)) { onChange(rule.copy(on = w.copy(minute = it))) }
-            Chips(WEEK, { it in w.days }, { ctx.dayShort(it) }) { onChange(rule.copy(on = w.copy(days = if (it in w.days) w.days - it else w.days + it))) }
+            val locale = LocalResources.current.configuration.locales[0]
+            val wholeName = { day: Int -> java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.FULL, locale) }
+            Chips(WEEK, { it in w.days }, { ctx.dayShort(it) }, said = wholeName) { onChange(rule.copy(on = w.copy(days = if (it in w.days) w.days - it else w.days + it))) }
         }
         On.CALENDAR -> Field(w.event, stringResource(R.string.event_word)) { onChange(rule.copy(on = w.copy(event = it))) }
         On.BLUETOOTH -> {
-            Chips(listOf(false, true), { it == w.leaving }, { stringResource(if (it) R.string.device_left else R.string.device_came) }) { onChange(rule.copy(on = w.copy(leaving = it))) }
+            Chips(listOf(false, true), { it == w.leaving }, { stringResource(if (it) R.string.device_left else R.string.device_came) }, one = stringResource(R.string.kind_bluetooth)) { onChange(rule.copy(on = w.copy(leaving = it))) }
             val all = remember(again) { devices(ctx) }
             if (all == null) TextButton(onAskBluetooth) { Text(stringResource(R.string.device_allow), style = MaterialTheme.typography.bodyLarge) }
             else if (all.isEmpty()) Text(stringResource(R.string.device_none), color = c.soft, style = MaterialTheme.typography.bodyMedium)
-            else all.forEach { (address, name) -> Choice(address == w.device, name) { onChange(rule.copy(on = w.copy(device = address, deviceName = name))) } }
+            else Column(Modifier.selectableGroup()) { all.forEach { (address, name) -> Choice(address == w.device, name) { onChange(rule.copy(on = w.copy(device = address, deviceName = name))) } } }
         }
         On.FILE -> TextButton(onPick) { Text(if (w.folder.isEmpty()) stringResource(R.string.folder_pick) else stringResource(R.string.folder_picked, folderName(Uri.parse(w.folder)).orEmpty()), style = MaterialTheme.typography.bodyLarge) }
         On.RECORDED, On.TEXT -> {}
@@ -278,7 +289,7 @@ private fun IfFields(rule: Rule, onChange: (Rule) -> Unit) {
     Option(i.charging, stringResource(R.string.if_charging), null) { set(i.copy(charging = it)) }
     Option(i.wifi, stringResource(R.string.if_wifi), null) { set(i.copy(wifi = it)) }
     Option(i.battery > 0, stringResource(R.string.if_battery_any), null) { set(i.copy(battery = if (it) 30 else 0)) }
-    if (i.battery > 0) Chips(listOf(20, 30, 50, 80), { it == i.battery }, { stringResource(R.string.percent, it) }) { set(i.copy(battery = it)) }
+    if (i.battery > 0) Chips(listOf(20, 30, 50, 80), { it == i.battery }, { stringResource(R.string.percent, it) }, one = stringResource(R.string.if_battery_any)) { set(i.copy(battery = it)) }
     Option(i.from != i.to, stringResource(R.string.if_hours_any), null) { set(if (it) i.copy(from = 8 * 60, to = 18 * 60) else i.copy(from = 0, to = 0)) }
     if (i.from != i.to) Row {
         Hour(i.from, stringResource(R.string.from_hour)) { if (it != i.to) set(i.copy(from = it)) }
@@ -286,10 +297,10 @@ private fun IfFields(rule: Rule, onChange: (Rule) -> Unit) {
     }
     if (!rule.on.on.about) return
     Option(i.seconds > 0, stringResource(R.string.if_length_any), null) { set(i.copy(seconds = if (it) 60 else 0)) }
-    if (i.seconds > 0) Chips(listOf(1, 5, 15, 60), { it * 60L == i.seconds }, { ctx.resources.duration(it * 60L) }) { set(i.copy(seconds = it * 60L)) }
+    if (i.seconds > 0) Chips(listOf(1, 5, 15, 60), { it * 60L == i.seconds }, { ctx.resources.duration(it * 60L) }, one = stringResource(R.string.if_length_any)) { set(i.copy(seconds = it * 60L)) }
     if (rule.on.on != On.FILE) {
         Option(i.profile.isNotEmpty(), stringResource(R.string.if_kind_any), null) { set(i.copy(profile = if (it) "meeting" else "")) }
-        if (i.profile.isNotEmpty()) Chips(Profile.all.map { it.id } + Profile.IMPORTED, { it == i.profile }, { ctx.resources.profileName(it) }) { set(i.copy(profile = it)) }
+        if (i.profile.isNotEmpty()) Chips(Profile.all.map { it.id } + Profile.IMPORTED, { it == i.profile }, { ctx.resources.profileName(it) }, one = stringResource(R.string.if_kind_any)) { set(i.copy(profile = it)) }
     }
     if (rule.on.on == On.TEXT) {
         Field(i.word, stringResource(R.string.if_word_any)) { set(i.copy(word = it)) }
@@ -302,8 +313,9 @@ private fun StepFields(rule: Rule, s: Step, hooks: List<Gate.Hook>, folders: Lis
     val ctx = LocalContext.current
     when (s.what) {
         Do.START, Do.PREPARE -> {
-            Chips(Profile.all.map { it.id }, { it == s.text }, { ctx.resources.profileName(it) }) { onChange(s.copy(text = it)) }
-            Chips(listOfNotNull(0, Step.EVENT.takeIf { rule.on.on == On.CALENDAR }, 30, 60, 120), { it == s.number }, { if (it == 0) stringResource(R.string.until_stop) else if (it == Step.EVENT) stringResource(R.string.until_event) else ctx.resources.duration(it * 60L) }) { onChange(s.copy(number = it)) }
+            val what = stringResource(todo(s.what))
+            Chips(Profile.all.map { it.id }, { it == s.text }, { ctx.resources.profileName(it) }, one = what) { onChange(s.copy(text = it)) }
+            Chips(listOfNotNull(0, Step.EVENT.takeIf { rule.on.on == On.CALENDAR }, 30, 60, 120), { it == s.number }, { if (it == 0) stringResource(R.string.until_stop) else if (it == Step.EVENT) stringResource(R.string.until_event) else ctx.resources.duration(it * 60L) }, one = what) { onChange(s.copy(number = it)) }
         }
         Do.NAME -> {
             Field(s.text, stringResource(R.string.name)) { onChange(s.copy(text = it)) }
@@ -313,18 +325,19 @@ private fun StepFields(rule: Rule, s: Step, hooks: List<Gate.Hook>, folders: Lis
         }
         Do.FOLDER -> {
             Field(s.text, stringResource(R.string.folder)) { onChange(s.copy(text = it)) }
-            if (folders.isNotEmpty()) Chips(folders.take(8), { it == s.text }, { it }) { onChange(s.copy(text = it)) }
+            if (folders.isNotEmpty()) Chips(folders.take(8), { it == s.text }, { it }, one = stringResource(R.string.folder)) { onChange(s.copy(text = it)) }
         }
         Do.TAGS -> {
             var typed by rememberSaveable { mutableStateOf(s.text.replace("\n", ", ")) }
-            Field(typed, stringResource(R.string.tags_commas)) { typed = it; onChange(s.copy(text = it.split(',').map(String::trim).filter(String::isNotEmpty).joinToString("\n"))) }
+            // An Arabic keyboard has a comma of its own.
+            Field(typed, stringResource(R.string.tags_commas)) { typed = it; onChange(s.copy(text = it.split(',', '،').map(String::trim).filter(String::isNotEmpty).joinToString("\n"))) }
         }
         Do.EXPORT -> {
-            Chips(listOf("MD", "TXT", "DOCX", "PDF", "M4A", "OGG", "FLAC", "WAV"), { it == s.more }, { it }) { onChange(s.copy(more = it)) }
+            Chips(listOf("MD", "TXT", "DOCX", "PDF", "M4A", "OGG", "FLAC", "WAV"), { it == s.more }, { it }, one = stringResource(R.string.todo_export)) { onChange(s.copy(more = it)) }
             TextButton(onPick) { Text(if (s.text.isEmpty()) stringResource(R.string.folder_pick) else stringResource(R.string.folder_picked, folderName(Uri.parse(s.text)).orEmpty()), style = MaterialTheme.typography.bodyLarge) }
         }
         Do.HOOK -> {
-            hooks.forEach { h -> Choice(h.id == s.text, h.host) { if (s.number == 1 && !h.text) onWiden(h) else onChange(s.copy(text = h.id, more = h.host)) } }
+            Column(Modifier.selectableGroup()) { hooks.forEach { h -> Choice(h.id == s.text, h.host) { if (s.number == 1 && !h.text) onWiden(h) else onChange(s.copy(text = h.id, more = h.host)) } } }
             Option(s.number == 1, stringResource(R.string.hook_text), stringResource(R.string.hook_text_about)) { on ->
                 // An address that was approved a moment ago is not in the list yet.
                 val h = hooks.firstOrNull { it.id == s.text } ?: Gate(ctx).hooks().firstOrNull { it.id == s.text }

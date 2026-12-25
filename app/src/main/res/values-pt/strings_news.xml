@@ -1,0 +1,45 @@
+<resources>
+    <!-- Notifications that a transcript or a summary is ready, or did not work -->
+    <string name="news_channel">Transcrições e resumos</string>
+    <string name="news_channel_about">Uma notificação discreta quando estão prontos, ou quando algo não deu certo</string>
+    <string name="news_text">A transcrição está pronta</string>
+    <string name="news_sum">O resumo está pronto</string>
+    <string name="news_written">O texto está pronto</string>
+    <string name="news_both">A transcrição e o resumo estão prontos</string>
+    <string name="news_all">Os textos estão prontos</string>
+    <plurals name="news_texts">
+        <item quantity="one">%d transcrição está pronta</item>
+        <item quantity="many">%d transcrições estão prontas</item>
+        <item quantity="other">%d transcrições estão prontas</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">%d gravação está pronta para ler</item>
+        <item quantity="many">%d gravações estão prontas para ler</item>
+        <item quantity="other">%d gravações estão prontas para ler</item>
+    </plurals>
+    <string name="news_text_failed">A transcrição não deu certo</string>
+    <string name="news_sum_failed">O resumo não deu certo</string>
+    <string name="news_written_failed">O texto não foi escrito</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">A transcrição não deu certo em %d gravação</item>
+        <item quantity="many">A transcrição não deu certo em %d gravações</item>
+        <item quantity="other">A transcrição não deu certo em %d gravações</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">A transcrição ou o resumo não deu certo em %d gravação</item>
+        <item quantity="many">A transcrição ou o resumo não deu certo em %d gravações</item>
+        <item quantity="other">A transcrição ou o resumo não deu certo em %d gravações</item>
+    </plurals>
+    <string name="news_unknown">A gravação em si está intacta. Você pode tentar de novo.</string>
+    <string name="news_memory">A transcrição foi interrompida algumas vezes, provavelmente porque o celular está com pouca memória livre. O que estava pronto foi mantido. Feche outros apps e tente de novo.</string>
+    <string name="news_stopped">O Android interrompeu uma tarefa longa. O que foi concluído é mantido, e o resto continua quando o app for aberto.</string>
+    <!-- How long is left -->
+    <string name="left_moment">Falta menos de um minuto</string>
+    <plurals name="left_minutes">
+        <item quantity="one">Falta cerca de %d minuto</item>
+        <item quantity="many">Faltam cerca de %d minutos</item>
+        <item quantity="other">Faltam cerca de %d minutos</item>
+    </plurals>
+    <string name="left_hour">Falta cerca de uma hora</string>
+    <string name="left_long">Tempo restante: cerca de %1$s</string>
+</resources>

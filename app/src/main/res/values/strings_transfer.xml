@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transfer of recordings between the phone and a computer. The "web" texts are on the page that the browser of the computer shows. -->
+<resources>
+    <string name="transfer_title">Transfer with a computer</string>
+    <string name="transfer_open">On a computer on the same Wi‑Fi, type this whole address in a browser:</string>
+    <string name="transfer_warning">The browser will say the connection is not private, because the phone made its own certificate. Compare the fingerprint, then continue.</string>
+    <string name="transfer_print">Certificate fingerprint</string>
+    <string name="transfer_code">Code to type on the computer</string>
+    <string name="transfer_waiting">Waiting for the computer</string>
+    <string name="transfer_joined">A computer is connected</string>
+    <string name="transfer_sending">Sending</string>
+    <string name="transfer_receiving">Receiving</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d recording sent</item>
+        <item quantity="other">%d recordings sent</item>
+    </plurals>
+    <string name="transfer_keep">It works only while this screen is open. Locked recordings are not shown, and hidden parts are sent as a tone. Parts you cut travel too.</string>
+    <string name="transfer_trust">Use it only on a network you trust.</string>
+    <string name="transfer_no_home">Connect the phone to Wi‑Fi.</string>
+    <string name="transfer_idle">Stopped after ten minutes without use.</string>
+    <string name="transfer_tries">Stopped after too many wrong codes.</string>
+    <string name="transfer_failed">Could not start.</string>
+    <string name="transfer_again">Start again</string>
+
+    <string name="export_whole">With everything inside</string>
+    <string name="export_whole_about">Name, folder, tags, markers, text and summary travel inside the file. The file is not encrypted.</string>
+    <string name="export_whole_hidden">Hidden parts are sent as a tone, and then the summary and written texts are left out.</string>
+    <string name="export_whole_cuts">Parts you cut are inside the file too: an ordinary player plays them.</string>
+    <string name="export_whole_locked">Locked recordings are not sent this way.</string>
+
+    <string name="web_title">Recordings on the phone</string>
+    <string name="web_code">Type the code shown on the phone</string>
+    <string name="web_enter">Continue</string>
+    <string name="web_wrong">Wrong code</string>
+    <string name="web_taken">This window was already opened on another computer. Start again on the phone.</string>
+    <string name="web_empty">No recordings</string>
+    <string name="web_hidden">Hidden parts are a tone</string>
+    <string name="web_cuts">Cut parts are inside the file</string>
+    <string name="web_download">Download</string>
+    <string name="web_zip">Download chosen as one ZIP (none chosen: all)</string>
+    <string name="web_upload">Send files to the phone</string>
+    <string name="web_sending">Sending</string>
+    <string name="web_added">Added</string>
+    <string name="web_here">Already on the phone, or in its trash</string>
+    <string name="web_silent">No sound in it</string>
+    <string name="web_unreadable">Could not be read</string>
+    <string name="web_full">No room on the phone</string>
+    <string name="web_later">The phone had not finished with it yet. Look on the phone to see whether it was added.</string>
+    <string name="web_stopped">Stopped on the phone. Send it again.</string>
+    <string name="web_busy">Another transfer is running. Try again when it ends.</string>
+    <string name="web_lost">The connection to the phone ended</string>
+</resources>

@@ -1,0 +1,96 @@
+<resources>
+    <!-- Folders and tags -->
+    <string name="order_folders">Ordner</string>
+    <string name="order_folders_none">Es gibt noch keine Ordner. Lege hier einen an oder im Menü einer Aufnahme.</string>
+    <string name="order_tags_none">Es gibt noch keine Tags. Füge sie im Menü einer Aufnahme hinzu.</string>
+    <string name="order_empty">Leer</string>
+    <string name="order_show">Aufnahmen anzeigen</string>
+    <string name="order_more">Aktionen für ⁨%1$s⁩</string>
+    <string name="order_into">Mit anderem zusammenführen</string>
+    <string name="order_into_title">⁨%1$s⁩ zusammenführen mit</string>
+    <string name="order_merge">Zusammenführen</string>
+    <string name="order_merge_title">⁨%1$s⁩ mit ⁨%2$s⁩ zusammenführen?</string>
+    <string name="order_taken_folder">Es gibt schon einen Ordner mit diesem Namen.</string>
+    <string name="order_taken_tag">Es gibt schon ein Tag mit diesem Namen.</string>
+    <string name="order_merge_empty">Der Name ⁨%1$s⁩ wird aus der Liste entfernt.</string>
+    <string name="order_can_undo">Du kannst das direkt danach rückgängig machen.</string>
+    <string name="order_remove">Entfernen</string>
+    <string name="order_remove_folder">Ordner ⁨%1$s⁩ entfernen?</string>
+    <string name="order_remove_tag">Tag ⁨%1$s⁩ entfernen?</string>
+    <string name="order_progress">Aufnahmen: ⁨%1$d⁩ von ⁨%2$d⁩</string>
+    <string name="order_renamed">⁨%1$s⁩ heißt jetzt ⁨%2$s⁩.</string>
+    <string name="order_merged">⁨%1$s⁩ wurde mit ⁨%2$s⁩ zusammengeführt.</string>
+    <string name="order_removed">⁨%1$s⁩ wurde entfernt. Die Aufnahmen sind geblieben.</string>
+    <string name="order_failed">Die Änderung wurde nicht abgeschlossen, vielleicht weil auf dem Handy kein Platz mehr ist. Du kannst es erneut versuchen.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d Aufnahme, %2$s</item>
+        <item quantity="other">%1$d Aufnahmen, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Nur %1$d Aufnahme, im Papierkorb oder gesperrt</item>
+        <item quantity="other">Nur %1$d Aufnahmen, im Papierkorb oder gesperrt</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">%1$d davon ist im Papierkorb oder gesperrt.</item>
+        <item quantity="other">%1$d davon sind im Papierkorb oder gesperrt.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d Aufnahme wird in den Ordner ⁨%2$s⁩ verschoben, und der Ordner ⁨%3$s⁩ wird entfernt.</item>
+        <item quantity="other">%1$d Aufnahmen werden in den Ordner ⁨%2$s⁩ verschoben, und der Ordner ⁨%3$s⁩ wird entfernt.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d Aufnahme bekommt das Tag ⁨%2$s⁩ statt ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d Aufnahmen bekommen das Tag ⁨%2$s⁩ statt ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">Die %1$d Aufnahme darin wird nicht gelöscht. Sie ist dann ohne Ordner.</item>
+        <item quantity="other">Die %1$d Aufnahmen darin werden nicht gelöscht. Sie sind dann ohne Ordner.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">Das Tag wird von %1$d Aufnahme entfernt. Die Aufnahme wird nicht gelöscht.</item>
+        <item quantity="other">Das Tag wird von %1$d Aufnahmen entfernt. Die Aufnahmen werden nicht gelöscht.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">Die Regel ⁨%2$s⁩ gibt neuen Aufnahmen diesen Namen, er kommt also mit ihnen zurück. Das kannst du auf der Seite der Regeln ändern.</item>
+        <item quantity="other">Die Regeln %2$s geben neuen Aufnahmen diesen Namen, er kommt also mit ihnen zurück. Das kannst du auf der Seite der Regeln ändern.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d gesperrte Aufnahme wird hier nicht mitgezählt und ändert sich erst, wenn sie geöffnet wird.</item>
+        <item quantity="other">%1$d gesperrte Aufnahmen werden hier nicht mitgezählt und ändern sich erst, wenn sie geöffnet werden.</item>
+    </plurals>
+
+    <!-- What takes space -->
+    <string name="space_looking">Speicherverbrauch wird geprüft</string>
+    <string name="space_copies">Kopien außerhalb der App</string>
+    <string name="space_models">Modelle für Transkription und Suche</string>
+    <string name="space_other">Andere Dateien der App</string>
+    <string name="space_free">Frei auf dem Handy</string>
+    <string name="space_phone">Speicher auf dem Handy freigeben</string>
+    <string name="space_phone_about">Die Seite von Android mit allem, was Platz belegt</string>
+    <string name="space_room">Wie viel du noch aufnehmen kannst</string>
+    <string name="space_room_about">In einer langen Aufnahme, in der für jede Art gewählten Qualität.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">Gibt etwa ⁨%1$s⁩ frei</string>
+    <string name="space_empty_text">Dadurch werden etwa ⁨%1$s⁩ frei. %2$s</string>
+    <string name="space_left">Temporäre Dateien löschen</string>
+    <string name="space_left_about">Dateien, die vor mehr als einer Stunde zum Teilen erstellt wurden, ⁨%1$s⁩. Die Aufnahmen selbst werden nicht gelöscht.</string>
+    <string name="space_large">Die größten Aufnahmen</string>
+    <string name="space_large_about">Beim Löschen kommen sie in den Papierkorb. Der Platz wird erst frei, wenn der Papierkorb geleert ist.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">Nicht gesichert</string>
+    <string name="space_trash">⁨%1$s⁩ in den Papierkorb verschieben</string>
+    <string name="space_trash_title">Ohne Sicherung in den Papierkorb verschieben?</string>
+    <string name="space_trash_text">Die Aufnahme ⁨%1$s⁩ hat keine aktuelle Sicherung. Sie bleibt 30 Tage im Papierkorb, und nach dem Löschen von dort lässt sie sich nicht wiederherstellen.</string>
+
+    <!-- After the first recording -->
+    <string name="setup_title">Ein paar lohnende Vorbereitungen</string>
+    <string name="setup_text">Transkription einrichten, damit aus Aufnahmen Text wird</string>
+    <string name="setup_backup">Eine Sicherung, falls das Handy verloren geht</string>
+    <string name="setup_button">Aufnehmen, ohne die App zu öffnen</string>
+    <string name="setup_widget">Taste auf dem Startbildschirm</string>
+    <string name="setup_tile">Taste in den Schnelleinstellungen</string>
+    <string name="setup_by_hand">Halte den Startbildschirm gedrückt und wähle Hed bei den Widgets aus.</string>
+    <string name="setup_done">Fertig</string>
+    <string name="setup_close">Schließen. Diese Liste kommt nicht wieder, und alles findest du in den Einstellungen.</string>
+    <string name="order_busy">Während einer Aufnahme lassen sich Namen nicht ändern oder entfernen. Sobald sie gespeichert ist, geht es.</string>
+</resources>

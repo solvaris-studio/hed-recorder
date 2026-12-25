@@ -2,9 +2,13 @@ package app.hed.recorder
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,19 +22,31 @@ import app.hed.audio.Task
 import app.hed.audio.Transcript
 import app.hed.audio.UserMeta
 import app.hed.audio.fileName
+import app.hed.audio.profileName
 import app.hed.backup.Backups
+import app.hed.backup.Vault
 import app.hed.data.Library
 import app.hed.data.Recording
 import app.hed.data.Todo
+import app.hed.data.noRoom
 import app.hed.text.Pairing
 import app.hed.text.Terms
 import app.hed.text.Voices
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** A new code and how far its owner got with it. It lives as long as the question is open, and is never in saved state. */
+class Draft {
+    val key by lazy { Vault.newKey() }
+    var written by mutableStateOf(false)
+    var typed by mutableStateOf("")
+}
 
 /** An open question to the owner. */
 sealed interface Ask {
@@ -38,7 +54,10 @@ sealed interface Ask {
     data class Folder(val of: List<Recording>) : Ask
     data class Tags(val of: List<Recording>) : Ask
     data class Details(val r: Recording) : Ask
-    data class Erase(val ids: List<String>) : Ask
+    /** [size]: what they take, where it is told. */
+    data class Erase(val ids: List<String>, val size: String? = null) : Ask
+    /** Some of them have their sound only in a backup. */
+    data class Trash(val ids: List<String>) : Ask
     data object Copies : Ask
     data class Export(val of: List<Recording>) : Ask
     data class ExportText(val of: List<Recording>) : Ask
@@ -55,12 +74,14 @@ sealed interface Ask {
     data class Lock(val of: List<Recording>) : Ask
     /** The code that opens locked recordings when the phone cannot. [then]: what is locked once there is one. [old]: only shown again. */
     data class LockCode(val then: List<String>, val old: String? = null) : Ask {
+        val draft = Draft()
         override fun toString() = "LockCode"
     }
     /** The owner types a code they have. */
     data object HaveCode : Ask
-    /** The key the owner has, or null for a new one. */
-    data class BackupKey(val old: String?) : Ask {
+    /** The key the owner has, or null for a new one. [leaving]: recordings whose sound the owner said stays in the backup before. */
+    data class BackupKey(val old: String?, val leaving: List<String> = emptyList()) : Ask {
+        val draft = Draft()
         override fun toString() = "BackupKey"
     }
     /** From a folder, or from the computer at home. */
@@ -75,6 +96,9 @@ sealed interface Ask {
     data class Text(val r: Recording, val written: app.hed.audio.Written) : Ask
 }
 
+/** With many more in one share, the share sheet of Android or the app that takes the files breaks. */
+const val SHARE_AT_MOST = 200
+
 /** The recordings whose names or words are in it. */
 fun Ask.about(): List<String> = when (this) {
     is Ask.Rename -> listOf(r.id)
@@ -82,6 +106,7 @@ fun Ask.about(): List<String> = when (this) {
     is Ask.Tags -> of.map { it.id }
     is Ask.Details -> listOf(r.id)
     is Ask.Erase -> ids
+    is Ask.Trash -> ids
     is Ask.Export -> of.map { it.id }
     is Ask.ExportText -> of.map { it.id }
     is Ask.Lock -> of.map { it.id }
@@ -92,12 +117,37 @@ fun Ask.about(): List<String> = when (this) {
     else -> emptyList()
 }
 
+/** Tells one question from another, also in the next process, for what its dialog keeps. By ids, because playing a recording changes it. */
+fun Ask.tag(): List<Any?> = listOf(javaClass.name, about(), (this as? Ask.Speaker)?.paragraph, (this as? Ask.Template)?.old?.name)
+
+/** For what a screen writes by itself, like a setting or a rule. False, after saying so, when it could not be written: then the screen keeps showing what was there. Inline, so that the write may also wait. */
+internal inline fun Context.kept(write: () -> Unit): Boolean = try {
+    write()
+    true
+} catch (e: IOException) {
+    notKept(e)
+} catch (e: android.database.SQLException) {
+    notKept(e)
+}
+
+internal fun Context.notKept(e: Exception): Boolean {
+    Log.w("HED", "write: ${e.javaClass.simpleName}")
+    Toast.makeText(this, if (noRoom(e)) R.string.job_no_space else R.string.went_failed, Toast.LENGTH_LONG).show()
+    return false
+}
+
 /** Everything that changes the library from the screens. */
 class Actions(
     private val activity: Activity, private val library: Library, val scope: CoroutineScope,
-    private val playback: Playback, private val changed: (Collection<String>) -> Unit,
+    private val playback: Playback, private val changed: (Collection<String>) -> Unit, kept: Kept,
 ) {
-    var dialog by mutableStateOf<Ask?>(null)
+    var dialog by kept::dialog
+    internal var doing by kept::doing
+    /** The page of folders and tags is not shown any more: its question closes, unless only the screen is being made again. */
+    fun leftFolders() {
+        if (!activity.isChangingConfigurations) doing = null
+    }
+
     /** Moved to the trash a moment ago. Shown with a way back. */
     var trashed by mutableStateOf<List<String>>(emptyList())
 
@@ -106,10 +156,33 @@ class Actions(
     /** One line to show at the bottom. */
     var notice by mutableStateOf<String?>(null)
 
-    fun edit(ids: Collection<String>, change: (UserMeta) -> UserMeta) {
+    /** What is written from the screens goes through here: a full phone or a storage fault is said, and does not end the app. */
+    private fun write(what: suspend CoroutineScope.() -> Unit) {
         scope.launch {
-            library.change(ids, change)
-            changed(ids)
+            try {
+                what()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!noRoom(e) && e !is IOException && e !is android.database.SQLException) throw e
+                notice = failed(e)
+            }
+        }
+    }
+
+    /** What is said about something that could not be written. Only the kind of the fault goes to the log. */
+    private fun failed(e: Exception): String {
+        Log.w("HED", "write: ${e.javaClass.simpleName}")
+        return activity.getString(if (noRoom(e)) R.string.job_no_space else R.string.went_failed)
+    }
+
+    fun edit(ids: Collection<String>, change: (UserMeta) -> UserMeta) {
+        write {
+            try {
+                library.change(ids, change)
+            } finally {
+                changed(ids) // also when only some of them could be written
+            }
         }
     }
 
@@ -118,66 +191,116 @@ class Actions(
     fun folder(ids: List<String>, name: String?) = edit(ids) { it.copy(folder = name) }
     fun tags(ids: List<String>, add: Set<String>, remove: Set<String>) = edit(ids) { it.copy(tags = (it.tags - remove + add).distinct()) }
 
-    fun markers(id: String, markers: List<Marker>) {
-        scope.launch {
-            library.setMarkers(id, markers)
-            changed(listOf(id))
+    /** [edit] works on the markers as they are when it is written, not as the screen showed them, so a second change right after loses nothing. */
+    fun markers(id: String, edit: (List<Marker>) -> List<Marker>) {
+        write {
+            try {
+                library.editMarkers(id, edit)
+            } finally {
+                changed(listOf(id))
+            }
         }
     }
 
-    fun edits(id: String, edits: Edits) {
-        scope.launch {
-            library.edit(activity, id) { edits }
-            changed(listOf(id))
+    /** The same for the edits. */
+    fun edits(id: String, change: (Edits) -> Edits) {
+        write {
+            try {
+                library.edit(activity, id, change)
+            } finally {
+                changed(listOf(id))
+            }
         }
     }
 
-    fun level(id: String) = Jobs.start(activity, Job.Level(id))
+    fun level(id: String) {
+        if (sounding(listOf(id))) Jobs.start(activity, Job.Level(id))
+    }
+
+    // Sound that is only in a backup
+
+    private fun silent(id: String) = library.store.dir(id).isAway
+
+    /** False, after saying why, when the sound of one of them is only in a backup. */
+    private fun sounding(ids: List<String>) = ids.none(::silent).also { if (!it) notice = activity.getString(R.string.away_needed) }
+
+    fun export(of: List<Recording>) {
+        if (sounding(of.map { it.id })) dialog = Ask.Export(of)
+    }
+
+    fun bring(ids: List<String>) = Jobs.start(activity, Job.Bring(ids))
+
+    fun free(ids: List<String>) {
+        if (playback.id in ids) playback.close()
+        Jobs.start(activity, Job.Free(ids))
+    }
+
+    /** What the owner did to it, with what is being written now. Null when it cannot be read: then nothing is made, rather than without what they cut and hid. */
+    private suspend fun editsOf(id: String): Edits? = library.editsNow(id)?.second.also { if (it == null) notice = activity.getString(R.string.went_failed) }
+
+    /** The name of [r] for what is made with the edits of [parts]. See [app.hed.audio.RecordingDir.nameToPassOn]. */
+    private suspend fun nameOf(r: Recording, parts: List<Edits>): String =
+        withContext(Dispatchers.IO) { library.store.dir(r.id).nameToPassOn(r.title, parts) } ?: activity.getString(R.string.item_title, activity.resources.profileName(r.profile), activity.timeOf(r))
 
     /** Two new recordings. The one they came from stays whole. */
-    fun split(r: Recording, at: Long, edits: Edits) {
-        val name = activity.titleOf(r)
-        val end = Long.MAX_VALUE / 4
-        val first = edits + Op(Op.Type.KEEP, 0, at)
-        val second = edits + Op(Op.Type.KEEP, at, end)
-        if (first.length(r.seconds * r.rate) < r.rate / 2 || second.length(r.seconds * r.rate) < r.rate / 2) {
-            notice = activity.getString(R.string.split_edge)
-            return
+    fun split(r: Recording, at: Long) {
+        if (!sounding(listOf(r.id))) return
+        write {
+            val edits = editsOf(r.id) ?: return@write
+            val name = nameOf(r, listOf(edits))
+            val end = Long.MAX_VALUE / 4
+            val first = edits + Op(Op.Type.KEEP, 0, at)
+            val second = edits + Op(Op.Type.KEEP, at, end)
+            if (first.length(r.seconds * r.rate) < r.rate / 2 || second.length(r.seconds * r.rate) < r.rate / 2) {
+                notice = activity.getString(R.string.split_edge)
+                return@write
+            }
+            Jobs.start(activity, Job.Create(listOf(r.id to first), activity.getString(R.string.part_title, name, 1), r.startedAt))
+            Jobs.start(activity, Job.Create(listOf(r.id to second), activity.getString(R.string.part_title, name, 2), r.startedAt + at * 1000 / r.rate))
         }
-        Jobs.start(activity, Job.Create(listOf(r.id to first), activity.getString(R.string.part_title, name, 1), r.startedAt))
-        Jobs.start(activity, Job.Create(listOf(r.id to second), activity.getString(R.string.part_title, name, 2), r.startedAt + at * 1000 / r.rate))
     }
 
-    fun saveNew(r: Recording, edits: Edits) = Jobs.start(activity, Job.Create(listOf(r.id to edits), activity.getString(R.string.edited_title, activity.titleOf(r)), r.startedAt))
+    fun saveNew(r: Recording) {
+        if (!sounding(listOf(r.id))) return
+        write {
+            val edits = editsOf(r.id) ?: return@write
+            Jobs.start(activity, Job.Create(listOf(r.id to edits), activity.getString(R.string.edited_title, nameOf(r, listOf(edits))), r.startedAt))
+        }
+    }
 
     /** In the order they were recorded. */
     fun join(of: List<Recording>) {
         val parts = of.sortedBy { it.startedAt }
-        scope.launch {
-            Jobs.start(activity, Job.Create(parts.map { it.id to (library.edits(it.id)?.second ?: Edits()) }, activity.getString(R.string.joined_title, activity.titleOf(parts[0])), parts[0].startedAt))
+        if (!sounding(parts.map { it.id })) return
+        write {
+            val made = parts.map { it.id to (editsOf(it.id) ?: return@write) }
+            Jobs.start(activity, Job.Create(made, activity.getString(R.string.joined_title, nameOf(parts[0], made.map { it.second })), parts[0].startedAt))
         }
     }
 
     private val terms = Terms(activity)
     /** Transcripts changed on the screen. Their copies outside are updated once, on the way out. */
     private val unsynced = HashSet<String>()
-    /** Waits for the owner to bring the model. */
-    var wanted: List<String> = emptyList()
+    var wanted by kept::wanted
 
     fun transcribe(ids: List<String>) {
-        if (Texts.able(activity)) return Texts.start(activity, ids)
-        wanted = ids
+        val (away, here) = ids.partition(::silent)
+        if (away.isNotEmpty()) notice = activity.resources.getQuantityString(R.plurals.away_untexted, away.size, away.size)
+        if (here.isEmpty()) return
+        if (Texts.able(activity)) return Texts.start(activity, here)
+        wanted = here
         dialog = Ask.Speech
     }
 
     /** Words of one paragraph become [text], there or in [everywhere] else they were heard, and from now on if [learn]. */
     fun fix(id: String, shown: Transcript, paragraph: Int, first: Int, last: Int, text: String, everywhere: Boolean, learn: Boolean) {
-        scope.launch {
+        write {
             library.saveTranscript(id) { now ->
                 val t = checkNotNull(now)
                 if (t.madeAt != shown.madeAt) return@saveTranscript t // a new transcription came in while the owner was typing
                 val heard = t.paragraphs[paragraph].words.subList(first, last + 1).joinToString(" ") { it.text }
-                if (learn && !library.store.dir(id).readUser().locked) terms.learn(heard, text)
+                // The dictionary is not worth losing the correction for.
+                if (learn && !library.store.dir(id).readUser().locked) runCatching { terms.learn(heard, text) }
                 // From the end to the beginning, so the places that are left do not move.
                 val places = if (everywhere) t.places(heard) else listOf(Triple(paragraph, first, last))
                 places.asReversed().fold(t) { a, (p, i, j) -> a.fix(p, i, j, if (p != paragraph || i != first) dressed(a.paragraphs[p].words.subList(i, j + 1).joinToString(" ") { it.text }, text) else text) }
@@ -197,14 +320,16 @@ class Actions(
         unsynced.clear()
     }
 
-    fun quote(id: String, from: Long, to: Long) = Jobs.start(activity, Job.Quote(id, from, to))
+    fun quote(id: String, from: Long, to: Long) {
+        if (sounding(listOf(id))) Jobs.start(activity, Job.Quote(id, from, to))
+    }
 
     // Who speaks
 
     private val voices = Voices(activity)
 
     private fun people(id: String, shown: Transcript, change: (Transcript) -> Transcript) {
-        scope.launch {
+        write {
             library.saveTranscript(id) { now -> checkNotNull(now).let { if (it.madeAt == shown.madeAt) change(it) else it } }
             unsynced += id
         }
@@ -215,15 +340,20 @@ class Actions(
         val old = shown.names[speaker]
         val new = name.trim()
         if (new == old) return
-        scope.launch {
+        write {
             // Who speaks in a locked recording is not written where everybody can read it.
             if (!withContext(Dispatchers.IO) { library.store.dir(id).readUser().locked }) remember(new, old.takeIf { shown.names.values.count { it == old } == 1 })
         }
-        // The summary was written before anybody had a name.
-        val number = activity.getString(R.string.speaker, speaker)
-        scope.launch { library.saveInsight(id) { it?.renamed(old ?: number, new.ifEmpty { number }) } }
-        scope.launch { if (library.written(id).isNotEmpty()) library.saveWritten(id) { all -> all.map { it.renamed(old ?: number, new.ifEmpty { number }) } } }
-        scope.launch(Dispatchers.IO) { voices.learn(library.store.dir(id), speaker, old, new) }
+        // The summary was written before anybody had a name. Who had none and still has none is left as written.
+        if (old != null || new.isNotEmpty()) {
+            val number = activity.getString(R.string.speaker, speaker)
+            // It may be in another language than the screen, with the number in the words of that one.
+            val before = old?.let(::listOf) ?: activity.inEveryLanguage(R.string.speaker, speaker)
+            val after = new.ifEmpty { number }
+            write { library.saveInsight(id) { it?.let { made -> before.fold(made) { i, b -> i.renamed(b, after) } } } }
+            write { if (library.written(id).isNotEmpty()) library.saveWritten(id) { all -> all.map { made -> before.fold(made) { w, b -> w.renamed(b, after) } } } }
+        }
+        write { withContext(Dispatchers.IO) { voices.learn(library.store.dir(id), speaker, old, new) } }
     }
 
     /** One paragraph was said by somebody else. Null: by a person who was not told apart. */
@@ -242,25 +372,22 @@ class Actions(
 
     suspend fun guess(id: String, t: Transcript): Voices.Guess? = withContext(Dispatchers.IO) { runCatching { voices.guess(library.store.dir(id), t) }.getOrNull() }
     fun refuse(id: String, g: Voices.Guess) {
-        scope.launch(Dispatchers.IO) { voices.refuse(library.store.dir(id), g) }
+        write { withContext(Dispatchers.IO) { voices.refuse(library.store.dir(id), g) } }
     }
 
     /** Everything one person said gets a tone in whatever is shared, or none of it does. A little is added around, so not even the edge of a word is heard. */
     fun hide(r: Recording, spans: List<Pair<Int, Int>>, on: Boolean) {
         val ops = spans.map { (from, to) -> Span((from - 150L).coerceAtLeast(0) * r.rate / 1000, (to + 150L) * r.rate / 1000) }
-        scope.launch {
-            library.edit(activity, r.id) { now ->
-                val left = Edits(now.ops.filterNot { o -> o.type == Op.Type.HIDE && ops.any { o.from < it.to && o.to > it.from } })
-                if (on) ops.fold(left) { e, s -> e + Op(Op.Type.HIDE, s.from, s.to) } else left
-            }
-            changed(listOf(r.id))
+        edits(r.id) { now ->
+            val left = Edits(now.ops.filterNot { o -> o.type == Op.Type.HIDE && ops.any { o.from < it.to && o.to > it.from } })
+            if (on) ops.fold(left) { e, s -> e + Op(Op.Type.HIDE, s.from, s.to) } else left
         }
     }
 
     // Tasks
 
     fun mark(todo: Todo, state: Task.State) {
-        scope.launch {
+        write {
             library.mark(todo, state)
             changed(listOf(todo.recording))
             if (state == Task.State.REJECTED) refused = todo
@@ -314,28 +441,52 @@ class Actions(
     private fun sendText(text: String) = activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
     fun trash(ids: List<String>) {
+        // What is in the trash goes by itself after a while, and one of these does not. That is said first.
+        if (ids.any(::silent)) dialog = Ask.Trash(ids) else toTrash(ids)
+    }
+
+    fun toTrash(ids: List<String>) {
         if (playback.id in ids) playback.close()
-        scope.launch {
-            library.trash(ids)
-            News.gone(activity.applicationContext, ids)
-            trashed = ids
+        write {
+            try {
+                library.trash(ids)
+            } finally {
+                // Those that did go are told about and can be taken back, also when others could not be moved.
+                val went = withContext(Dispatchers.IO) { ids.filter { id -> runCatching { library.store.dir(id).readUser().deletedAt > 0 }.getOrDefault(false) } }
+                if (went.isNotEmpty()) {
+                    News.gone(activity.applicationContext, went)
+                    trashed = went
+                }
+            }
         }
     }
 
     fun untrash(ids: List<String>) {
-        scope.launch {
-            library.untrash(ids)
-            changed(ids)
+        write {
+            try {
+                library.untrash(ids)
+            } finally {
+                changed(ids)
+            }
         }
     }
 
     fun erase(ids: List<String>) {
-        scope.launch {
+        write {
             // Also when the screen turns in the middle.
-            val left = withContext(NonCancellable + Dispatchers.IO) { library.erase(ids).also { voices.forget(ids.filter { !library.store.dir(it).dir.exists() }) } }
+            val left = withContext(NonCancellable + Dispatchers.IO) {
+                library.erase(ids).also { runCatching { voices.forget(ids.filter { !library.store.dir(it).dir.exists() }) } }
+            }
             News.gone(activity.applicationContext, ids)
             unlend()
-            if (left.unreachable > 0) notice = activity.getString(R.string.erase_unreachable)
+            val fault = left.failed
+            if (left.lost > 0) {
+                notice = activity.getString(R.string.erase_copy_left)
+            } else if (fault != null) {
+                notice = failed(fault)
+            } else if (left.unreachable > 0) {
+                notice = activity.getString(R.string.erase_unreachable)
+            }
             remove(left.refused)
         }
     }
@@ -356,25 +507,36 @@ class Actions(
             if (playback.id in ids) playback.close()
             Thoughts.hide(ids)
         }
-        scope.launch {
-            val done = withContext(NonCancellable + Dispatchers.IO) {
-                library.lock(ids, on).also {
-                    if (on) Voices(activity).forget(ids)
-                    if (on) Automation.locked(activity.applicationContext, ids)
-                    if (on) News.gone(activity.applicationContext, ids) // a name in a notification
-                }
+        write {
+            var copies = emptyList<Uri>()
+            val done = try {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    try {
+                        library.lock(ids, on)
+                    } finally {
+                        // Each on its own, and also after a failure: one that cannot be written keeps nothing from the others.
+                        if (on) {
+                            runCatching { Voices(activity).forget(ids) }
+                            runCatching { Automation.locked(activity.applicationContext, ids) }
+                            runCatching { News.gone(activity.applicationContext, ids) } // a name in a notification
+                        }
+                    }
+                }.also { copies = it.refused }
+            } finally {
+                Backups.changed.value++
+                if (on) unlend()
+                remove(copies)
+                changed(ids) // the copy outside comes back, or one that was just being written goes too
             }
-            Backups.changed.value++
-            if (on) unlend()
-            remove(done.refused)
-            changed(ids) // the copy outside comes back, or one that was just being written goes too
-            notice = if (done.open > 0) activity.getString(if (on) R.string.lock_still_open else R.string.lock_still_closed) else if (done.damaged > 0) activity.getString(R.string.lock_damaged) else if (done.unreachable > 0) activity.getString(R.string.lock_unreachable) else activity.resources.getQuantityString(if (on) R.plurals.locked_now else R.plurals.unlocked_now, ids.size, ids.size)
+            val fault = done.failed
+            notice = if (fault != null) failed(fault) else if (done.away > 0) activity.getString(R.string.away_needed) else if (done.open > 0) activity.getString(if (on) R.string.lock_still_open else R.string.lock_still_closed) else if (done.damaged > 0) activity.getString(R.string.lock_damaged) else if (done.unreachable > 0) activity.getString(R.string.lock_unreachable) else activity.resources.getQuantityString(if (on) R.plurals.locked_now else R.plurals.unlocked_now, ids.size, ids.size)
         }
     }
 
     /** Sends the sound only. The title is in the file name, markers and tags stay here. Edited ones are sent as they were edited. */
     fun share(of: List<Recording>) {
-        if (of.any { it.edited }) {
+        if (!sounding(of.map { it.id })) return
+        if (of.size > SHARE_AT_MOST || of.any { it.edited }) {
             dialog = Ask.Export(of)
             return
         }
@@ -397,10 +559,19 @@ class Actions(
     }
 
     fun send(uris: List<Uri>, mime: String = "audio/*", text: String? = null) {
+        val tooMany = { notice = activity.resources.getQuantityString(R.plurals.share_most, SHARE_AT_MOST, SHARE_AT_MOST) }
+        if (uris.size > SHARE_AT_MOST) return tooMany()
         val send = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).setType(mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (uris.size == 1) send.putExtra(Intent.EXTRA_STREAM, uris[0]) else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList<Uri>(uris))
         if (text != null) send.putExtra(Intent.EXTRA_TEXT, text)
         send.clipData = ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
-        activity.startActivity(Intent.createChooser(send, null))
+        try {
+            // Hed is left out of the list, both as importer and as transcriber: what it sends out is in Hed already, and it takes no file from itself.
+            val own = arrayOf(ComponentName(activity, MainActivity::class.java), ComponentName(activity, QuickText::class.java))
+            activity.startActivity(Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, own))
+        } catch (e: RuntimeException) { // too much to hand over to Android at once
+            Log.w("HED", "share: ${e.javaClass.simpleName}")
+            tooMany()
+        }
     }
 }

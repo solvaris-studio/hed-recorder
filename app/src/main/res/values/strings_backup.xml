@@ -86,14 +86,14 @@
     <!-- Two phones with one backup -->
     <string name="held_about">Another phone sends to the same backup, or it was this phone before a reset. Until you choose, this phone only adds recordings: nothing is deleted there, and settings are not sent.</string>
     <string name="held_take">Go on with the backup from here</string>
-    <string name="held_take_about">After moving to a new phone or after a reset. The other phone will stop cleaning up there.</string>
+    <string name="held_take_about">After moving to a new phone or after a reset. The other phone will stop cleaning up there. Audio that the other phone removed from itself is kept there, even if you delete the recording on this phone.</string>
     <string name="held_new">Start a separate backup for this phone</string>
-    <string name="held_new_about">When both phones are in use. Everything is sent again to every place. The earlier backup stays, and only its own key opens it.</string>
+    <string name="held_new_about">When both phones are in use. What is on this phone is sent again to every place. The earlier backup stays, and if it is encrypted, only its recovery key opens it.</string>
 
     <!-- A backup that is not encrypted -->
     <string name="encrypt_start">Start an encrypted backup</string>
     <string name="encrypt_why">This is someone else\'s computer, so only an encrypted backup is sent to it. Your backup is not encrypted.</string>
-    <string name="encrypt_about">First you save a recovery key. Then everything is sent again, encrypted, to every place. The old backup stays where it is, and you can delete it there.</string>
+    <string name="encrypt_about">First you save a recovery key. Then what is on this phone is sent again, encrypted, to every place. The old backup stays where it is, not encrypted. Anything that is only in it stays only there.</string>
 
     <!-- What is typed for a new place -->
     <string name="form_example">For example: ⁨%1$s⁩</string>

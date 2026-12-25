@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said by a screen reader, and not seen -->
+    <string name="seek_back_tenth">رجوع عُشر ثانية</string>
+    <string name="seek_forward_tenth">تقديم عُشر ثانية</string>
+    <string name="para_cut">قُصَّت بعض الكلمات من الصوت</string>
+    <string name="para_hidden">بعض الكلمات مخفية عند المشاركة</string>
+    <string name="para_unsure">قد تكون بعض الكلمات خاطئة</string>
+    <string name="text_chosen_pane">إجراءات الكلمات المحددة</string>
+    <string name="readiness_attention">يحتاج إلى الانتباه</string>
+    <string name="quick_ready">النص جاهز</string>
+</resources>

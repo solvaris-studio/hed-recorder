@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said by a screen reader, and not seen -->
+    <string name="seek_back_tenth">Назад на десятую долю секунды</string>
+    <string name="seek_forward_tenth">Вперёд на десятую долю секунды</string>
+    <string name="para_cut">Часть слов вырезана из звука</string>
+    <string name="para_hidden">Часть слов скрывается при отправке</string>
+    <string name="para_unsure">В некоторых словах возможны ошибки</string>
+    <string name="text_chosen_pane">Действия с выбранными словами</string>
+    <string name="readiness_attention">Требует внимания</string>
+    <string name="quick_ready">Текст готов</string>
+</resources>

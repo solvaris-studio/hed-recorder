@@ -121,8 +121,8 @@ fun KindSound(id: String, store: Store) {
     val ctx = LocalContext.current
     var p by remember(id) { mutableStateOf(store.profile(id)) }
     fun set(next: Profile) {
-        p = Choices.fit(next)
-        store.change(p)
+        val fit = Choices.fit(next)
+        if (ctx.kept { store.change(fit) }) p = fit
     }
     Block(stringResource(R.string.sound_file)) {
         FormatRow(p.container, Choices.recorded) { set(p.copy(container = it, bitrate = if (it.lossless == p.container.lossless) p.bitrate else 0)) }

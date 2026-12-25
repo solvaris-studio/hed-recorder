@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">Tasten auf dem Aufnahmebildschirm</string>
+    <string name="rec_buttons_about">Pause und Stopp sind immer da.</string>
+    <string name="rec_button_live_about">Nur die Taste. Den Live-Text schaltest du in den Transkriptionseinstellungen ein und aus.</string>
+</resources>

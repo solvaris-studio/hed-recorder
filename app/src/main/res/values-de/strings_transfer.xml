@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">Mit einem Computer übertragen</string>
+    <string name="transfer_open">Gib auf einem Computer im selben Wi‑Fi diese ganze Adresse in einen Browser ein:</string>
+    <string name="transfer_warning">Der Browser wird sagen, dass die Verbindung nicht sicher ist, weil das Handy sein eigenes Zertifikat erstellt hat. Vergleiche den Fingerabdruck und mach dann weiter.</string>
+    <string name="transfer_print">Fingerabdruck des Zertifikats</string>
+    <string name="transfer_code">Code zum Eingeben am Computer</string>
+    <string name="transfer_waiting">Wartet auf den Computer</string>
+    <string name="transfer_joined">Ein Computer ist verbunden</string>
+    <string name="transfer_sending">Wird gesendet</string>
+    <string name="transfer_receiving">Wird empfangen</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d Aufnahme gesendet</item>
+        <item quantity="other">%d Aufnahmen gesendet</item>
+    </plurals>
+    <string name="transfer_keep">Es funktioniert nur, solange dieser Bildschirm offen ist. Gesperrte Aufnahmen werden nicht angezeigt, und verborgene Stellen werden als Signalton gesendet. Stellen, die du herausgeschnitten hast, gehen auch mit.</string>
+    <string name="transfer_trust">Nutze es nur in einem Netzwerk, dem du vertraust.</string>
+    <string name="transfer_no_home">Verbinde das Handy mit einem Wi‑Fi.</string>
+    <string name="transfer_idle">Nach zehn Minuten ohne Nutzung angehalten.</string>
+    <string name="transfer_tries">Nach zu vielen falschen Codes angehalten.</string>
+    <string name="transfer_failed">Start nicht möglich.</string>
+    <string name="transfer_again">Neu starten</string>
+
+    <string name="export_whole">Mit allem darin</string>
+    <string name="export_whole_about">Name, Ordner, Tags, Marker, Transkript und Zusammenfassung sind in der Datei enthalten. Die Datei ist nicht verschlüsselt.</string>
+    <string name="export_whole_hidden">Verborgene Stellen werden als Signalton gesendet, und dann fehlen die Zusammenfassung und die geschriebenen Texte.</string>
+    <string name="export_whole_cuts">Auch Stellen, die du herausgeschnitten hast, sind in der Datei: Ein gewöhnlicher Player spielt sie ab.</string>
+    <string name="export_whole_locked">Gesperrte Aufnahmen werden so nicht gesendet.</string>
+
+    <string name="web_title">Aufnahmen auf dem Handy</string>
+    <string name="web_code">Gib den Code ein, den das Handy anzeigt</string>
+    <string name="web_enter">Weiter</string>
+    <string name="web_wrong">Falscher Code</string>
+    <string name="web_taken">Dieses Fenster wurde schon auf einem anderen Computer geöffnet. Starte auf dem Handy neu.</string>
+    <string name="web_empty">Keine Aufnahmen</string>
+    <string name="web_hidden">Verborgene Stellen sind ein Signalton</string>
+    <string name="web_cuts">Herausgeschnittene Stellen sind in der Datei</string>
+    <string name="web_download">Herunterladen</string>
+    <string name="web_zip">Ausgewählte als eine ZIP-Datei herunterladen (nichts ausgewählt: alle)</string>
+    <string name="web_upload">Dateien an das Handy senden</string>
+    <string name="web_sending">Wird gesendet</string>
+    <string name="web_added">Hinzugefügt</string>
+    <string name="web_here">Schon auf dem Handy oder in seinem Papierkorb</string>
+    <string name="web_silent">Enthält keinen Ton</string>
+    <string name="web_unreadable">Konnte nicht gelesen werden</string>
+    <string name="web_full">Kein Platz auf dem Handy</string>
+    <string name="web_later">Das Handy war noch nicht fertig damit. Sieh auf dem Handy nach, ob sie hinzugefügt wurde.</string>
+    <string name="web_stopped">Auf dem Handy abgebrochen. Sende sie erneut.</string>
+    <string name="web_busy">Eine andere Übertragung läuft. Versuche es erneut, wenn sie beendet ist.</string>
+    <string name="web_lost">Die Verbindung zum Handy wurde beendet</string>
+</resources>

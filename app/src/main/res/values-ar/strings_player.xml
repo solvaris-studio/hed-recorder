@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_to">الانتقال إلى وقت</string>
+    <string name="go_to_label">ساعات ودقائق وثوانٍ</string>
+    <string name="go_to_hint">تكفي الأرقام: ⁨1234⁩ تعني ⁨12:34⁩. مدة التسجيل: ⁨%1$s⁩</string>
+    <string name="go_to_far">هذا بعد نهاية التسجيل. مدته: ⁨%1$s⁩</string>
+    <string name="go_to_at">الانتقال إلى ⁨%1$s⁩</string>
+    <string name="way_back">العودة إلى ⁨%1$s⁩</string>
+    <string name="strip_hint">إبعاد الإصبع عن الشريط يجعل الخطوات أدق</string>
+    <string name="strip_finer">مضاعفة الدقة: ×⁨%1$d⁩</string>
+    <string name="stop_previous">السابق: ⁨%1$s⁩، ⁨%2$s⁩</string>
+    <string name="stop_next">التالي: ⁨%1$s⁩، ⁨%2$s⁩</string>
+    <string name="stop_first">إلى بداية التسجيل</string>
+    <string name="stop_last">لا علامة ولا فصل بعد هذا الموضع</string>
+    <string name="skip_title">مدة القفزة، بالثواني</string>
+    <string name="skip_choose">اختيار مدة القفزة</string>
+    <plurals name="skip_back">
+        <item quantity="zero">رجوع %d ثانية</item>
+        <item quantity="one">رجوع ثانية واحدة</item>
+        <item quantity="two">رجوع ثانيتين</item>
+        <item quantity="few">رجوع %d ثوانٍ</item>
+        <item quantity="many">رجوع %d ثانية</item>
+        <item quantity="other">رجوع %d ثانية</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="zero">تقديم %d ثانية</item>
+        <item quantity="one">تقديم ثانية واحدة</item>
+        <item quantity="two">تقديم ثانيتين</item>
+        <item quantity="few">تقديم %d ثوانٍ</item>
+        <item quantity="many">تقديم %d ثانية</item>
+        <item quantity="other">تقديم %d ثانية</item>
+    </plurals>
+</resources>

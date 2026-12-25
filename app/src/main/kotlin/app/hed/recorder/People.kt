@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,7 +63,7 @@ fun SpeakerLine(t: Transcript, speaker: String, onClick: () -> Unit) {
     val dots = listOf(c.tape, c.mark, c.rec, c.soft)
     val i = t.speakers.indexOf(speaker).coerceAtLeast(0)
     Row(
-        Modifier.clickable(onClickLabel = stringResource(R.string.speaker_change), onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(horizontal = 20.dp),
+        Modifier.clickable(onClickLabel = stringResource(R.string.speaker_change), role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Full for the first four, a ring for the next four.
@@ -93,8 +94,9 @@ fun SpeakerSheet(r: Recording, t: Transcript, edits: Edits, frames: Long, paragr
         if (known.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { known.forEach { n -> FilterChip(name == n, { name = n }, { Text(n, style = MaterialTheme.typography.bodyMedium) }) } }
         Main(stringResource(R.string.speaker_save)) { save(name) }
         Part(R.string.speaker_only_here)
-        t.speakers.filter { it != speaker }.forEach { s -> Choice(false, nameOf(t, s)) { onClose(); actions.place(r.id, t, paragraph, s) } }
-        Choice(false, stringResource(R.string.speaker_other)) { onClose(); actions.place(r.id, t, paragraph, null) }
+        // A press moves the paragraph at once, so these are things to do and not a choice to make.
+        t.speakers.filter { it != speaker }.forEach { s -> Act(D.drawable.ic_go, nameOf(t, s)) { onClose(); actions.place(r.id, t, paragraph, s) } }
+        Act(D.drawable.ic_go, stringResource(R.string.speaker_other)) { onClose(); actions.place(r.id, t, paragraph, null) }
         Part(R.string.hide_part)
         Option(hidden, stringResource(R.string.speaker_hide), stringResource(R.string.speaker_hide_about)) { on -> hidden = on; actions.hide(r, theirs, on) }
     }

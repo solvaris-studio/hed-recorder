@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Pastas inteligentes</string>
+    <string name="smart_none">Uma pasta inteligente é uma pesquisa salva. O que está nela se atualiza sozinho.</string>
+    <string name="smart_new">Nova pasta inteligente</string>
+    <string name="smart_edit">Mudar as condições</string>
+    <string name="smart_edit_title">Pasta inteligente</string>
+    <string name="smart_words">Palavras</string>
+    <string name="smart_words_about">Cada palavra precisa estar no nome, no tipo de gravação, na pasta, nas etiquetas, na data, no resumo ou na transcrição.</string>
+    <string name="smart_tags">Com todas estas etiquetas</string>
+    <string name="smart_kind">Qualquer um destes tipos de gravação</string>
+    <string name="smart_folder">Na pasta</string>
+    <string name="smart_favorite">Somente favoritas</string>
+    <string name="smart_date">Data</string>
+    <string name="smart_any_time">Em qualquer período</string>
+    <plurals name="smart_days">
+        <item quantity="one">Último %1$d dia</item>
+        <item quantity="many">Últimos %1$d dias</item>
+        <item quantity="other">Últimos %1$d dias</item>
+    </plurals>
+    <string name="smart_between">Entre datas</string>
+    <string name="smart_from">De: ⁨%1$s⁩</string>
+    <string name="smart_to">Até: ⁨%1$s⁩</string>
+    <string name="smart_not_set">não escolhida</string>
+    <string name="smart_length">Duração em minutos</string>
+    <string name="smart_at_least">No mínimo</string>
+    <string name="smart_at_most">No máximo</string>
+    <string name="smart_no_name">Dê um nome a ela.</string>
+    <string name="smart_no_condition">Escolha pelo menos uma condição.</string>
+    <string name="smart_bad_length">A duração mínima é maior que a máxima.</string>
+    <string name="smart_bad_dates">A primeira data é posterior à última.</string>
+    <string name="smart_taken">Já existe uma pasta inteligente com este nome.</string>
+    <string name="smart_delete">Excluir</string>
+    <string name="smart_delete_title">Excluir a pasta inteligente ⁨%1$s⁩?</string>
+    <string name="smart_delete_about">Só a pesquisa salva é excluída. As gravações ficam.</string>
+    <plurals name="order_smart">
+        <item quantity="one">A pasta inteligente ⁨%2$s⁩ procura este nome, e não vai encontrar nada com ele.</item>
+        <item quantity="many">As pastas inteligentes %2$s procuram este nome, e não vão encontrar nada com ele.</item>
+        <item quantity="other">As pastas inteligentes %2$s procuram este nome, e não vão encontrar nada com ele.</item>
+    </plurals>
+</resources>

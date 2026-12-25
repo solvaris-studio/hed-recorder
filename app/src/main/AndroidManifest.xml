@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- For the computer at home that the owner paired, the places the owner added for the backup, the addresses the owner approved for a rule, and the project page when the owner taps to bring a model or to look for a newer version. Every connection goes through Gate, which allows no other address. -->
+    <!-- For the computer at home that the owner paired, the places the owner added for the backup, the addresses the owner approved for a rule, and the project page when the owner taps to bring a model or to look for a newer version. Every connection goes through Gate, which allows no other address. It is also what lets the app listen, for the page that a computer in the same home opens while the Transfer screen is open: that goes through Gate too. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Asked for only while pairing with the computer at home, or for a backup server at home. -->
+    <!-- Asked for only while pairing with the computer at home, for a backup server at home, or on the Transfer screen. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
-    <!-- For the rules. It tells whether there is Wi-Fi, and opens nothing. -->
+    <!-- For the rules, and for the Transfer screen, which finds the phone's address at home and stops when that network goes. It tells whether there is Wi-Fi, and opens nothing. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- For the rules too, each asked for only when a rule needs it. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -95,9 +95,11 @@
             android:foregroundServiceType="dataSync|mediaProcessing" />
         <!-- Transcribes new recordings while charging, once the owner turned it on. -->
         <service android:name=".AutoText" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Goes on, while charging, with texts that were asked for and not done. -->
+        <service android:name=".LineJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Sends what is new to the places the owner chose for a backup. -->
         <service android:name=".AutoBackup" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
-        <!-- Wakes the rules up: a time, a Bluetooth device, the recorder, and what makes the phone forget its alarms. -->
+        <!-- Wakes the rules up: a time, the recorder, and what makes the phone forget its alarms. -->
         <receiver android:name=".RuleReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -105,15 +107,22 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
-                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
-                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
                 <action android:name="app.hed.STATE_CHANGED" />
                 <action android:name="app.hed.STANDING_OFF" />
+            </intent-filter>
+        </receiver>
+        <!-- Wakes the rules when a Bluetooth device comes or goes. Bluetooth is not the system, so its broadcasts reach only an exported receiver. Both actions are protected, so no other app can send them. -->
+        <receiver android:name=".BluetoothRules" android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
             </intent-filter>
         </receiver>
         <!-- Finishes a recording that was cut short when the phone was turned off or the app was updated. -->
         <service android:name=".Rescue" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".RuleJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The recorder's process asks this one to clear what cut short work left behind. No android:process: it has to live where that work runs. -->
+        <provider android:name=".LeftoversProvider" android:authorities="${applicationId}.leftovers" android:exported="false" />
         <!-- Lends one recording to the app chosen in the share sheet, and nothing else. -->
         <provider
             android:name="androidx.core.content.FileProvider"

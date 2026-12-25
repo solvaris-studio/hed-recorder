@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">النقل إلى الحاسوب ومنه</string>
+    <string name="transfer_open">على حاسوب متصل بشبكة Wi-⁠Fi نفسها، يُكتب هذا العنوان كاملًا في متصفح:</string>
+    <string name="transfer_warning">سيقول المتصفح إن الاتصال ليس خاصًا، لأن الهاتف أنشأ شهادته بنفسه. يُرجى مقارنة البصمة ثم المتابعة.</string>
+    <string name="transfer_print">بصمة الشهادة</string>
+    <string name="transfer_code">الرمز الذي يُكتب على الحاسوب</string>
+    <string name="transfer_waiting">بانتظار الحاسوب</string>
+    <string name="transfer_joined">هناك حاسوب متصل</string>
+    <string name="transfer_sending">جارٍ الإرسال</string>
+    <string name="transfer_receiving">جارٍ الاستلام</string>
+    <plurals name="transfer_sent">
+        <item quantity="zero">لم يُرسل أي تسجيل</item>
+        <item quantity="one">أُرسل تسجيل واحد</item>
+        <item quantity="two">أُرسل تسجيلان</item>
+        <item quantity="few">أُرسلت %d تسجيلات</item>
+        <item quantity="many">أُرسل %d تسجيلًا</item>
+        <item quantity="other">أُرسل %d تسجيل</item>
+    </plurals>
+    <string name="transfer_keep">لا يعمل النقل إلا ما دامت هذه الشاشة مفتوحة. التسجيلات المقفلة لا تظهر، والمقاطع المخفية تُرسل على شكل نغمة. والمقاطع التي قصصتها تنتقل أيضًا.</string>
+    <string name="transfer_trust">يُستحسن استخدامه على شبكة موثوقة فقط.</string>
+    <string name="transfer_no_home">يلزم توصيل الهاتف بشبكة Wi-⁠Fi.</string>
+    <string name="transfer_idle">توقف النقل بعد عشر دقائق دون استخدام.</string>
+    <string name="transfer_tries">توقف النقل بعد رموز خاطئة كثيرة.</string>
+    <string name="transfer_failed">تعذّر البدء.</string>
+    <string name="transfer_again">البدء من جديد</string>
+
+    <string name="export_whole">مع كل شيء بداخله</string>
+    <string name="export_whole_about">الاسم والمجلد والوسوم والعلامات والنص والملخص تنتقل داخل الملف. الملف غير مشفَّر.</string>
+    <string name="export_whole_hidden">المقاطع المخفية تُرسل على شكل نغمة، وعندئذ لا يُدرج الملخص ولا النصوص المكتوبة.</string>
+    <string name="export_whole_cuts">المقاطع التي قصصتها موجودة أيضًا داخل الملف: أي مشغّل عادي يشغّلها.</string>
+    <string name="export_whole_locked">التسجيلات المقفلة لا تُرسل بهذه الطريقة.</string>
+
+    <string name="web_title">التسجيلات على الهاتف</string>
+    <string name="web_code">يُرجى كتابة الرمز الظاهر على الهاتف</string>
+    <string name="web_enter">متابعة</string>
+    <string name="web_wrong">رمز خاطئ</string>
+    <string name="web_taken">فُتحت هذه النافذة من قبل على حاسوب آخر. يُرجى البدء من جديد على الهاتف.</string>
+    <string name="web_empty">لا توجد تسجيلات</string>
+    <string name="web_hidden">مكان المقاطع المخفية نغمة</string>
+    <string name="web_cuts">المقاطع المقصوصة موجودة داخل الملف</string>
+    <string name="web_download">تنزيل</string>
+    <string name="web_zip">تنزيل المحدد في ملف ZIP واحد (دون تحديد: الكل)</string>
+    <string name="web_upload">إرسال ملفات إلى الهاتف</string>
+    <string name="web_sending">جارٍ الإرسال</string>
+    <string name="web_added">أُضيف</string>
+    <string name="web_here">موجود على الهاتف من قبل، أو في سلة مهملاته</string>
+    <string name="web_silent">لا صوت فيه</string>
+    <string name="web_unreadable">تعذّرت قراءته</string>
+    <string name="web_full">لا مساحة على الهاتف</string>
+    <string name="web_later">لم يكن الهاتف قد انتهى منه بعد. يُرجى التحقق على الهاتف مما إذا كان قد أُضيف.</string>
+    <string name="web_stopped">أُوقف على الهاتف. يُرجى إرساله مجددًا.</string>
+    <string name="web_busy">هناك عملية نقل أخرى جارية. يُرجى المحاولة مجددًا عند انتهائها.</string>
+    <string name="web_lost">انقطع الاتصال بالهاتف</string>
+</resources>

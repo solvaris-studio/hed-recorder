@@ -23,6 +23,15 @@ import org.json.JSONObject
 enum class Swipe { NONE, TRASH, FAVORITE, SHARE, TRANSCRIBE }
 data class Swipes(val right: Swipe = Swipe.FAVORITE, val left: Swipe = Swipe.TRASH)
 
+/** The buttons of the recording screen that can be put away. Pause and stop are always there. */
+data class Buttons(val marker: Boolean = true, val note: Boolean = true, val name: Boolean = true, val live: Boolean = true, val microphone: Boolean = true) {
+    fun toJson(): JSONObject = JSONObject().put("marker", marker).put("note", note).put("name", name).put("live", live).put("microphone", microphone)
+
+    companion object {
+        fun parse(o: JSONObject) = Buttons(o.optBoolean("marker", true), o.optBoolean("note", true), o.optBoolean("name", true), o.optBoolean("live", true), o.optBoolean("microphone", true))
+    }
+}
+
 private inline fun <reified T : Enum<T>> JSONObject.pick(name: String, other: T): T = enumValues<T>().firstOrNull { it.name == optString(name) } ?: other
 
 /** How the owner wants the app to look and behave. Kept as text, so that the backup and the settings file take it as it is. */
@@ -30,6 +39,7 @@ object Looks {
     val SIZES = listOf(0.9f, 1f, 1.15f, 1.3f)
     val look = MutableStateFlow(Look())
     val swipes = MutableStateFlow(Swipes())
+    val buttons = MutableStateFlow(Buttons())
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("app", Context.MODE_PRIVATE)
     private fun json(ctx: Context, name: String) = runCatching { JSONObject(prefs(ctx).getString(name, null) ?: "{}") }.getOrDefault(JSONObject())
@@ -40,6 +50,7 @@ object Looks {
         look.value = Look(o.pick("night", Night.SYSTEM), o.optBoolean("black"), o.optBoolean("wallpaper"), o.optBoolean("dense"), SIZES.minBy { kotlin.math.abs(it - text) }, o.pick("wave", Wave.BARS))
         val l = json(ctx, "list")
         swipes.value = Swipes(l.pick("right", Swipe.FAVORITE), l.pick("left", Swipe.TRASH))
+        buttons.value = Buttons.parse(json(ctx, "record"))
     }
 
     fun save(ctx: Context, l: Look) {
@@ -53,6 +64,11 @@ object Looks {
     fun save(ctx: Context, s: Swipes) {
         prefs(ctx).edit().putString("list", JSONObject().put("right", s.right.name).put("left", s.left.name).toString()).apply()
         swipes.value = s
+    }
+
+    fun save(ctx: Context, b: Buttons) {
+        prefs(ctx).edit().putString("record", b.toJson().toString()).apply()
+        buttons.value = b
     }
 
     /** Android remembers it, and uses it for the first moment of the app too. */

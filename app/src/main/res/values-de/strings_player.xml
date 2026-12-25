@@ -1,0 +1,24 @@
+<resources>
+    <string name="go_to">Zu einer Zeit springen</string>
+    <string name="go_to_label">Stunden, Minuten und Sekunden</string>
+    <string name="go_to_hint">Ziffern genügen: ⁨1234⁩ ist ⁨12:34⁩. Länge der Aufnahme: ⁨%1$s⁩</string>
+    <string name="go_to_far">Das liegt nach dem Ende der Aufnahme. Ihre Länge: ⁨%1$s⁩</string>
+    <string name="go_to_at">Zu ⁨%1$s⁩ springen</string>
+    <string name="way_back">Zurück zu ⁨%1$s⁩</string>
+    <string name="strip_hint">Finger vom Streifen wegziehen für feinere Schritte</string>
+    <string name="strip_finer">Feiner: ⁨%1$d⁩-fach</string>
+    <string name="stop_previous">Vorherige Stelle: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">Nächste Stelle: ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">Zum Anfang der Aufnahme</string>
+    <string name="stop_last">Kein Marker oder Kapitel mehr</string>
+    <string name="skip_title">Sprunglänge in Sekunden</string>
+    <string name="skip_choose">Sprunglänge wählen</string>
+    <plurals name="skip_back">
+        <item quantity="one">%d Sekunde zurück</item>
+        <item quantity="other">%d Sekunden zurück</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">%d Sekunde vor</item>
+        <item quantity="other">%d Sekunden vor</item>
+    </plurals>
+</resources>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">Transferir com um computador</string>
+    <string name="transfer_open">Em um computador na mesma rede Wi‑Fi, digite este endereço inteiro em um navegador:</string>
+    <string name="transfer_warning">O navegador vai dizer que a conexão não é particular, porque o celular criou o próprio certificado. Compare a impressão digital e depois continue.</string>
+    <string name="transfer_print">Impressão digital do certificado</string>
+    <string name="transfer_code">Código para digitar no computador</string>
+    <string name="transfer_waiting">Aguardando o computador</string>
+    <string name="transfer_joined">Há um computador conectado</string>
+    <string name="transfer_sending">Enviando</string>
+    <string name="transfer_receiving">Recebendo</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d gravação enviada</item>
+        <item quantity="many">%d gravações enviadas</item>
+        <item quantity="other">%d gravações enviadas</item>
+    </plurals>
+    <string name="transfer_keep">Só funciona enquanto esta tela está aberta. Gravações bloqueadas não aparecem, e os trechos ocultos são enviados como um tom. Os trechos que você cortou também vão.</string>
+    <string name="transfer_trust">Use apenas em uma rede de confiança.</string>
+    <string name="transfer_no_home">Conecte o celular a uma rede Wi‑Fi.</string>
+    <string name="transfer_idle">Parou após dez minutos sem uso.</string>
+    <string name="transfer_tries">Parou após muitos códigos errados.</string>
+    <string name="transfer_failed">Não foi possível iniciar.</string>
+    <string name="transfer_again">Começar de novo</string>
+
+    <string name="export_whole">Com tudo dentro</string>
+    <string name="export_whole_about">O nome, a pasta, as etiquetas, os marcadores, a transcrição e o resumo vão dentro do arquivo. O arquivo não é criptografado.</string>
+    <string name="export_whole_hidden">Os trechos ocultos são enviados como um tom, e então o resumo e os textos escritos ficam de fora.</string>
+    <string name="export_whole_cuts">Os trechos que você cortou também estão dentro do arquivo: um player comum os reproduz.</string>
+    <string name="export_whole_locked">Gravações bloqueadas não são enviadas assim.</string>
+
+    <string name="web_title">Gravações no celular</string>
+    <string name="web_code">Digite o código que aparece no celular</string>
+    <string name="web_enter">Continuar</string>
+    <string name="web_wrong">Código errado</string>
+    <string name="web_taken">Esta janela já foi aberta em outro computador. Comece de novo no celular.</string>
+    <string name="web_empty">Nenhuma gravação</string>
+    <string name="web_hidden">Os trechos ocultos são um tom</string>
+    <string name="web_cuts">Os trechos cortados estão dentro do arquivo</string>
+    <string name="web_download">Baixar</string>
+    <string name="web_zip">Baixar as escolhidas em um só ZIP (nenhuma escolhida: todas)</string>
+    <string name="web_upload">Enviar arquivos para o celular</string>
+    <string name="web_sending">Enviando</string>
+    <string name="web_added">Adicionado</string>
+    <string name="web_here">Já está no celular, ou na lixeira dele</string>
+    <string name="web_silent">Não tem som</string>
+    <string name="web_unreadable">Não foi possível ler</string>
+    <string name="web_full">Sem espaço no celular</string>
+    <string name="web_later">O celular ainda não tinha terminado com ele. Veja no celular se ele foi adicionado.</string>
+    <string name="web_stopped">Interrompido no celular. Envie de novo.</string>
+    <string name="web_busy">Há outra transferência em andamento. Tente de novo quando ela terminar.</string>
+    <string name="web_lost">A conexão com o celular foi encerrada</string>
+</resources>

@@ -28,6 +28,7 @@
     </plurals>
     <string name="news_unknown">The recording itself is fine. You can try again.</string>
     <string name="news_memory">Transcribing was cut short a few times, probably because the phone is low on free memory. What was ready is kept. Close other apps and try again.</string>
+    <string name="news_stopped">Android stopped a long task. What was finished is kept, and the rest goes on when the app is opened.</string>
     <!-- How long is left -->
     <string name="left_moment">Less than a minute left</string>
     <plurals name="left_minutes">

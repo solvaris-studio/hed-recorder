@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">Speicher freigeben</string>
+    <string name="free_act_about">Den Ton von Aufnahmen entfernen, die in deiner Sicherung sind</string>
+    <string name="free_about">Wähle die Aufnahmen, deren Ton dieses Handy verlassen soll. Name, Transkript, Notizen und Marker bleiben hier. Bevor etwas entfernt wird, wird der Ton aus der Sicherung zurückgelesen und verglichen.</string>
+    <string name="free_no_place">Noch kann nichts entfernt werden. Dafür braucht es eine eingeschaltete Sicherung außerhalb dieses Handys: einen Computer zu Hause, einen Server oder einen Cloud-Dienst. Ein Ordner zählt nicht.</string>
+    <string name="free_none">Keine Aufnahme ist in ihrem jetzigen Stand außerhalb dieses Handys gesichert.</string>
+    <plurals name="free_stale">
+        <item quantity="one">Eine Aufnahme wurde seit der letzten Sicherung geändert</item>
+        <item quantity="other">%d Aufnahmen wurden seit der letzten Sicherung geändert</item>
+    </plurals>
+    <string name="free_all">Alle auswählen</string>
+    <string name="free_in">In: %s</string>
+    <string name="free_remove">Ton vom Handy entfernen (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">Den Ton dieser Aufnahme entfernen?</item>
+        <item quantity="other">Den Ton von %d Aufnahmen entfernen?</item>
+    </plurals>
+    <string name="free_ask_text">Danach liegt die einzige Kopie des Tons in deiner Sicherung. Auch die zweite Kopie im Speicher des Handys, die Hed noch kennt, wird entfernt. Jede Aufnahme wird zuerst zurückgelesen, dafür werden %s heruntergeladen.</string>
+    <string name="free_ask_key">Bewahre deinen Wiederherstellungsschlüssel auf. Ohne ihn lässt sich der Ton nach einer Neuinstallation oder auf einem neuen Handy nicht zurückholen.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">Eine davon hat kein Transkript. Solange ihr Ton nicht hier ist, kann sie nicht transkribiert werden.</item>
+        <item quantity="other">%d davon haben kein Transkript. Solange ihr Ton nicht hier ist, können sie nicht transkribiert werden.</item>
+    </plurals>
+    <string name="free_confirm">Ton entfernen</string>
+    <string name="job_free">Speicher wird freigegeben</string>
+    <string name="job_bring">Ton wird zurückgeholt</string>
+    <plurals name="free_done">
+        <item quantity="one">Ton von %1$d Aufnahme entfernt. %2$s freigegeben.</item>
+        <item quantity="other">Ton von %1$d Aufnahmen entfernt. %2$s freigegeben.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">Eine Kopie des Tons ist noch auf diesem Handy, außerhalb der App.</item>
+        <item quantity="other">%d Kopien des Tons sind noch auf diesem Handy, außerhalb der App.</item>
+    </plurals>
+    <string name="free_kept">Nicht entfernt: %s</string>
+    <string name="free_why_changed">im jetzigen Stand nicht gesichert</string>
+    <string name="free_why_answer">die Sicherung hat nicht geantwortet</string>
+    <string name="free_why_differs">die Kopie in der Sicherung stimmt nicht überein</string>
+    <string name="free_why_held">ein anderes Handy verwaltet diese Sicherung</string>
+    <string name="free_why_wifi">wartet auf Wi‑Fi</string>
+    <string name="free_why_here">die Datei auf diesem Handy ist beschädigt</string>
+    <string name="free_why_write">dieses Handy konnte seine Dateien nicht ändern</string>
+    <string name="free_why_busy">gesperrt, im Papierkorb oder wird gerade transkribiert</string>
+    <string name="away_section">Ton nur in der Sicherung (%d)</string>
+    <string name="away_mark">Ton nur in der Sicherung</string>
+    <string name="away_title">Der Ton ist in der Sicherung</string>
+    <string name="away_text">Er wurde von diesem Handy entfernt, um Speicher freizugeben. Transkript, Notizen und Marker sind hier.</string>
+    <string name="away_bring">Ton zurückholen</string>
+    <string name="away_bring_item">Ton zurückholen, %1$s</string>
+    <string name="away_needed">Dafür musst du zuerst den Ton zurückholen.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">Eine Aufnahme wurde nicht transkribiert: Ihr Ton ist nur in der Sicherung.</item>
+        <item quantity="other">%d Aufnahmen wurden nicht transkribiert: Ihr Ton ist nur in der Sicherung.</item>
+    </plurals>
+    <string name="bring_done">Der Ton ist wieder auf diesem Handy.</string>
+    <string name="bring_missing">Der Ton wurde in keiner eingeschalteten Sicherung gefunden. Verbinde dich wieder mit dem Computer, der ihn hat, oder, wenn er in einer früheren Sicherung ist, stelle diese mit ihrem Wiederherstellungsschlüssel wieder her.</string>
+    <string name="bring_away">Die Sicherung hat nicht geantwortet. Versuche es erneut, wenn sie erreichbar ist.</string>
+    <string name="bring_wifi">Diese Sicherung wird nur im Wi‑Fi verwendet. Verbinde dich und versuche es erneut.</string>
+    <string name="details_away">Der Ton ist in der Sicherung und nicht auf diesem Handy, deshalb kann er jetzt nicht geprüft werden.</string>
+    <string name="details_away_where">Entfernt am %1$s. Er war in: %2$s</string>
+    <string name="trash_away_title">In den Papierkorb verschieben?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">Der Ton von einer davon wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung. Sie bleibt im Papierkorb, bis du sie endgültig löschst.</item>
+        <item quantity="other">Der Ton von %d davon wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung. Sie bleiben im Papierkorb, bis du sie endgültig löschst.</item>
+    </plurals>
+    <string name="trash_away_deletes">Das endgültige Löschen gilt auch für die Sicherung, außer wenn ein anderes Handy diese Sicherung verwaltet oder den Ton von sich entfernt hat.</string>
+    <string name="erase_backup_off">Keine Sicherung ist eingeschaltet, deshalb wird jetzt in keiner Sicherung etwas gelöscht. Wird dieselbe Sicherung wieder eingeschaltet, kann dort auch gelöscht werden, was du hier endgültig löschst.</string>
+    <plurals name="erase_away">
+        <item quantity="one">Der Ton von einer davon wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung. Wird er auch dort gelöscht, bleibt nichts davon übrig.</item>
+        <item quantity="other">Der Ton von %d davon wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung. Wird er auch dort gelöscht, bleibt nichts davon übrig.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">Der Ton von einer davon ist nur in einer früheren Sicherung. Löschen auf diesem Handy löscht ihn dort nicht.</item>
+        <item quantity="other">Der Ton von %d davon ist nur in einer früheren Sicherung. Löschen auf diesem Handy löscht ihn dort nicht.</item>
+    </plurals>
+    <string name="erase_one_text">Die Aufnahme und ihre Kopien werden jetzt gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="erase_one_backup">In der Sicherung wird sie erst beim nächsten Sichern gelöscht. Sie bleibt dort, wenn ein anderes Handy diese Sicherung verwaltet oder diesen Ton von sich entfernt hat.</string>
+    <string name="erase_one_away">Ihr Ton wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung. Wird er auch dort gelöscht, bleibt nichts davon übrig.</string>
+    <string name="erase_one_earlier">Ihr Ton ist nur in einer früheren Sicherung. Das Löschen auf diesem Handy löscht ihn dort nicht.</string>
+    <string name="trash_away_row">Bleibt, bis du sie löschst: Ihr Ton wurde vom Handy entfernt, um Speicher freizugeben, und ist in der Sicherung</string>
+    <plurals name="stranded">
+        <item quantity="one">Der Ton von %d Aufnahme ist nicht auf diesem Handy, und keine andere Sicherung außerhalb des Handys behält ihn sicher. Hole ihn zuerst zurück oder bewahre den Wiederherstellungsschlüssel auf.</item>
+        <item quantity="other">Der Ton von %d Aufnahmen ist nicht auf diesem Handy, und keine andere Sicherung außerhalb des Handys behält ihn sicher. Hole ihn zuerst zurück oder bewahre den Wiederherstellungsschlüssel auf.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">Der Ton von %d Aufnahme ist nicht auf diesem Handy, und keine andere Sicherung außerhalb des Handys behält ihn sicher. Hole ihn zuerst zurück.</item>
+        <item quantity="other">Der Ton von %d Aufnahmen ist nicht auf diesem Handy, und keine andere Sicherung außerhalb des Handys behält ihn sicher. Hole ihn zuerst zurück.</item>
+    </plurals>
+    <string name="stranded_wait">Warte, bis das Handy mit dem Freigeben von Speicher fertig ist.</string>
+    <string name="stranded_old_computer">Sobald der neue Computer verbunden ist, erreicht dieses Handy den alten nicht mehr.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">Eine neue Sicherung kann noch nicht gestartet werden: Der Ton von %d Aufnahme ist nicht auf diesem Handy, und die neue bekäme ihn nicht. Hole ihn zuerst zurück.</item>
+        <item quantity="other">Eine neue Sicherung kann noch nicht gestartet werden: Der Ton von %d Aufnahmen ist nicht auf diesem Handy, und die neue bekäme ihn nicht. Hole ihn zuerst zurück.</item>
+    </plurals>
+    <string name="new_backup_anyway">Trotzdem starten</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">Der Ton von %d Aufnahme ist nicht auf diesem Handy, und die neue Sicherung bekommt ihn nicht. Er bleibt nur in der früheren Sicherung, und spätere Änderungen an dieser Aufnahme werden nicht gesichert. Geht die frühere Sicherung verloren oder lässt sie sich nicht öffnen, ist der Ton endgültig weg.</item>
+        <item quantity="other">Der Ton von %d Aufnahmen ist nicht auf diesem Handy, und die neue Sicherung bekommt ihn nicht. Er bleibt nur in der früheren Sicherung, und spätere Änderungen an diesen Aufnahmen werden nicht gesichert. Geht die frühere Sicherung verloren oder lässt sie sich nicht öffnen, ist der Ton endgültig weg.</item>
+    </plurals>
+    <string name="stranded_title">Ton, der nur dort ist</string>
+    <string name="stranded_go">Weiter</string>
+    <plurals name="place_gone">
+        <item quantity="one">Der Ton von %d Aufnahme, der nicht auf diesem Handy ist, ist hier nicht mehr zu finden</item>
+        <item quantity="other">Der Ton von %d Aufnahmen, der nicht auf diesem Handy ist, ist hier nicht mehr zu finden</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">%d Aufnahme nicht hierher gesendet: Der Ton ist nicht auf diesem Handy</item>
+        <item quantity="other">%d Aufnahmen nicht hierher gesendet: Der Ton ist nicht auf diesem Handy</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">%d auf diesem Handy gelöschte Aufnahme liegt noch hier, weil ein anderes Handy vielleicht nur diese Kopie des Tons hat</item>
+        <item quantity="other">%d auf diesem Handy gelöschte Aufnahmen liegen noch hier, weil ein anderes Handy vielleicht nur diese Kopie des Tons hat</item>
+    </plurals>
+    <string name="kept_erase">Auch aus dieser Sicherung löschen</string>
+    <string name="kept_erase_about">Wird das andere Handy noch benutzt, verliert es diesen Ton.</string>
+    <string name="went_offloaded">Ihr Ton ist nur in der Sicherung.</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notifications that a transcript or a summary is ready, or did not work -->
+    <string name="news_channel">Transcriptions et résumés</string>
+    <string name="news_channel_about">Une notification discrète quand ils sont prêts, ou en cas d’échec</string>
+    <string name="news_text">La transcription est prête</string>
+    <string name="news_sum">Le résumé est prêt</string>
+    <string name="news_written">Le texte est prêt</string>
+    <string name="news_both">La transcription et le résumé sont prêts</string>
+    <string name="news_all">Les textes sont prêts</string>
+    <plurals name="news_texts">
+        <item quantity="one">%d transcription est prête</item>
+        <item quantity="many">%d transcriptions sont prêtes</item>
+        <item quantity="other">%d transcriptions sont prêtes</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">%d enregistrement est prêt à lire</item>
+        <item quantity="many">%d enregistrements sont prêts à lire</item>
+        <item quantity="other">%d enregistrements sont prêts à lire</item>
+    </plurals>
+    <string name="news_text_failed">La transcription n’a pas fonctionné</string>
+    <string name="news_sum_failed">Le résumé n’a pas fonctionné</string>
+    <string name="news_written_failed">Le texte n’a pas été rédigé</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">La transcription n’a pas fonctionné pour %d enregistrement</item>
+        <item quantity="many">La transcription n’a pas fonctionné pour %d enregistrements</item>
+        <item quantity="other">La transcription n’a pas fonctionné pour %d enregistrements</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">La transcription ou le résumé n’a pas fonctionné pour %d enregistrement</item>
+        <item quantity="many">La transcription ou le résumé n’a pas fonctionné pour %d enregistrements</item>
+        <item quantity="other">La transcription ou le résumé n’a pas fonctionné pour %d enregistrements</item>
+    </plurals>
+    <string name="news_unknown">L’enregistrement lui-même est intact. Vous pouvez réessayer.</string>
+    <string name="news_memory">La transcription a été interrompue plusieurs fois, sans doute parce que le téléphone manque de mémoire libre. Ce qui était prêt est conservé. Fermez d’autres applications et réessayez.</string>
+    <string name="news_stopped">Android a arrêté une tâche longue. Ce qui était terminé est conservé, et le reste reprendra à l’ouverture de l’application.</string>
+    <!-- How long is left -->
+    <string name="left_moment">Moins d’une minute restante</string>
+    <plurals name="left_minutes">
+        <item quantity="one">Environ %d minute restante</item>
+        <item quantity="many">Environ %d minutes restantes</item>
+        <item quantity="other">Environ %d minutes restantes</item>
+    </plurals>
+    <string name="left_hour">Environ une heure restante</string>
+    <string name="left_long">Temps restant : environ %1$s</string>
+</resources>

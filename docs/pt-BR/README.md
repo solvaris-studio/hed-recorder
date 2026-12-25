@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/search.svg" width="40" alt=""></td>
-    <td><b>Encontra o que você procura.</b> Pesquise por título, etiqueta, data ou qualquer coisa que tenha sido dita.</td>
+    <td><b>Encontra o que você procura.</b> Pesquise por título, etiqueta, data ou qualquer coisa que tenha sido dita. Uma pasta inteligente guarda uma pesquisa e se atualiza sozinha.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/cut.svg" width="40" alt=""></td>
@@ -48,11 +48,15 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/share.svg" width="40" alt=""></td>
-    <td><b>Exporta</b> áudio em M4A, MP3, Opus, FLAC e WAV, e texto em TXT, Markdown, DOCX, PDF, SRT, VTT e JSON.</td>
+    <td><b>Exporta</b> áudio em M4A, MP3, Opus, FLAC e WAV, e texto em TXT, Markdown, DOCX, PDF, SRT, VTT e JSON. Você também pode compartilhar uma gravação com tudo dentro (nome, pasta, etiquetas, marcadores, texto e resumo, em um arquivo sem criptografia), por exemplo por Bluetooth.</td>
+  </tr>
+  <tr>
+    <td width="64" align="center"><img src="../images/icons/computer.svg" width="40" alt=""></td>
+    <td><b>Passa gravações para um computador e dele para o celular</b> pela sua rede de casa, no navegador do computador, sem instalar nada nele. Funciona somente enquanto a tela de transferência está aberta, depois que você digita o código mostrado no celular.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/backup.svg" width="40" alt=""></td>
-    <td><b>Faz backup</b> em um ou mais lugares: uma pasta, o seu próprio computador ou um serviço que você escolher (Nextcloud, outro servidor WebDAV ou armazenamento S3, e também Dropbox e Google Drive nas versões compiladas com eles). Por padrão, os dados são criptografados no celular: um serviço nunca recebe suas gravações nem textos sem criptografia, e para uma pasta ou o seu computador você pode desativar a criptografia.</td>
+    <td><b>Faz backup</b> em um ou mais lugares: uma pasta, o seu próprio computador ou um serviço que você escolher (Nextcloud, outro servidor WebDAV ou armazenamento S3, e também Dropbox e Google Drive nas versões compiladas com eles). Por padrão, os dados são criptografados no celular: um serviço nunca recebe suas gravações nem textos sem criptografia, e para uma pasta ou o seu computador você pode desativar a criptografia. Quando um computador ou um serviço já tem o backup de uma gravação, você pode remover o áudio dela do celular para liberar espaço e trazê-lo de volta depois.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/lock.svg" width="40" alt=""></td>
@@ -68,7 +72,7 @@
   </tr>
 </table>
 
-As telas do app estão em hebraico e inglês. Não há anúncios, rastreamento nem conta, e tudo é gratuito.
+As telas do app estão em oito idiomas: hebraico, inglês, espanhol, árabe, russo, francês, alemão e português do Brasil. A transcrição é feita para o hebraico. Não há anúncios, rastreamento nem conta, e tudo é gratuito.
 
 ## Instalação
 

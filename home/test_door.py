@@ -99,6 +99,14 @@ class Door(unittest.TestCase):
         with mock.patch.object(hed_home.shutil, "disk_usage", return_value=mock.Mock(free=1000)):
             self.assertEqual(self.ask("POST /transcribe", b"x"), 507)
 
+    def test_no_reaches_a_phone_that_is_still_sending(self):
+        with mock.patch.object(hed_home.shutil, "disk_usage", return_value=mock.Mock(free=1000)):
+            self.assertEqual(self.ask("POST /transcribe", bytes(8 << 20)), 507)
+        for _ in range(2):
+            self.assertTrue(Handler.uploads.acquire(blocking=False))
+            self.addCleanup(Handler.uploads.release)
+        self.assertEqual(self.ask("POST /transcribe", bytes(8 << 20)), 503)
+
     def test_silent_guests_do_not_fill_the_house(self):
         quiet = [socket.create_connection(self.server.server_address, 5) for _ in range(GUESTS)]
         self.addCleanup(lambda: [q.close() for q in quiet])

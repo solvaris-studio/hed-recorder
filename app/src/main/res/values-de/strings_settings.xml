@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings: the front page, the pages and their cards. -->
+<resources>
+    <string name="group_text">Text und Automatisierung</string>
+    <string name="group_keep">Aufbewahrung und Datenschutz</string>
+    <string name="group_app">Die App</string>
+    <string name="page_sound">Aufnahmearten und Qualität</string>
+    <string name="page_export">Export und Dateinamen</string>
+    <string name="page_text">Transkription und Zusammenfassung</string>
+    <string name="page_backup">Sicherung und Wiederherstellung</string>
+    <string name="page_look">Aussehen und Liste</string>
+    <string name="what_means">Was das bedeutet</string>
+
+    <!-- What is chosen now, in one short line under the name of a page -->
+    <string name="now_kind">⁨%1$s⁩: ⁨%2$s⁩</string>
+    <string name="now_home">Auf ⁨%1$s⁩</string>
+    <string name="now_no_model">Noch kein Transkriptionsmodell</string>
+    <plurals name="now_rules">
+        <item quantity="one">%d Regel ist eingeschaltet</item>
+        <item quantity="other">%d Regeln sind eingeschaltet</item>
+    </plurals>
+    <string name="now_rules_none">Noch keine Regeln</string>
+    <string name="now_rules_off">Alle Regeln sind ausgeschaltet</string>
+    <string name="now_backup_off">Sicherung ist aus</string>
+    <string name="now_backup_on">Sicherung ist an</string>
+    <string name="now_backup_nowhere">Noch kein Sicherungsziel</string>
+    <string name="now_backup_wrong">Es gibt ein Problem mit der Sicherung</string>
+    <string name="now_locked">App-Sperre ist an</string>
+    <string name="now_open">App-Sperre ist aus</string>
+    <string name="now_look">Farben: ⁨%1$s⁩, Text: ⁨%2$s⁩</string>
+
+    <string name="sound_kinds">Aufnahmearten</string>
+    <string name="sound_file">Die Datei</string>
+    <string name="sound_mic">Mikrofon</string>
+    <string name="sound_format">Dateityp</string>
+    <string name="sound_headset">Kopfhörer</string>
+    <string name="headset_short">Zweimaliges Drücken ihrer Taste setzt einen Marker</string>
+    <string name="export_when">Die Aufnahme selbst ändert sich nicht</string>
+    <string name="names_parts">Was im Namen steht</string>
+
+    <string name="speech_model">Transkriptionsmodell</string>
+    <string name="speech_absent">Nicht installiert</string>
+    <string name="speech_on">An</string>
+    <string name="speech_off">Aus</string>
+    <string name="speech_new">Neue Aufnahmen</string>
+    <string name="speech_words">Wörter und Sprecher</string>
+    <string name="speech_extra">Weitere Funktionen</string>
+    <string name="home_short">Transkribiert schneller und schreibt Zusammenfassungen</string>
+    <string name="home_leave">Verbindung zu ⁨%1$s⁩ trennen?</string>
+    <string name="home_leave_about">Dann transkribiert das Handy, und Zusammenfassungen werden nicht geschrieben. Die Sicherung auf diesen Computer wird beendet, und was dort schon liegt, bleibt. Zum erneuten Verbinden scanne einen neuen Code am Computer.</string>
+    <string name="voices_short">Wenn du einen Sprecher benennst, fragt das Handy beim nächsten Mal, ob er es ist. Beim Ausschalten wird das Gelernte gelöscht.</string>
+
+    <string name="copies_place">Wo die Kopie liegt</string>
+    <string name="move_phone">Umzug auf ein anderes Handy</string>
+    <string name="move_save">Keine Aufnahmen und keine Schlüssel</string>
+    <string name="move_load">Ersetzt die Einstellungen hier</string>
+    <string name="move_what">Was in der Datei steht und was das Laden bewirkt</string>
+
+    <string name="lock_block">Sperre</string>
+    <string name="app_lock_short">Öffnet sich mit dem Fingerabdruck oder Code des Handys</string>
+    <string name="lock_recordings">Gesperrte Aufnahmen</string>
+    <string name="code_show">Wiederherstellungscode anzeigen</string>
+    <string name="code_show_about">Nach deinem Fingerabdruck oder dem Code des Handys</string>
+    <string name="left_phone">Was das Handy verlassen hat</string>
+
+    <string name="look_screen">Bildschirm</string>
+    <string name="about_project">Das Projekt</string>
+    <string name="about_law">Wann ein Gespräch aufgenommen werden darf</string>
+</resources>

@@ -78,12 +78,15 @@ object Thoughts {
         val t = whole.kept(d.readUser().edits, info.frames, info.meta.profile.spec.rate)
         val lines = t.said()
         if (lines.isEmpty()) return
-        val sent = JSONArray(lines.map { JSONArray(listOf(who(ctx, t, it.speaker), it.text)) })
+        // The computer writes in Hebrew or in English, whatever the screen speaks, and a speaker without a name is told to it in the same one.
+        val language = if (rightToLeft(lines.take(50).joinToString(" ") { it.text })) "he" else "en"
+        val there = ctx.speaking(language)
+        val sent = JSONArray(lines.map { JSONArray(listOf(who(there, t, it.speaker), it.text)) })
         val own = kind?.takeIf { it.startsWith(Templates.KIND) }?.let { k -> Templates.all(ctx).find { it.name == k.removePrefix(Templates.KIND) } }
         val request = JSONObject().put("do", "sum").put("kind", kind?.takeIf { own == null && !it.startsWith(Templates.KIND) } ?: kind(info.meta.profile.id)).put("wish", own?.wish).put("date", date(info.meta.startedAt, info.meta.zone))
-            .put("language", if (rightToLeft(lines.take(50).joinToString(" ") { it.text })) "he" else "en").put("lines", sent)
+            .put("language", language).put("lines", sent)
         val answer = gate.think(request, mapOf(id to sent.toString().toByteArray().size), cancelled, progress)
-        library.saveInsight(id) { withNames(ctx, d, whole, Insight.of(answer, lines, "home", System.currentTimeMillis()), Insight::renamed).carry(it) }
+        library.saveInsight(id) { withNames(there, d, whole, Insight.of(answer, lines, "home", System.currentTimeMillis()), Insight::renamed).carry(it) }
     }
 
     /** An email, a post or lesson notes. Nothing is sent with it but the words. */
@@ -95,12 +98,14 @@ object Thoughts {
         val t = whole.kept(d.readUser().edits, info.frames, info.meta.profile.spec.rate)
         val lines = t.said()
         if (lines.isEmpty()) throw Nothing()
-        val sent = JSONArray(lines.map { JSONArray(listOf(who(ctx, t, it.speaker), it.text)) })
+        val language = if (rightToLeft(lines.take(50).joinToString(" ") { it.text })) "he" else "en"
+        val there = ctx.speaking(language)
+        val sent = JSONArray(lines.map { JSONArray(listOf(who(there, t, it.speaker), it.text)) })
         val request = JSONObject().put("do", "write").put("what", kind.name.lowercase()).put("kind", kind(info.meta.profile.id)).put("date", date(info.meta.startedAt, info.meta.zone))
-            .put("language", if (rightToLeft(lines.take(50).joinToString(" ") { it.text })) "he" else "en").put("lines", sent)
+            .put("language", language).put("lines", sent)
         val answer = gate.think(request, mapOf(id to sent.toString().toByteArray().size), cancelled, progress)
         val made = Written.of(kind, answer, lines, "home", System.currentTimeMillis()) ?: throw Nothing()
-        library.saveWritten(id) { all -> all.filter { it.kind != kind } + withNames(ctx, d, whole, made, Written::renamed) }
+        library.saveWritten(id) { all -> all.filter { it.kind != kind } + withNames(there, d, whole, made, Written::renamed) }
     }
 
     /** The transcript is not what it was when [w] was written. From the background. */
@@ -133,13 +138,10 @@ object Thoughts {
                 answer(ctx.applicationContext, of, q, all) { stopped }
             } catch (_: CancellationException) {
                 null
-            } catch (_: Gate.Stranger) {
-                Asked(q, failed = R.string.home_stranger)
-            } catch (_: Gate.Away) {
-                Asked(q, failed = R.string.home_away)
             } catch (e: Exception) {
-                android.util.Log.w("HED", "ask: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
-                Asked(q, failed = R.string.ask_failed)
+                val home = News.Why.of(e)
+                if (home == null) android.util.Log.w("HED", "ask: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+                Asked(q, failed = home?.text ?: R.string.ask_failed)
             } finally {
                 one.unlock()
             }?.takeIf { of.isNotEmpty() || !Library.get(ctx).let { l -> it.from.any { id -> runCatching { l.store.dir(id).readUser().locked }.getOrDefault(false) } } }
@@ -157,6 +159,8 @@ object Thoughts {
     suspend fun answer(ctx: Context, of: String, question: String, all: List<Recording>, cancelled: () -> Boolean): Asked {
         val gate = Gate(ctx)
         val library = Library.get(ctx)
+        val language = if (rightToLeft(question)) "he" else "en"
+        val there = ctx.speaking(language)
         suspend fun kept(id: String, only: Set<Int>?): Transcript? {
             val (frames, edits) = library.edits(id) ?: return null
             val t = library.transcript(id) ?: return null
@@ -167,13 +171,14 @@ object Thoughts {
             val sent = JSONArray()
             val bytes = LinkedHashMap<String, Int>()
             for ((id, t, heading) in parts) t.said().forEachIndexed { i, s ->
-                val l = JSONArray(listOfNotNull(who(ctx, t, s.speaker), s.text, heading.takeIf { i == 0 }))
+                val l = JSONArray(listOfNotNull(who(there, t, s.speaker), s.text, heading.takeIf { i == 0 }))
                 sent.put(l)
                 bytes.merge(id, l.toString().toByteArray().size, Int::plus)
+                // Shown under the answer, and so in the language of the screen.
                 lines += Line(id, who(ctx, t, s.speaker), s)
             }
             if (lines.isEmpty()) return null
-            val request = JSONObject().put("do", "ask").put("question", question).put("date", LocalDate.now().toString()).put("language", if (rightToLeft(question)) "he" else "en").put("lines", sent)
+            val request = JSONObject().put("do", "ask").put("question", question).put("date", LocalDate.now().toString()).put("language", language).put("lines", sent)
             val a = gate.think(request, bytes, cancelled)
             val quotes = a.getJSONArray("lines").let { n -> (0 until n.length()).mapNotNull { lines.getOrNull(n.getInt(it)) } }.distinct()
                 .map { Quote(it.id, it.speaker.ifEmpty { null }, it.said.text, it.said.from, it.said.to) }

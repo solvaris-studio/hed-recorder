@@ -1,6 +1,7 @@
 package app.hed.recorder
 
 import android.content.Context
+import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -63,6 +64,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -70,7 +72,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -79,13 +84,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.edit
 import app.hed.audio.Paragraph
@@ -96,6 +101,8 @@ import app.hed.audio.profileName
 import app.hed.backup.Backups
 import app.hed.data.Library
 import app.hed.data.Recording
+import app.hed.data.SmartFolder
+import app.hed.data.SmartFolders
 import app.hed.design.Hed
 import app.hed.design.R as D
 import app.hed.text.Gate
@@ -113,7 +120,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Which recordings are shown. All of it has to fit. [locked] is the only place where locked recordings are seen. */
-data class Filter(val favorites: Boolean = false, val locked: Boolean = false, val folder: String? = null, val tag: String? = null)
+data class Filter(val favorites: Boolean = false, val locked: Boolean = false, val folder: String? = null, val tag: String? = null, /** A smart folder, on top of the others. */ val smart: SmartFolder? = null)
 
 enum class Order(val title: Int) {
     NEW(R.string.order_new), OLD(R.string.order_old), LONG(R.string.order_long), BIG(R.string.order_big), NAME(R.string.order_name);
@@ -128,22 +135,42 @@ enum class Order(val title: Int) {
 }
 
 /** What the list shows. Lives above the screens, so coming back from the player finds the same place. */
-class LibraryState(order: Order = Order.NEW) {
-    val list = LazyListState()
+class LibraryState(order: Order = Order.NEW, line: Int = 0, offset: Int = 0) {
+    val list = LazyListState(line, offset)
     var query by mutableStateOf<String?>(null) // null: the search field is closed
     var filter by mutableStateOf(Filter())
     var order by mutableStateOf(order)
     var selected by mutableStateOf(emptySet<String>())
     /** What was recorded a moment ago, while its name and its folder are offered. */
     var saved by mutableStateOf<String?>(null)
+
+    /** For a screen that Android makes again after it ended the app. The order is a setting, and is read from there. */
+    fun toBundle() = Bundle().apply {
+        putString("query", query)
+        putBoolean("favorites", filter.favorites); putBoolean("locked", filter.locked); putString("folder", filter.folder); putString("tag", filter.tag); putString("smart", filter.smart?.id)
+        // Android takes only so much. A selection that large is left behind, and the rest is not.
+        if (selected.size <= 2000) putStringArrayList("selected", ArrayList(selected))
+        putString("saved", saved)
+        putInt("line", list.firstVisibleItemIndex)
+        putInt("offset", list.firstVisibleItemScrollOffset)
+    }
+
+    companion object {
+        fun from(b: Bundle?, order: Order, smart: () -> List<SmartFolder> = { emptyList() }) = if (b == null) LibraryState(order) else LibraryState(order, b.getInt("line"), b.getInt("offset")).apply {
+            query = b.getString("query")
+            filter = Filter(b.getBoolean("favorites"), b.getBoolean("locked"), b.getString("folder"), b.getString("tag"), b.getString("smart")?.let { id -> smart().firstOrNull { it.id == id } })
+            selected = b.getStringArrayList("selected")?.toSet().orEmpty()
+            saved = b.getString("saved")
+        }
+    }
 }
 
 /** The list with its day headings, ready to draw. */
 class Shown(val lines: List<Any>, val ids: List<String>, val query: String = "", /** The first paragraph in which a searched word was said. */ val said: Map<String, Int> = emptyMap(), val order: Order = Order.NEW)
 class Day(val date: LocalDate, val seconds: Long)
 
-private fun fits(r: Recording, f: Filter) =
-    r.deletedAt == 0L && r.locked == f.locked && (!f.favorites || r.favorite) && (f.folder == null || r.folder == f.folder) && (f.tag == null || f.tag in r.tagList)
+private fun fits(r: Recording, f: Filter, today: LocalDate = LocalDate.now()) =
+    r.deletedAt == 0L && r.locked == f.locked && (!f.favorites || r.favorite) && (f.folder == null || r.folder == f.folder) && (f.tag == null || f.tag in r.tagList) && f.smart?.fits(r, today, ZoneId.systemDefault()) != false
 
 /** The first line of each month in a list that is ordered by date, and how many recordings the month has. */
 internal class Month(val month: YearMonth, val line: Int, val count: Int)
@@ -158,11 +185,15 @@ internal fun months(lines: List<Any>): List<Month> {
 }
 
 /** Recordings that are about what was searched, in other words. */
-private class Near(val query: String, val found: List<Pair<Recording, Quote>> = emptyList())
+private class Near(val query: String, val smart: SmartFolder? = null, val found: List<Pair<Recording, Quote>> = emptyList())
 
 internal fun arrange(all: List<Recording>, query: String?, filter: Filter, text: (Recording) -> String, find: (String) -> Map<String, Int>, order: Order = Order.NEW, name: (Recording) -> String = { it.title.orEmpty() }): Shown {
-    val words = query?.trim()?.lowercase()?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
+    fun split(t: String?) = t?.trim()?.lowercase()?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
+    val typed = split(query)
+    // A smart folder has words of its own, which are looked for exactly like what is typed.
+    val words = split(filter.smart?.words) + typed
     val heard = words.map(find)
+    val today = LocalDate.now()
     val zone = ZoneId.systemDefault()
     val lines = ArrayList<Any>()
     val ids = ArrayList<String>()
@@ -173,7 +204,7 @@ internal fun arrange(all: List<Recording>, query: String?, filter: Filter, text:
         day?.let { lines[heading] = Day(it, seconds) }
     }
     val fitting = all.filter { r -> // the newest is first
-        fits(r, filter) && (words.isEmpty() || text(r).let { t -> words.indices.all { i -> words[i] in t || r.id in heard[i] } })
+        fits(r, filter, today) && (words.isEmpty() || text(r).let { t -> words.indices.all { i -> words[i] in t || r.id in heard[i] } })
     }
     val sorted = when (order) {
         Order.NEW -> fitting
@@ -199,7 +230,8 @@ internal fun arrange(all: List<Recording>, query: String?, filter: Filter, text:
     }
     close()
     val said = HashMap<String, Int>()
-    if (words.isNotEmpty()) for (id in ids) heard.firstNotNullOfOrNull { it[id] }?.let { said[id] = it }
+    // Only what was typed is quoted under a recording.
+    if (typed.isNotEmpty()) for (id in ids) heard.takeLast(typed.size).firstNotNullOfOrNull { it[id] }?.let { said[id] = it }
     return Shown(lines, ids, query?.trim().orEmpty(), said, order)
 }
 
@@ -208,6 +240,7 @@ internal fun arrange(all: List<Recording>, query: String?, filter: Filter, text:
 fun ListScreen(
     saving: Boolean, library: Library, all: List<Recording>?, state: LibraryState, /** Null while a recording runs, because the microphone would hear it. */ playback: Playback?, actions: Actions,
     onOpen: (Recording, searched: String?, atMs: Long?) -> Unit, locked: Int, onUnlock: (() -> Unit) -> Unit, onCopies: () -> Unit, onBackup: () -> Unit, onImport: () -> Unit, onAsk: (String?) -> Unit, onGo: (Over) -> Unit,
+    /** Recordings whose sound is kept and which are not finished, so they are in no list. */ unsaved: Int, onRetry: () -> Unit,
 ) {
     val c = Hed.colors
     val ctx = LocalContext.current
@@ -216,7 +249,10 @@ fun ListScreen(
     var ordering by rememberSaveable { mutableStateOf(false) }
     // null while the first look at the library is still running
     val index = remember(ctx) { SearchIndex(ctx) }
-    val shown by produceState<Shown?>(null, all, state.query, state.filter, state.order) {
+    // "The last N days" of a smart folder moves at midnight.
+    var day by remember { mutableStateOf(LocalDate.now()) }
+    LifecycleResumeEffect(Unit) { day = LocalDate.now(); onPauseOrDispose {} }
+    val shown by produceState<Shown?>(null, all, state.query, state.filter, state.order, day) {
         if (all != null) value = withContext(Dispatchers.Default) {
             val from = System.nanoTime()
             arrange(all, state.query, state.filter, index::text, library::find, state.order, ctx::titleOf).also { if (!state.query.isNullOrBlank()) Log.d("HED", "search among ${all.size}: ${(System.nanoTime() - from) / 1_000_000} ms") }
@@ -225,18 +261,21 @@ fun ListScreen(
     // What means the same comes a moment later, under what has the words themselves.
     val near by produceState<Near>(Near(""), shown) {
         val q = shown?.query.orEmpty()
-        if (value.query != q) value = Near(q)
+        val smart = state.filter.smart
+        if (value.query != q || value.smart != smart) value = Near(q, smart)
         if (q.length < 3 || !Meanings.ready(ctx)) return@produceState
         delay(350)
         val here = shown!!.ids.toSet()
-        val others = all.orEmpty().filter { it.id !in here && fits(it, state.filter) }.associateBy { it.id }
-        value = Near(q, Meanings.find(ctx, library, q, others.keys, 6).mapNotNull { h ->
+        // What is near in meaning has to be in the smart folder too, with its words.
+        val inside = if (smart?.words.isNullOrBlank()) null else withContext(Dispatchers.Default) { arrange(all.orEmpty(), null, state.filter, index::text, library::find).ids.toSet() }
+        val others = all.orEmpty().filter { it.id !in here && fits(it, state.filter) && inside?.contains(it.id) != false }.associateBy { it.id }
+        value = Near(q, smart, Meanings.find(ctx, library, q, others.keys, 6).mapNotNull { h ->
             library.transcript(h.recording)?.let { t -> beginning(t, h.paragraph) }?.let { quote -> others.getValue(h.recording) to quote }
         })
     }
     // A recording may be locked, moved or deleted, and another filter chosen, before the next answer. Whatever does not belong here now is not shown.
     val alike = remember(near, all, state.filter, shown) {
-        if (near.query != shown?.query.orEmpty()) emptyList() else near.found.mapNotNull { (r, q) -> all?.find { it.id == r.id }?.takeIf { fits(it, state.filter) && it.id !in shown?.ids.orEmpty() }?.let { it to q } }
+        if (near.query != shown?.query.orEmpty() || near.smart != state.filter.smart) emptyList() else near.found.mapNotNull { (r, q) -> all?.find { it.id == r.id }?.takeIf { fits(it, state.filter) && it.id !in shown?.ids.orEmpty() }?.let { it to q } }
     }
     LaunchedEffect(all, state.query == null) { if (all != null && state.query != null) withContext(Dispatchers.Default) { all.forEach { ensureActive(); index.text(it) } } }
     val selection = state.selected.isNotEmpty()
@@ -256,13 +295,15 @@ fun ListScreen(
             val changed by Backups.changed.collectAsStateWithLifecycle()
             val there by produceState(emptySet<String>(), all, changed) { value = withContext(Dispatchers.IO) { Backups(ctx, store).there() } }
             if (live) Filters(all.orEmpty(), state, locked, onUnlock)
+            // Above whatever the list says, so that an empty one never hides it.
+            if (unsaved > 0) Line(D.drawable.ic_warn, pluralStringResource(R.plurals.unsaved, unsaved, unsaved), onRetry)
             when {
                 list == null -> Box(Modifier.weight(1f)) {
                     val late by produceState(false) { delay(600); value = true }
                     if (late) Text(stringResource(R.string.reading), Modifier.padding(20.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = c.soft, style = MaterialTheme.typography.bodyLarge)
                 }
-                !live && !saving -> Empty(Modifier.weight(1f), onCopies, onBackup, onImport)
-                list.ids.isEmpty() && alike.isEmpty() && !saving -> Text(
+                !live && !saving && unsaved == 0 -> Empty(Modifier.weight(1f), onCopies, onBackup, onImport)
+                list.ids.isEmpty() && alike.isEmpty() && !saving && (live || unsaved == 0) -> Text(
                     stringResource(if (state.query.isNullOrBlank()) R.string.filter_none else R.string.search_none),
                     Modifier.weight(1f).padding(20.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = c.soft, style = MaterialTheme.typography.bodyLarge,
                 )
@@ -280,15 +321,15 @@ fun ListScreen(
 /** The order of the list, and in a long one the way to a month. */
 @Composable
 private fun Ordering(order: Order, lines: List<Any>, onDone: () -> Unit, onOrder: (Order) -> Unit, onLine: (Int) -> Unit) = Sheet(stringResource(R.string.order), onDone) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Order.entries.forEach { o -> FilterChip(o == order, { onOrder(o); onDone() }, { Text(stringResource(o.title), style = MaterialTheme.typography.bodyLarge) }) }
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Order.entries.forEach { o -> FilterChip(o == order, { onOrder(o); onDone() }, { Text(stringResource(o.title), style = MaterialTheme.typography.bodyLarge) }, Modifier.semantics { role = Role.RadioButton }) }
     }
     val months = remember(lines) { months(lines) }
     if (months.size > 1) {
         Part(R.string.order_month)
         val names = DateTimeFormatter.ofPattern("LLLL yyyy", LocalResources.current.configuration.locales[0])
         months.forEach { m ->
-            Row(Modifier.fillMaxWidth().clickable { onLine(m.line); onDone() }.defaultMinSize(minHeight = 48.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onLine(m.line); onDone() }.defaultMinSize(minHeight = 48.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(names.format(m.month), style = MaterialTheme.typography.bodyLarge)
                 Text(pluralStringResource(R.plurals.recordings_count, m.count, m.count), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
             }
@@ -311,6 +352,7 @@ private fun TopBar(live: Boolean, state: LibraryState, onOrder: () -> Unit, onIm
                 if (live) Entry(D.drawable.ic_search, R.string.ask_all, onAsk)
                 if (live) Entry(D.drawable.ic_folder, R.string.folders_tags) { onGo(Over.FOLDERS) }
                 Entry(D.drawable.ic_import, R.string.import_files, onImport)
+                Entry(D.drawable.ic_computer, R.string.transfer_title) { onGo(Over.TRANSFER) }
                 Entry(D.drawable.ic_storage, R.string.storage) { onGo(Over.STORAGE) }
                 Entry(D.drawable.ic_trash, R.string.trash) { onGo(Over.TRASH) }
             }
@@ -321,7 +363,8 @@ private fun TopBar(live: Boolean, state: LibraryState, onOrder: () -> Unit, onIm
 @Composable
 private fun SearchBar(state: LibraryState) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // Not over what was typed before the screen was turned: the keyboard would cover what was found.
+    LaunchedEffect(Unit) { if (state.query.isNullOrEmpty()) focus.requestFocus() }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton({ state.query = null }) { Icon(painterResource(D.drawable.ic_back), stringResource(R.string.back)) }
         TextField(
@@ -357,7 +400,7 @@ private fun SelectionBar(chosen: List<Recording>, state: LibraryState, shown: Sh
             DropdownMenu(open, { open = false }) {
                 DropdownMenuItem({ Text(stringResource(R.string.folder)) }, { open = false; actions.dialog = Ask.Folder(chosen) }, leadingIcon = { Icon(painterResource(D.drawable.ic_folder), null) })
                 DropdownMenuItem({ Text(stringResource(R.string.tags)) }, { open = false; actions.dialog = Ask.Tags(chosen) }, leadingIcon = { Icon(painterResource(D.drawable.ic_tag), null) })
-                DropdownMenuItem({ Text(stringResource(R.string.export)) }, { open = false; actions.dialog = Ask.Export(chosen) }, leadingIcon = { Icon(painterResource(D.drawable.ic_import), null) })
+                DropdownMenuItem({ Text(stringResource(R.string.export)) }, { open = false; actions.export(chosen) }, leadingIcon = { Icon(painterResource(D.drawable.ic_import), null) })
                 if (chosen.any { it.words == 0 }) DropdownMenuItem({ Text(stringResource(R.string.text_start)) }, { open = false; actions.transcribe(chosen.filter { it.words == 0 }.map { it.id }); done() }, leadingIcon = { Icon(painterResource(D.drawable.ic_text), null) })
                 if (chosen.any { it.words > 0 }) DropdownMenuItem({ Text(stringResource(R.string.export_text)) }, { open = false; actions.dialog = Ask.ExportText(chosen.filter { it.words > 0 }) }, leadingIcon = { Icon(painterResource(D.drawable.ic_text), null) })
                 if (chosen.size > 1) DropdownMenuItem({ Text(stringResource(R.string.join)) }, { open = false; actions.join(chosen); done() }, leadingIcon = { Icon(painterResource(D.drawable.ic_cut), null) })
@@ -372,7 +415,7 @@ private fun SelectionBar(chosen: List<Recording>, state: LibraryState, shown: Sh
 /** One thing worth a look, above the list. */
 @Composable
 internal fun Line(icon: Int, text: String, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clickable(onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
 ) {
     Icon(painterResource(icon), null, Modifier.size(20.dp), tint = Hed.colors.tape)
     Text(text, color = Hed.colors.tape, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -385,13 +428,16 @@ private fun Filters(all: List<Recording>, state: LibraryState, locked: Int, onUn
     val folders = remember(live) { live.mapNotNull { it.folder }.distinct().sorted() }
     val tags = remember(live) { live.flatMap { it.tagList }.distinct().sorted() }
     val favorites = live.any { it.favorite }
+    val saved by SmartFolders.of(LocalContext.current.filesDir).all.collectAsStateWithLifecycle()
+    val smart = remember(saved) { saved.byName() }
     val f = state.filter
     LaunchedEffect(Guard.recordings) { if (!Guard.recordings && state.filter.locked) { state.filter = Filter(); state.selected = emptySet() } }
     // The last recording of a folder may leave it while the folder is shown.
-    LaunchedEffect(folders, tags, favorites, locked, f) {
-        state.filter = Filter(f.favorites && favorites, f.locked && locked > 0, f.folder?.takeIf { f.locked || it in folders }, f.tag?.takeIf { f.locked || it in tags })
+    LaunchedEffect(folders, tags, favorites, locked, f, smart) {
+        // A smart folder that was changed is taken as it is now, and one that was deleted is let go.
+        state.filter = Filter(f.favorites && favorites, f.locked && locked > 0, f.folder?.takeIf { f.locked || it in folders }, f.tag?.takeIf { f.locked || it in tags }, f.smart?.let { s -> smart.firstOrNull { it.id == s.id } })
     }
-    if (folders.isEmpty() && tags.isEmpty() && !favorites && locked == 0) return
+    if (folders.isEmpty() && tags.isEmpty() && !favorites && locked == 0 && smart.isEmpty()) return
     @Composable
     fun Chip(on: Boolean, icon: Int?, text: String, onClick: () -> Unit) = FilterChip(
         on, onClick, { Text(text, style = MaterialTheme.typography.bodyMedium) }, leadingIcon = icon?.let { { Icon(painterResource(it), null, Modifier.size(18.dp)) } },
@@ -400,6 +446,10 @@ private fun Filters(all: List<Recording>, state: LibraryState, locked: Int, onUn
         Chip(f == Filter(), null, stringResource(R.string.all)) { state.filter = Filter() }
         if (favorites) Chip(f.favorites, D.drawable.ic_star, stringResource(R.string.favorites)) { state.filter = f.copy(favorites = !f.favorites, locked = false) }
         if (locked > 0) Chip(f.locked, D.drawable.ic_lock, stringResource(R.string.locked)) { if (f.locked) state.filter = Filter() else onUnlock { state.filter = Filter(locked = true) } }
+        smart.forEach { s ->
+            val on = f.smart?.id == s.id
+            Chip(on, D.drawable.ic_search, s.name) { state.filter = if (on) f.copy(smart = null) else f.copy(smart = s, locked = false) }
+        }
         folders.forEach { n -> Chip(f.folder == n, D.drawable.ic_folder, n) { state.filter = f.copy(folder = n.takeIf { f.folder != n }, locked = false) } }
         tags.forEach { n -> Chip(f.tag == n, D.drawable.ic_tag, n) { state.filter = f.copy(tag = n.takeIf { f.tag != n }, locked = false) } }
     }
@@ -435,7 +485,8 @@ private fun Recordings(shown: Shown, near: List<Pair<Recording, Quote>>, saving:
     val waiting by Texts.waiting.collectAsStateWithLifecycle()
     val res = LocalResources.current
     val swipes by Looks.swipes.collectAsStateWithLifecycle()
-    fun play(r: Recording) { if (playback?.id == r.id) playback.toggle() else playback?.open(r, ctx.titleOf(r), play = true, null) }
+    // In place of playing, one without its sound here offers to bring it back.
+    fun play(r: Recording) { if (r.away) actions.bring(listOf(r.id)) else if (playback?.id == r.id) playback.toggle() else playback?.open(r, ctx.titleOf(r), play = true, null) }
     fun swiped(r: Recording, s: Swipe) = when (s) {
         Swipe.NONE -> {}
         Swipe.TRASH -> actions.trash(listOf(r.id))
@@ -528,15 +579,18 @@ private fun Item(
             Box(round, Alignment.Center) { if (chosen) Icon(painterResource(D.drawable.ic_check), null, Modifier.size(20.dp), tint = c.background) }
         } else IconButton(onPlay ?: {}, enabled = onPlay != null) {
             Box(round, Alignment.Center) {
+                // With the time, so that two recordings without a name do not sound alike.
+                val spoken = remember(r, ctx, res) { ctx.titleOf(r) }
                 Icon(
-                    painterResource(if (playing) D.drawable.ic_pause else D.drawable.ic_play), stringResource(if (playing) R.string.item_pause else R.string.item_play, name),
+                    painterResource(if (r.away) D.drawable.ic_restore else if (playing) D.drawable.ic_pause else D.drawable.ic_play),
+                    stringResource(if (r.away) R.string.away_bring_item else if (playing) R.string.item_pause else R.string.item_play, spoken),
                     Modifier.size(20.dp), tint = if (onPlay == null) c.soft else c.tape,
                 )
             }
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(name, Modifier.weight(1f), color = c.ink, style = MaterialTheme.typography.titleMedium, textAlign = if (rtl) TextAlign.Right else TextAlign.Left, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, Modifier.weight(1f), color = c.ink, style = MaterialTheme.typography.titleMedium.named(name), maxLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 1, overflow = TextOverflow.Ellipsis)
                 Text(clock(r.keptSeconds), color = c.soft, style = Hed.digits.merge(MaterialTheme.typography.bodyMedium))
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -553,7 +607,7 @@ private fun Item(
                 if (r.favorite) Sign(D.drawable.ic_star_on, R.string.favorites, c.mark)
                 if (r.locked) Sign(D.drawable.ic_lock, R.string.locked_one)
                 if (r.words > 0) Sign(D.drawable.ic_text, R.string.item_text)
-                if (there) Sign(D.drawable.ic_backup, R.string.item_backed)
+                if (r.away) Sign(D.drawable.ic_cloud, R.string.away_mark) else if (there) Sign(D.drawable.ic_backup, R.string.item_backed)
             }
             r.gist?.takeIf { quote == null && !dense }?.let { Text(it, color = c.soft, style = MaterialTheme.typography.bodyMedium.along(it), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             if (quote != null) Text(quote.text(c.mark), Modifier.padding(top = 3.dp), color = c.ink, style = MaterialTheme.typography.bodyMedium.along(quote.before + quote.hit + quote.after), maxLines = 2, overflow = TextOverflow.Ellipsis)

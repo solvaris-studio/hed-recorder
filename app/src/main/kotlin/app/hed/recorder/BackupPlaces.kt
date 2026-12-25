@@ -105,7 +105,7 @@ fun Context.placeProblem(why: Place.Why, of: Destination, name: String = nameOf(
     Place.Why.SIGN_IN -> if (of.kind == Dropbox.KIND) getString(R.string.place_code) else getString(if (of.kind == S3.name) R.string.place_sign_key else R.string.place_sign_in, name)
     // Who agreed on a page has nothing to type.
     Place.Why.SIGN_AGAIN -> if (of.kind == Dropbox.KIND) getString(R.string.place_allow_again, name) else getString(R.string.place_sign_again)
-    Place.Why.UNTRUSTED -> getString(if (approvable(of)) R.string.place_untrusted_own else R.string.place_untrusted, name)
+    Place.Why.UNTRUSTED -> if (of.kind == Destination.HOME) getString(R.string.home_changed) else getString(if (approvable(of)) R.string.place_untrusted_own else R.string.place_untrusted, name)
     Place.Why.MOVED -> when (of.kind) { Dav.name -> getString(R.string.place_moved); S3.name -> getString(R.string.place_moved_s3); else -> getString(R.string.place_broken, name) }
     Place.Why.CLOCK -> getString(R.string.place_clock)
     Place.Why.TOO_LARGE -> getString(R.string.place_too_large, name)
@@ -141,6 +141,9 @@ fun Context.placeLines(s: Backups.Status, date: DateFormat): List<String> {
         if (s.late) getString(R.string.place_week) else null,
         if (s.waiting > 0) resources.getQuantityString(R.plurals.backup_waiting, s.waiting, s.waiting) else null,
         if (s.damaged > 0) resources.getQuantityString(R.plurals.backup_damaged, s.damaged, s.damaged) else null,
+        if (s.gone > 0) resources.getQuantityString(R.plurals.place_gone, s.gone, s.gone) else null,
+        if (s.absent > 0) resources.getQuantityString(R.plurals.place_absent, s.absent, s.absent) else null,
+        if (s.kept.isNotEmpty()) resources.getQuantityString(R.plurals.place_kept, s.kept.size, s.kept.size) else null,
         if (s.at > 0) getString(R.string.backup_last, "\u2068${date.format(Date(s.at))}\u2069") else null,
         s.room?.let { getString(R.string.place_room, Formatter.formatShortFileSize(this, it)) },
     )
@@ -156,6 +159,7 @@ val Backups.Status.wrong get() = needs || place.on && damaged > 0
 @Composable
 internal fun PlaceSheet(
     s: Backups.Status, b: Backups, onChange: (() -> Unit) -> Unit, onRun: () -> Unit, onOpen: (Ask) -> Unit, onFolder: () -> Unit, onSign: () -> Unit, onNew: () -> Unit, onEncrypt: () -> Unit, onStop: () -> Unit, onClose: () -> Unit,
+    /** The backup goes to the computer that is connected now, and not to the one it went to. */ onInstead: () -> Unit,
 ) = Sheet(LocalContext.current.nameOf(s), onClose) {
     val c = Hed.colors
     val ctx = LocalContext.current
@@ -163,6 +167,7 @@ internal fun PlaceSheet(
     val home = d.kind == Destination.HOME
     val typed = d.kind == Dav.name || d.kind == S3.name
     var naming by rememberSaveable { mutableStateOf(false) }
+    var erasing by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) } // the recordings that the owner is asked about
     var fine by remember { mutableStateOf(false) }
     val trial = rememberTrial(b) {
         fine = true
@@ -176,7 +181,7 @@ internal fun PlaceSheet(
     }
     Text(ctx.placeLines(s, rememberDate()).joinToString("\n"), Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = if (s.wrong) c.rec else c.soft, style = MaterialTheme.typography.bodyMedium)
     // The computer says by itself how much room it has, and whether it keeps backups at all.
-    if (home && d.on && s.why != Place.Why.OTHER && s.why != Place.Why.STRANGER) {
+    if (home && d.on && s.why != Place.Why.OTHER && s.why != Place.Why.STRANGER && s.why != Place.Why.UNTRUSTED) {
         val room by produceState<Long?>(null) { value = withContext(Dispatchers.IO) { runCatching { Gate(ctx).hello().backup }.getOrNull() } }
         room?.let { Text(if (it < 0) stringResource(R.string.backup_no_shelf) else stringResource(R.string.backup_room, "\u2068${Formatter.formatShortFileSize(ctx, it)}\u2069"), Modifier.padding(bottom = 8.dp), color = if (it < 0) c.rec else c.soft, style = MaterialTheme.typography.bodyMedium) }
     }
@@ -191,12 +196,9 @@ internal fun PlaceSheet(
     Block {
         // What solves it comes first.
         when (s.why) {
-            Place.Why.STRANGER -> if (home) Cell(stringResource(R.string.backup_connect), icon = D.drawable.ic_computer, acts = true) { onOpen(Ask.Speech) }
+            Place.Why.STRANGER, Place.Why.UNTRUSTED -> if (home) Cell(stringResource(R.string.backup_connect), icon = D.drawable.ic_computer, acts = true) { onOpen(Ask.Speech) }
             Place.Why.OTHER -> remember { Gate(ctx).home }?.let { now ->
-                Cell(stringResource(R.string.place_instead, now.name), icon = D.drawable.ic_computer, acts = true) {
-                    onChange { b.home = true }
-                    onClose()
-                }
+                Cell(stringResource(R.string.place_instead, now.name), icon = D.drawable.ic_computer, acts = true, onClick = onInstead)
             }
             Place.Why.NO_FOLDER -> if (d.kind == Destination.FOLDER) Cell(stringResource(R.string.place_pick), icon = D.drawable.ic_folder, acts = true, onClick = onFolder)
             Place.Why.OPEN -> Cell(stringResource(R.string.encrypt_start), icon = D.drawable.ic_lock, acts = true, onClick = onEncrypt)
@@ -209,12 +211,19 @@ internal fun PlaceSheet(
         } else Cell(stringResource(R.string.place_on), icon = D.drawable.ic_backup, acts = true) { if (d.outside && !b.encrypted) onEncrypt() else if (d.kind == Destination.DRIVE) onSign() else onChange { b.turn(d.id, true) } }
         if (d.outside && d.on) Cell(stringResource(R.string.place_sign), stringResource(if (typed) R.string.place_sign_typed else R.string.place_sign_page), icon = D.drawable.ic_lock, onClick = onSign)
         Cell(stringResource(R.string.rename), icon = D.drawable.ic_edit) { naming = true }
+        if (s.kept.isNotEmpty() && d.on) Cell(stringResource(R.string.kept_erase), stringResource(R.string.kept_erase_about), icon = D.drawable.ic_trash, acts = true, tint = c.rec) { erasing = ArrayList(s.kept) }
         // Where the place cannot tell what it got, what was sent comes back to be compared.
         if (d.outside) Flip(stringResource(R.string.place_mobile), stringResource(if (typed) R.string.place_mobile_twice else R.string.place_mobile_about), d.mobile, D.drawable.ic_signal) { onChange { b.mobile(d.id, it) } }
     }
     trial.why?.let { Failed(it, trial.source?.place ?: d, trial.source, b, ::test) }
     Block { Cell(stringResource(R.string.place_stop), stringResource(R.string.place_stop_about), icon = D.drawable.ic_close, acts = true, tint = c.rec, onClick = onStop) }
     if (naming) TextDialog(stringResource(R.string.rename), ctx.nameOf(s), stringResource(R.string.name), { naming = false }) { onChange { b.rename(d.id, it) } }
+    erasing?.let { asked ->
+        Sure(stringResource(R.string.kept_erase), stringResource(R.string.kept_erase_about), stringResource(R.string.trash_delete), { erasing = null }) {
+            onChange { b.purge(d.id, asked.toSet()) }
+            onRun()
+        }
+    }
 }
 
 @Composable

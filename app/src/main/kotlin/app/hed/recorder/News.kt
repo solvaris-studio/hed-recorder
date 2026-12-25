@@ -17,6 +17,7 @@ import app.hed.data.Library
 import app.hed.rules.Do
 import app.hed.rules.State
 import app.hed.text.Ended
+import app.hed.text.Gate
 import app.hed.text.Notice
 import app.hed.text.told
 import kotlinx.coroutines.CoroutineScope
@@ -48,8 +49,23 @@ object News {
     enum class Why(val text: Int, val again: Boolean = false) {
         SPACE(R.string.job_no_space, true), AWAY(R.string.home_away, true), STRANGER(R.string.home_stranger), MEMORY(R.string.news_memory, true),
         NOTHING(R.string.write_nothing), SILENT(R.string.quick_silent),
-        /** After this Android lets it begin again only from the screen of the app. */
-        STOPPED(R.string.job_stopped_text), UNKNOWN(R.string.news_unknown, true),
+        /** After this Android lets it begin again only from the screen of the app, and opening it is enough. */
+        STOPPED(R.string.news_stopped), UNKNOWN(R.string.news_unknown, true),
+        // The names are kept in the notification, so they are only added, never renamed.
+        HOME_BUSY(R.string.home_busy, true), HOME_FULL(R.string.home_full, true), HOME_FAILED(R.string.home_failed, true), HOME_CHANGED(R.string.home_changed), NEARBY(R.string.place_nearby);
+
+        companion object {
+            /** What went wrong with the computer at home, or null when it was something else. */
+            fun of(e: Throwable): Why? = when (e) {
+                is Gate.Away -> AWAY
+                is Gate.Stranger -> STRANGER
+                is Gate.Untrusted -> HOME_CHANGED
+                is Gate.NotAllowed -> NEARBY
+                is Gate.HomeFailed -> HOME_FAILED
+                is Gate.Refused -> when (e.code) { 503 -> HOME_BUSY; 507 -> HOME_FULL; else -> HOME_FAILED }
+                else -> null
+            }
+        }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

@@ -6,15 +6,20 @@ import android.provider.DocumentsContract
 import app.hed.audio.Edits
 import app.hed.audio.FileChoice
 import app.hed.audio.Making
+import app.hed.audio.Op
 import app.hed.audio.RecordingDir
 import app.hed.audio.Store
 import app.hed.audio.fileName
+import app.hed.audio.hasRoom
 import app.hed.text.TextFormat
 import app.hed.text.Writing
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import app.hed.design.R as D
+
+/** The edits that what others read follows. With everything inside ([whole]) the sound keeps what was cut, and only the hidden is left out. */
+internal fun told(edits: Edits, whole: Boolean) = if (whole) Edits(edits.ops.filter { it.type == Op.Type.HIDE }) else edits
 
 /** Files for others, made from recordings. What the owner hid is hidden in all of them. */
 class Exports(private val ctx: Context, private val making: Making) {
@@ -30,6 +35,14 @@ class Exports(private val ctx: Context, private val making: Making) {
     fun sound(d: RecordingDir, choice: FileChoice, dir: File, cancelled: () -> Boolean, progress: (Float) -> Unit): File {
         val name = ctx.resources.fileName(Store(ctx).fileName, d.readInfo(), d.readUser(), choice.container.extension)
         return free(dir, name, choice.container.extension).also { making.export(d, choice, name.substringBeforeLast('.'), it, cancelled, progress = progress) }
+    }
+
+    /** One file with everything inside, for another device: see [Making.outgoing]. Throws when it may not leave, or changed while it was made. */
+    fun whole(d: RecordingDir, dir: File, cancelled: () -> Boolean, progress: (Float) -> Unit): File {
+        val o = making.outgoing(d, ctx.getString(R.string.hidden_word)) ?: throw java.io.IOException("export: may not leave")
+        val size = o.size
+        if (!o.hasRoom || size != null && !hasRoom(ctx, Store(ctx), size)) throw Making.NoSpace()
+        return free(dir, o.fileName, o.container.extension).also { f -> f.outputStream().use { o.write(it, cancelled, progress) } }
     }
 
     /** Null when there is no transcript. */
@@ -51,9 +64,9 @@ class Exports(private val ctx: Context, private val making: Making) {
         return t.named { ctx.getString(R.string.speaker, it) }.paragraphs.joinToString("\n\n") { p -> listOfNotNull(p.speaker, p.text).joinToString(": ") }
     }
 
-    /** Null when nothing is hidden, and then there is nothing to look at first. */
-    fun preview(of: List<RecordingDir>): String? = of.filter { d -> !d.readUser().edits.hidden(d.readInfo().frames).isEmpty() }
-        .takeIf { it.isNotEmpty() }?.joinToString("\n\n") { said(it, it.readUser().edits) }
+    /** Null when nothing is hidden, and then there is nothing to look at first. [whole]: with everything inside. */
+    fun preview(of: List<RecordingDir>, whole: Boolean = false): String? = of.filter { d -> !d.readUser().edits.hidden(d.readInfo().frames).isEmpty() }
+        .takeIf { it.isNotEmpty() }?.joinToString("\n\n") { said(it, told(it.readUser().edits, whole)) }
 
     /** Into the document the owner made, or new ones in the folder they chose. */
     fun save(files: List<File>, dir: File, place: Uri, folder: Boolean, mime: String) {

@@ -1,6 +1,7 @@
 package app.hed.recorder
 
 import app.hed.data.Recording
+import app.hed.data.SmartFolder
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
@@ -59,5 +60,29 @@ class ListTest {
         assertEquals(listOf("b"), ids(query = "גינה"))
         assertEquals(listOf("d"), ids(query = "word", heard = mapOf("d" to 2)))
         assertEquals(2, arrange(all, "word", Filter(), { "" }, { mapOf("d" to 2) }).said["d"])
+    }
+
+    @Test fun `the words of a smart folder are looked for in the names and in what was said`() {
+        val garden = Filter(smart = SmartFolder("s", "n", words = "גינה"))
+        assertEquals(listOf("b"), ids(garden))
+        assertEquals(listOf("d"), ids(Filter(smart = SmartFolder("s", "n", words = "word")), heard = mapOf("d" to 2)))
+        // With what is typed, both are needed.
+        assertEquals(listOf("b"), ids(garden, query = "גינה"))
+        assertTrue(ids(garden, query = "אבא").isEmpty())
+    }
+
+    @Test fun `only what was typed is quoted`() {
+        val find = { word: String -> mapOf("d" to if (word == "y") 5 else 2) }
+        val filter = Filter(smart = SmartFolder("s", "n", words = "y"))
+        assertEquals(2, arrange(all, "x", filter, { "" }, find).said["d"])
+        assertTrue(arrange(all, null, filter, { "" }, find).said.isEmpty())
+    }
+
+    @Test fun `a smart folder never shows locked or trashed ones, and a chip narrows inside it`() {
+        val long = SmartFolder("s", "n", atLeast = 1) // every recording is long enough
+        assertEquals(listOf("d", "c", "b", "a"), ids(Filter(smart = long)))
+        assertTrue(ids(Filter(locked = true, smart = long)).isEmpty())
+        assertEquals(listOf("d", "c"), ids(Filter(folder = "work", smart = long)))
+        assertEquals(listOf("d"), ids(Filter(tag = "a", smart = SmartFolder("s", "n", folder = "work"))))
     }
 }

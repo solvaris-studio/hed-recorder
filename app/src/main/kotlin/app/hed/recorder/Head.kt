@@ -145,7 +145,7 @@ fun Aim(head: Head, long: Boolean, modifier: Modifier) {
 fun Clock(text: String, onOpen: () -> Unit) {
     val label = stringResource(R.string.go_to)
     Box(
-        Modifier.clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) { contentDescription = label }.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        Modifier.clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) { contentDescription = "$text, $label" }.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

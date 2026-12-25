@@ -57,12 +57,13 @@ fun TrashScreen(all: List<Recording>, /** Locked ones, while they are not open. 
                 items(inside, key = { it.id }) { r ->
                     val left = (Library.TRASH_DAYS - (System.currentTimeMillis() - r.deletedAt) / 86_400_000L).toInt().coerceAtLeast(1)
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val name = ctx.titleOf(r)
                         Column(Modifier.weight(1f)) {
-                            Text(ctx.titleOf(r), style = MaterialTheme.typography.titleMedium)
-                            Text(clock(r.seconds) + ", " + pluralStringResource(R.plurals.days_left, left, left), color = c.soft, style = MaterialTheme.typography.bodySmall)
+                            Text(name, style = MaterialTheme.typography.titleMedium.named(name))
+                            Text(clock(r.seconds) + ", " + if (r.away) stringResource(R.string.trash_away_row) else pluralStringResource(R.plurals.days_left, left, left), color = c.soft, style = MaterialTheme.typography.bodySmall)
                         }
-                        IconButton({ actions.untrash(listOf(r.id)) }) { Icon(painterResource(D.drawable.ic_restore), stringResource(R.string.trash_restore)) }
-                        IconButton({ actions.dialog = Ask.Erase(listOf(r.id)) }) { Icon(painterResource(D.drawable.ic_trash), stringResource(R.string.trash_delete), tint = c.rec) }
+                        IconButton({ actions.untrash(listOf(r.id)) }) { Icon(painterResource(D.drawable.ic_restore), named(stringResource(R.string.trash_restore), name)) }
+                        IconButton({ actions.dialog = Ask.Erase(listOf(r.id)) }) { Icon(painterResource(D.drawable.ic_trash), named(stringResource(R.string.trash_delete), name), tint = c.rec) }
                     }
                 }
             }

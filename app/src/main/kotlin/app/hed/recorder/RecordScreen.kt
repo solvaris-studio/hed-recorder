@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -60,13 +61,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hed.audio.Journal
 import app.hed.audio.Status
 import app.hed.audio.Store
@@ -91,18 +97,22 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
     val can = remember { Pack.LIVE.ready(ctx) }
     var wanted by remember { mutableStateOf(LiveText.on(ctx)) }
     val live = wanted && !shut
+    // A button that was put away is only not shown. What records and what is saved does not change with it.
+    val buttons by Looks.buttons.collectAsStateWithLifecycle()
     // Which window is open, and for which recording: the one with its name, or a note about a moment of it. It is still open after the screen turned.
     var open by rememberSaveable { mutableStateOf<Pair<String, Long>?>(null) }
-    val onNote: ((Long) -> Unit)? = s.id?.takeIf { !shut && tape.notes != null }?.let { id -> { at -> open = id to at; tape.said(null) } }
-    val line = @Composable { if (!shut) Line(tape, { open = s.id?.let { it to NAME } }) { client.place()?.let { onNote?.invoke(it) } } }
-    val turn: (() -> Unit)? = if (!can || shut) null else ({ wanted = !wanted; LiveText.turn(ctx, wanted); if (!wanted) LiveText.stop() })
+    val onNote: ((Long) -> Unit)? = s.id?.takeIf { buttons.note && !shut && tape.notes != null }?.let { id -> { at -> open = id to at; tape.said(null) } }
+    val onName: (() -> Unit)? = if (!buttons.name) null else ({ open = s.id?.let { it to NAME } })
+    val onWrite: (() -> Unit)? = if (!buttons.note) null else ({ client.place()?.let { onNote?.invoke(it) } })
+    val line = @Composable { if (!shut && (onName != null || onWrite != null)) Line(tape, onName, onWrite) }
+    val turn: (() -> Unit)? = if (!can || shut || !buttons.live) null else ({ wanted = !wanted; LiveText.turn(ctx, wanted); if (!wanted) LiveText.stop() })
     Box(Modifier.fillMaxSize().background(Hed.colors.background).safeDrawingPadding()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val high = maxHeight
             if (maxWidth > high && high < 520.dp) {
                 Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1.2f).fillMaxHeight()) {
-                        Bar(s, client, live, turn, onMinimize)
+                        Bar(s, client, live, turn, buttons.microphone, onMinimize)
                         Tape(s, tape, Modifier.weight(1f))
                         if (live) LivePanel(s, store, Modifier.weight(1f)) else Overview(s, tape)
                         Spacer(Modifier.height(12.dp))
@@ -114,13 +124,13 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
                             line()
                             Notice(s, tape, onNote)
                         }
-                        Controls(s, client, tape)
+                        Controls(s, client, tape, buttons.marker)
                     }
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1f)) {
-                        Bar(s, client, live, turn, onMinimize)
+                        Bar(s, client, live, turn, buttons.microphone, onMinimize)
                         Spacer(Modifier.weight(0.25f))
                         Clock(s, big = high > 600.dp)
                         line()
@@ -131,7 +141,7 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
                         Notice(s, tape, onNote)
                         Spacer(Modifier.weight(0.35f))
                     }
-                    Controls(s, client, tape)
+                    Controls(s, client, tape, buttons.marker)
                 }
             }
         }
@@ -240,15 +250,15 @@ private fun rememberTape(s: Status, store: Store): TapeState {
 }
 
 @Composable
-private fun Bar(s: Status, client: RecorderClient, live: Boolean, onLive: (() -> Unit)?, onMinimize: () -> Unit) {
+private fun Bar(s: Status, client: RecorderClient, live: Boolean, onLive: (() -> Unit)?, microphone: Boolean, onMinimize: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onMinimize) { Icon(painterResource(D.drawable.ic_down), stringResource(R.string.minimize)) }
         Text(
-            LocalResources.current.profileName(s.profile), Modifier.weight(1f).padding(start = 4.dp),
+            LocalResources.current.profileName(s.profile), Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
             style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         if (onLive != null) IconButton(onLive) { Icon(painterResource(D.drawable.ic_text), stringResource(if (live) R.string.live_hide else R.string.live_show), tint = if (live) Hed.colors.tape else Hed.colors.ink) }
-        Microphone(s, client)
+        if (microphone) Microphone(s, client)
     }
 }
 
@@ -267,8 +277,9 @@ private fun Microphone(s: Status, client: RecorderClient) {
         }
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem({ Text(stringResource(R.string.mic_auto)) }, { client.setMicrophone(0); open = false })
+            val inUse = s.microphone?.substringAfter(':')?.toIntOrNull()
             audio.getDevices(AudioManager.GET_DEVICES_INPUTS).filter { it.type in microphoneTypes }.distinctBy { it.type to it.productName }.forEach { d ->
-                DropdownMenuItem({ Text(res.microphoneName(d.type)) }, { client.setMicrophone(d.id); open = false })
+                DropdownMenuItem({ Text(res.microphoneName(d.type)) }, { client.setMicrophone(d.id); open = false }, Modifier.semantics { if (d.id == inUse) selected = true })
             }
         }
     }
@@ -297,21 +308,23 @@ private fun Clock(s: Status, big: Boolean) {
 
 /** What it is called, where it goes, and a way to write something down. */
 @Composable
-private fun Line(tape: TapeState, onName: () -> Unit, onNote: () -> Unit) {
+private fun Line(tape: TapeState, onName: (() -> Unit)?, onNote: (() -> Unit)?) {
     val c = Hed.colors
     val called = tape.called
     val notes = tape.notes
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(horizontal = 8.dp), Arrangement.Center, Alignment.CenterVertically) {
         if (called == null || notes == null) return@Row
-        val name = called.name ?: stringResource(R.string.rec_name_add)
+        // The name goes its own way, and the line the screen's.
+        val name = called.name?.let(::isolated) ?: stringResource(R.string.rec_name_add)
+        val screen = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr
         val text = called.folder?.let { stringResource(R.string.rec_called_in, name, it) } ?: name
         val about = stringResource(R.string.rec_called)
-        TextButton(onName, Modifier.weight(1f, fill = false).semantics { contentDescription = "$about, $text" }) {
-            Text(text, color = c.soft, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (onName != null) TextButton(onName, Modifier.weight(1f, fill = false).semantics { contentDescription = "$about, $text" }) {
+            Text(text, color = c.soft, style = MaterialTheme.typography.bodyMedium.copy(textDirection = screen), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val add = stringResource(R.string.rec_note_add)
         val count = if (notes.isEmpty()) null else stringResource(R.string.rec_notes, notes.size)
-        TextButton(onNote, Modifier.semantics { contentDescription = if (count == null) add else "$add, $count" }) {
+        if (onNote != null) TextButton(onNote, Modifier.semantics { contentDescription = if (count == null) add else "$add, $count" }) {
             Icon(painterResource(D.drawable.ic_edit), null, Modifier.size(18.dp), tint = c.soft)
             Spacer(Modifier.width(6.dp))
             Text(count ?: stringResource(R.string.rec_note), color = c.soft, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
@@ -373,7 +386,7 @@ private fun Notice(s: Status, tape: TapeState, onNote: ((Long) -> Unit)?) {
 }
 
 @Composable
-private fun Controls(s: Status, client: RecorderClient, tape: TapeState) {
+private fun Controls(s: Status, client: RecorderClient, tape: TapeState, marker: Boolean) {
     val paused = s.phase == Status.Phase.PAUSED
     fun mark(backMs: Long, text: Int) {
         val at = client.mark(backMs) ?: return
@@ -388,7 +401,9 @@ private fun Controls(s: Status, client: RecorderClient, tape: TapeState) {
             Modifier.weight(1f),
         ) { if (paused) client.resume() else client.pause() }
         StopButton(Modifier.weight(1.5f)) { client.stop() }
-        SideButton(
+        // Its place stays empty, so that pause and stop are where the finger knows them.
+        if (!marker) Spacer(Modifier.weight(1f))
+        else SideButton(
             D.drawable.ic_flag, stringResource(R.string.marker), Modifier.weight(1f), longLabel = stringResource(R.string.marker_back),
             onLong = { mark(30_000, R.string.marker_added_back) },
         ) { mark(0, if (s.markers == 0) R.string.marker_added else R.string.rec_marker_added) } // the long press is explained once in a recording

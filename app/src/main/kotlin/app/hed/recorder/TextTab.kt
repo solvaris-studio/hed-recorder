@@ -42,6 +42,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +68,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -96,6 +100,12 @@ private const val UNSURE = 0.6f
 /** Words the owner chose, all in one paragraph. */
 private data class Chosen(val paragraph: Int, val first: Int, val last: Int)
 
+/** The chosen words while the screen is turned. A place that the transcript does not have is let go. */
+private fun chosenSaver(t: Transcript) = listSaver<Chosen?, Int>(
+    { c -> c?.let { listOf(it.paragraph, it.first, it.last) }.orEmpty() },
+    { (p, first, last) -> Chosen(p, first, last).takeIf { first <= last && t.paragraphs.getOrNull(p)?.words?.indices.let { words -> words != null && first in words && last in words } } },
+)
+
 /** Words that are searched for, in the order they were said. */
 class Found(t: Transcript, query: String) {
     val places: List<Triple<Int, Int, Int>> = plain(query).trim().split(' ').filter { it.isNotEmpty() }.let { q ->
@@ -116,8 +126,8 @@ fun TextTab(
     val c = Hed.colors
     val ctx = LocalContext.current
     val list = rememberLazyListState()
-    var chosen by remember(t.madeAt) { mutableStateOf<Chosen?>(null) }
-    var fixing by remember(t.madeAt) { mutableStateOf<Chosen?>(null) }
+    var chosen by rememberSaveable(t.madeAt, stateSaver = chosenSaver(t)) { mutableStateOf<Chosen?>(null) }
+    var fixing by rememberSaveable(t.madeAt, stateSaver = chosenSaver(t)) { mutableStateOf<Chosen?>(null) }
     val removed = remember(edits, frames) { edits.removed(frames) }
     val rate = r.rate
     fun gone(w: Word): Boolean = ((w.from + w.to).toLong() * rate / 2000).let { m -> removed.any { m >= it.from && m < it.to } }
@@ -240,6 +250,12 @@ private fun ParagraphLine(
     }
     val play = stringResource(R.string.play_from_here)
     val edit = stringResource(R.string.text_choose)
+    // What the lines and the colors show, in words.
+    val state = listOfNotNull(
+        if (p.words.any(gone)) stringResource(R.string.para_cut) else null,
+        if (p.words.any(veiled)) stringResource(R.string.para_hidden) else null,
+        if (p.words.any { it.sure < UNSURE && !it.fixed && it.text.isNotEmpty() }) stringResource(R.string.para_unsure) else null,
+    ).joinToString(", ")
     Row(Modifier.fillMaxWidth().background(if (current) c.deck else c.background).padding(horizontal = 20.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         // In a box of its own, so that a paragraph in the other language still has the time beside it.
         Box(Modifier.weight(1f)) {
@@ -249,6 +265,7 @@ private fun ParagraphLine(
                     .semantics {
                         onClick(play) { tap(0); true }
                         customActions = listOf(CustomAccessibilityAction(edit) { onChooseAll(); true })
+                        if (state.isNotEmpty()) stateDescription = state
                     }
                     .drawBehind {
                         val l = layout ?: return@drawBehind
@@ -279,13 +296,15 @@ private fun ChosenBar(r: Recording, words: List<Word>, edits: Edits, gone: Boole
     val text = words.filter { it.text.isNotEmpty() }.joinToString(" ") { it.text }
     val from = words.first().from.toLong() * r.rate / 1000
     val to = words.last().to.toLong() * r.rate / 1000
-    Row(Modifier.fillMaxWidth().background(c.deck).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // It appears when words are chosen, and is announced as a part of the screen of its own.
+    val pane = stringResource(R.string.text_chosen_pane)
+    Row(Modifier.fillMaxWidth().background(c.deck).padding(start = 12.dp, end = 4.dp).semantics { paneTitle = pane }, verticalAlignment = Alignment.CenterVertically) {
         FlowRow(Modifier.weight(1f)) {
             @Composable
             fun Tool(name: Int, onClick: () -> Unit) = TextButton(onClick, Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(name), style = MaterialTheme.typography.bodyLarge) }
             Tool(R.string.text_fix, onFix)
-            if (!gone) Tool(R.string.text_cut) { onDone(); actions.edits(r.id, edits + Op(Op.Type.CUT, from, to)) }
-            else if (edits.ops.none { it.type == Op.Type.KEEP && (from < it.from || to > it.to) }) Tool(R.string.text_uncut) { onDone(); actions.edits(r.id, uncut(edits, Span(from, to))) }
+            if (!gone) Tool(R.string.text_cut) { onDone(); actions.edits(r.id) { it + Op(Op.Type.CUT, from, to) } }
+            else if (edits.ops.none { it.type == Op.Type.KEEP && (from < it.from || to > it.to) }) Tool(R.string.text_uncut) { onDone(); actions.edits(r.id) { uncut(it, Span(from, to)) } }
             if (!gone) Tool(R.string.share) { onDone(); actions.quote(r.id, from, to) }
             if (!gone) Tool(if (veiled) R.string.unhide else R.string.hide) { onDone(); actions.hide(r, listOf(words.first().from to words.last().to), !veiled) }
             if (onSpeaker != null) Tool(R.string.speaker_who, onSpeaker)
@@ -322,9 +341,9 @@ private fun FindBar(query: String, onFind: (String?) -> Unit, count: Int, hit: I
 
 @Composable
 private fun FixDialog(heard: String, others: Int, learns: Boolean, onClose: () -> Unit, onSave: (String, everywhere: Boolean, learn: Boolean) -> Unit) {
-    var value by remember { mutableStateOf(TextFieldValue(heard, TextRange(0, heard.length))) }
-    var everywhere by remember { mutableStateOf(false) }
-    var learn by remember { mutableStateOf(false) }
+    var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(heard, TextRange(0, heard.length))) }
+    var everywhere by rememberSaveable { mutableStateOf(false) }
+    var learn by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val short = learns && heard.count { it == ' ' } < 4 && plain(heard).length >= 4
@@ -390,6 +409,7 @@ fun NoText(r: Recording, stopped: Boolean, actions: Actions, modifier: Modifier)
         }
         failed[r.id]?.let { Text(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.rec, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium) }
         Text(stringResource(if (stopped) R.string.text_stopped else if (home) R.string.text_none_home else R.string.text_none), color = c.soft, style = MaterialTheme.typography.bodyLarge)
+        if (home) AllowNearby()
         Button(
             { actions.transcribe(listOf(r.id)) }, Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp), shape = Hed.buttonShape, colors = ButtonDefaults.buttonColors(c.tape, c.background),
         ) { Text(stringResource(if (stopped) R.string.text_continue else if (home) R.string.text_start_home else R.string.text_start), style = MaterialTheme.typography.labelLarge) }

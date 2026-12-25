@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which buttons the recording screen shows. The names of the rows are the names of the buttons. -->
+<resources>
+    <string name="rec_buttons">Buttons on the recording screen</string>
+    <string name="rec_buttons_about">Pause and stop are always there.</string>
+    <string name="rec_button_live_about">Only the button. Live text is turned on and off in the transcription settings.</string>
+</resources>

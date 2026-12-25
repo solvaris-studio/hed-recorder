@@ -60,6 +60,10 @@
     <string name="item_recovered">Interrupted and recovered</string>
     <string name="item_unplayable">This file cannot be played</string>
     <string name="saving">Saving the recording</string>
+    <plurals name="unsaved">
+        <item quantity="one">%d recording is waiting to be saved. Tap to try again</item>
+        <item quantity="other">%d recordings are waiting to be saved. Tap to try again</item>
+    </plurals>
     <plurals name="hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>
@@ -99,7 +103,7 @@
     <string name="problem_write">The last recording stopped because of a storage fault. What was recorded is safe.</string>
     <string name="problem_no_space">Not enough space to record. Free some space and try again.</string>
     <string name="problem_not_allowed">Android did not allow the microphone. Try again from here.</string>
-    <string name="problem_pending">The audio is safe, but its file is not finished. The app tries again the next time it opens.</string>
+    <string name="problem_pending">The audio is safe, but its file is not finished. If storage is full, free some space. The app tries again the next time it opens.</string>
     <string name="widget_description">One tap starts recording with the last profile</string>
     <string name="search">Search</string>
     <string name="search_hint">Name, folder, tag or date</string>
@@ -131,7 +135,8 @@
     <string name="trash_restore">Restore</string>
     <string name="trash_delete">Delete for good</string>
     <string name="trash_delete_all">Empty trash</string>
-    <string name="delete_text">The recordings and their copies will be deleted now, and their backup the next time a backup runs. This cannot be undone.</string>
+    <string name="delete_text">The recordings and their copies will be deleted now, and this cannot be undone.</string>
+    <string name="delete_backup">Their backup is deleted the next time a backup runs. A recording stays there if another phone manages that backup, or removed that recording\'s audio from itself.</string>
     <string name="select_all">Select all</string>
     <string name="copies">Second copy</string>
     <string name="copies_about">A copy of every recording is kept outside the app and stays if the app is removed. The file also holds the name, tags, markers, transcript, summary, tasks and the original sound, with the parts you hid. To send it to others, use the share button.</string>
@@ -250,6 +255,10 @@
         <item quantity="one">Export %d recording</item>
         <item quantity="other">Export %d recordings</item>
     </plurals>
+    <plurals name="share_most">
+        <item quantity="one">Only %d recording can be shared at once. Save them to a folder instead.</item>
+        <item quantity="other">Up to %d recordings can be shared at once. Save them to a folder instead.</item>
+    </plurals>
     <plurals name="exported">
         <item quantity="one">%d file was saved.</item>
         <item quantity="other">%d files were saved.</item>
@@ -318,6 +327,9 @@
     <string name="format_json">Every word with its time, for other programs</string>
     <string name="job_text">Transcribing</string>
     <string name="job_model">Bringing in the speech model</string>
+    <string name="job_model_live">Bringing in the live text model</string>
+    <string name="job_model_meaning">Bringing in the model for search by meaning</string>
+    <string name="job_model_file">Bringing in a model</string>
     <string name="speech_about">Speech becomes text on the phone itself, and nothing is sent for it.</string>
     <string name="model_missing">The model that understands Hebrew has to be brought in once. It is a file of about 870MB, too large to come with the app.</string>
     <string name="model_pick">Choose the model file</string>
@@ -336,6 +348,7 @@
     <string name="quick_about">Nothing of the message is left when you close this screen.</string>
     <string name="quick_silent">No speech was heard here.</string>
     <string name="quick_failed">This file cannot be transcribed.</string>
+    <string name="quick_stopped">Transcribing was stopped.</string>
     <string name="quick_open">Open Hed</string>
     <string name="quick_keep">Keep in recordings</string>
     <string name="speech_about_home">Speech becomes text on your computer, or on the phone when the computer is not available. For this, recordings are not sent anywhere else.</string>
@@ -362,6 +375,10 @@
     <string name="home_stranger">The computer no longer knows this phone. Disconnect and connect again.</string>
     <string name="home_old_code">This code is no longer valid. Show a new one on the computer.</string>
     <string name="home_denied">Without permission to reach devices on the home network, the computer is out of reach.</string>
+    <string name="home_busy">The computer at home is busy. Try again in a few minutes.</string>
+    <string name="home_full">The computer at home has no room left on its disk.</string>
+    <string name="home_failed">The computer at home answered, but could not do it.</string>
+    <string name="home_changed">The computer at home shows a different certificate than the one this phone was connected with. Disconnect and connect again. If nothing was reinstalled there, somebody on this network may be pretending to be it.</string>
     <string name="home_forget">Disconnect from the computer</string>
     <string name="sent">What was sent, and where</string>
     <string name="sent_about">What Hed sent over the network. Sharing, exporting and a backup to a folder are not listed here.</string>
@@ -493,7 +510,7 @@
     <string name="backup_key_other">The key is valid, but no backup here opens with it.</string>
     <string name="backup_key_turn_on">Turn on encryption</string>
     <string name="backup_key_again">Show it again</string>
-    <string name="backup_key_lost">The phone lost the recovery key and the backup stopped. Turn it off and on again.</string>
+    <string name="backup_key_lost">The phone lost the recovery key and the backup stopped. If any audio is only in the backup, first bring it back with the key you wrote down. Then turn the backup off and on again.</string>
     <string name="backup_stop">Turn off backup</string>
     <string name="backup_stop_title">Turn off backup?</string>
     <string name="backup_stop_closed">What was backed up stays where it is, and only the recovery key opens it. The key will be deleted from the phone, so make sure you have it.</string>
@@ -745,7 +762,7 @@
     <string name="wave_lines">Thin lines</string>
     <string name="set_recording">Recording</string>
     <string name="set_headset">Marker from headphones</string>
-    <string name="set_headset_about">Pressing the headphone button twice while recording adds a marker, with a short beep in your ear. While music is playing, the button belongs to it.</string>
+    <string name="set_headset_about">Pressing the headphone button twice while recording adds a marker, with a short beep in your ear. While music is playing, the button belongs to it. With a Bluetooth microphone the headset may treat the button as a call button, and then no marker is added.</string>
     <string name="set_file_name_about">For the extra copy, sharing and export. The parts appear in the order you pick them. Copies that already exist get the new name when their recording changes.</string>
     <string name="example_folder">Work</string>
     <string name="example_title">Team meeting</string>
@@ -757,9 +774,9 @@
     <string name="set_app_lock_about">Opens with the phone\'s fingerprint or code, and locks a minute after you leave. The widget still starts and stops a recording while it is locked.</string>
     <string name="set_rules_about">What happens by itself, when, and on what conditions</string>
     <string name="set_save">Save settings to a file</string>
-    <string name="set_save_about">Includes the dictionary, templates, speaker names and rules. No recordings and no keys.</string>
+    <string name="set_save_about">Includes the dictionary, templates, speaker names, rules and smart folders. No recordings and no keys.</string>
     <string name="set_load">Load settings from a file</string>
-    <string name="set_load_about">Replaces the settings here. Dictionary words are added. Rules are loaded turned off, and only if there are none here.</string>
+    <string name="set_load_about">Replaces the settings here. Dictionary words and smart folders are added. Rules are loaded turned off, and only if there are none here.</string>
     <string name="set_file">Hed settings.json</string>
     <string name="set_saved">Settings saved to the file.</string>
     <string name="set_loaded">Settings loaded.</string>
@@ -801,9 +818,11 @@
         <item quantity="other">There are %d locked recordings in the trash.</item>
     </plurals>
     <string name="erase_unreachable">The recording was deleted, but a copy of it is in a place that does not answer now. It will be deleted when that place is available.</string>
+    <string name="erase_copy_left">The recording was deleted, but a copy of it may be left outside the app. Check the place where copies are kept.</string>
     <string name="home_pair_stops">The backup to ⁨%1$s⁩ will stop. What is already there stays. To back up to the new computer, turn it on in the backup screen.</string>
     <string name="backup_goes_on">From now on this phone continues the same backup</string>
     <string name="backup_not_on">No new backup was started. You can turn one on in the backup screen</string>
+    <string name="backup_not_on_away">No new backup was started: some audio is still not on this phone. To start one, bring it back or delete those recordings for good first, or choose to start without it</string>
     <string name="job_stopped">The work was stopped</string>
     <string name="job_stopped_text">Android stopped a long task. What was finished is kept. You can start it again in the app.</string>
     <string name="index_broken">The list of recordings is damaged. The recordings themselves are safe. Check the storage of the phone.</string>
@@ -912,6 +931,7 @@
     <string name="about_code_about">The code is open, on GitHub</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_privacy_about">What is kept, what is sent and when</string>
+    <string name="about_privacy_path">PRIVACY.md</string>
     <string name="about_issue">Report a problem</string>
     <string name="about_issue_about">Reports are public. Do not attach recordings or transcripts.</string>
     <string name="about_give">Support the development</string>

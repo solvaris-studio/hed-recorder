@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="order_folders">المجلدات</string>
+    <string name="order_folders_none">لا مجلدات بعد. يمكن إنشاء مجلد هنا، أو من قائمة أحد التسجيلات.</string>
+    <string name="order_tags_none">لا وسوم بعد. يمكن إضافتها من قائمة أحد التسجيلات.</string>
+    <string name="order_empty">فارغ</string>
+    <string name="order_show">عرض التسجيلات</string>
+    <string name="order_more">إجراءات على ⁨%1$s⁩</string>
+    <string name="order_into">دمج مع آخر</string>
+    <string name="order_into_title">دمج ⁨%1$s⁩ مع</string>
+    <string name="order_merge">دمج</string>
+    <string name="order_merge_title">دمج ⁨%1$s⁩ مع ⁨%2$s⁩؟</string>
+    <string name="order_taken_folder">يوجد بالفعل مجلد بهذا الاسم.</string>
+    <string name="order_taken_tag">يوجد بالفعل وسم بهذا الاسم.</string>
+    <string name="order_merge_empty">سيُزال الاسم ⁨%1$s⁩ من القائمة.</string>
+    <string name="order_can_undo">يمكن التراجع عن ذلك بعده مباشرة.</string>
+    <string name="order_remove">إزالة</string>
+    <string name="order_remove_folder">إزالة المجلد ⁨%1$s⁩؟</string>
+    <string name="order_remove_tag">إزالة الوسم ⁨%1$s⁩؟</string>
+    <string name="order_progress">التسجيلات: ⁨%1$d⁩ من ⁨%2$d⁩</string>
+    <string name="order_renamed">أصبح اسم ⁨%1$s⁩ الآن ⁨%2$s⁩.</string>
+    <string name="order_merged">دُمج ⁨%1$s⁩ مع ⁨%2$s⁩.</string>
+    <string name="order_removed">أُزيل ⁨%1$s⁩. وبقيت التسجيلات.</string>
+    <string name="order_failed">لم يكتمل التغيير، ربما لنفاد المساحة في الهاتف. يمكن المحاولة مجددًا.</string>
+    <plurals name="order_count">
+        <item quantity="zero">%1$d تسجيل، %2$s</item>
+        <item quantity="one">تسجيل واحد، %2$s</item>
+        <item quantity="two">تسجيلان، %2$s</item>
+        <item quantity="few">%1$d تسجيلات، %2$s</item>
+        <item quantity="many">%1$d تسجيلًا، %2$s</item>
+        <item quantity="other">%1$d تسجيل، %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="zero">%1$d تسجيل فقط، في سلة المهملات أو مقفل</item>
+        <item quantity="one">تسجيل واحد فقط، في سلة المهملات أو مقفل</item>
+        <item quantity="two">تسجيلان فقط، في سلة المهملات أو مقفلان</item>
+        <item quantity="few">%1$d تسجيلات فقط، في سلة المهملات أو مقفلة</item>
+        <item quantity="many">%1$d تسجيلًا فقط، في سلة المهملات أو مقفلة</item>
+        <item quantity="other">%1$d تسجيل فقط، في سلة المهملات أو مقفلة</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="zero">منها %1$d تسجيل في سلة المهملات أو مقفل.</item>
+        <item quantity="one">منها تسجيل واحد في سلة المهملات أو مقفل.</item>
+        <item quantity="two">منها تسجيلان في سلة المهملات أو مقفلان.</item>
+        <item quantity="few">منها %1$d تسجيلات في سلة المهملات أو مقفلة.</item>
+        <item quantity="many">منها %1$d تسجيلًا في سلة المهملات أو مقفلة.</item>
+        <item quantity="other">منها %1$d تسجيل في سلة المهملات أو مقفل.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="zero">سيُنقل %1$d تسجيل إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+        <item quantity="one">سيُنقل تسجيل واحد إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+        <item quantity="two">سيُنقل تسجيلان إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+        <item quantity="few">ستُنقل %1$d تسجيلات إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+        <item quantity="many">سيُنقل %1$d تسجيلًا إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+        <item quantity="other">سيُنقل %1$d تسجيل إلى المجلد ⁨%2$s⁩، وسيُزال المجلد ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="zero">سيحصل %1$d تسجيل على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+        <item quantity="one">سيحصل تسجيل واحد على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+        <item quantity="two">سيحصل تسجيلان على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+        <item quantity="few">ستحصل %1$d تسجيلات على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+        <item quantity="many">سيحصل %1$d تسجيلًا على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+        <item quantity="other">سيحصل %1$d تسجيل على الوسم ⁨%2$s⁩ بدلًا من ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="zero">التسجيلات الـ%1$d التي فيه لا تُحذف. ستصبح بلا مجلد.</item>
+        <item quantity="one">التسجيل الذي فيه لا يُحذف. سيصبح بلا مجلد.</item>
+        <item quantity="two">التسجيلان اللذان فيه لا يُحذفان. سيصبحان بلا مجلد.</item>
+        <item quantity="few">التسجيلات الـ%1$d التي فيه لا تُحذف. ستصبح بلا مجلد.</item>
+        <item quantity="many">التسجيلات الـ%1$d التي فيه لا تُحذف. ستصبح بلا مجلد.</item>
+        <item quantity="other">التسجيلات الـ%1$d التي فيه لا تُحذف. ستصبح بلا مجلد.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="zero">سيُزال الوسم عن %1$d تسجيل. لا تُحذف التسجيلات.</item>
+        <item quantity="one">سيُزال الوسم عن تسجيل واحد. لا يُحذف التسجيل.</item>
+        <item quantity="two">سيُزال الوسم عن تسجيلين. لا يُحذف التسجيلان.</item>
+        <item quantity="few">سيُزال الوسم عن %1$d تسجيلات. لا تُحذف التسجيلات.</item>
+        <item quantity="many">سيُزال الوسم عن %1$d تسجيلًا. لا تُحذف التسجيلات.</item>
+        <item quantity="other">سيُزال الوسم عن %1$d تسجيل. لا تُحذف التسجيلات.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="zero">تعطي القواعد %2$s هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+        <item quantity="one">تعطي القاعدة ⁨%2$s⁩ هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+        <item quantity="two">تعطي القاعدتان %2$s هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+        <item quantity="few">تعطي القواعد %2$s هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+        <item quantity="many">تعطي القواعد %2$s هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+        <item quantity="other">تعطي القواعد %2$s هذا الاسم للتسجيلات الجديدة، لذا سيعود معها. يمكن تغيير ذلك من صفحة القواعد.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="zero">%1$d تسجيل مقفل لا يُحسب هنا، ولا يتغير حتى يُفتح.</item>
+        <item quantity="one">تسجيل مقفل واحد لا يُحسب هنا، ولا يتغير حتى يُفتح.</item>
+        <item quantity="two">تسجيلان مقفلان لا يُحسبان هنا، ولا يتغيران حتى يُفتحا.</item>
+        <item quantity="few">%1$d تسجيلات مقفلة لا تُحسب هنا، ولا تتغير حتى تُفتح.</item>
+        <item quantity="many">%1$d تسجيلًا مقفلًا لا يُحسب هنا، ولا يتغير حتى يُفتح.</item>
+        <item quantity="other">%1$d تسجيل مقفل لا يُحسب هنا، ولا يتغير حتى يُفتح.</item>
+    </plurals>
+    <string name="space_looking">جارٍ فحص ما يشغل المساحة</string>
+    <string name="space_copies">النسخ خارج التطبيق</string>
+    <string name="space_models">نماذج التحويل إلى نص والبحث</string>
+    <string name="space_other">ملفات أخرى للتطبيق</string>
+    <string name="space_free">المساحة الخالية في الهاتف</string>
+    <string name="space_phone">إخلاء مساحة في الهاتف</string>
+    <string name="space_phone_about">صفحة Android نفسها، وفيها كل ما يشغل مساحة</string>
+    <string name="space_room">مقدار ما يمكن تسجيله بعد</string>
+    <string name="space_room_about">في تسجيل طويل واحد، بالجودة المختارة لكل نوع.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">يُخلي نحو ⁨%1$s⁩</string>
+    <string name="space_empty_text">سيُخلي ذلك نحو ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">حذف الملفات المؤقتة</string>
+    <string name="space_left_about">ملفات أُنشئت للمشاركة منذ أكثر من ساعة، ⁨%1$s⁩. التسجيلات نفسها لا تُحذف.</string>
+    <string name="space_large">أكبر التسجيلات</string>
+    <string name="space_large_about">الحذف ينقل إلى سلة المهملات. لا تُخلى المساحة إلا بعد إفراغ السلة.</string>
+    <string name="space_line">⁨%1$s⁩، ⁨%2$s⁩، %3$s</string>
+    <string name="space_not_backed">غير منسوخ احتياطيًا</string>
+    <string name="space_trash">نقل ⁨%1$s⁩ إلى سلة المهملات</string>
+    <string name="space_trash_title">النقل إلى سلة المهملات دون نسخة احتياطية؟</string>
+    <string name="space_trash_text">ليس للتسجيل ⁨%1$s⁩ نسخة احتياطية محدَّثة. سيبقى في سلة المهملات 30 يومًا، وبعد حذفه منها لا يمكن استعادته.</string>
+    <string name="setup_title">أمور يحسن تجهيزها</string>
+    <string name="setup_text">تجهيز التحويل إلى نص، لتصبح التسجيلات نصوصًا</string>
+    <string name="setup_backup">نسخة احتياطية، تحسبًا لضياع الهاتف</string>
+    <string name="setup_button">التسجيل دون فتح التطبيق</string>
+    <string name="setup_widget">زر على الشاشة الرئيسية</string>
+    <string name="setup_tile">زر في الإعدادات السريعة</string>
+    <string name="setup_by_hand">ضغطة مطوّلة على الشاشة الرئيسية، ثم اختيار Hed من التطبيقات المصغّرة.</string>
+    <string name="setup_done">جاهز</string>
+    <string name="setup_close">إغلاق. لن تعود هذه القائمة، وكل شيء موجود في الإعدادات.</string>
+    <string name="order_busy">لا يمكن تغيير الأسماء أو إزالتها أثناء التسجيل. يمكن ذلك بعد حفظه.</string>
+</resources>

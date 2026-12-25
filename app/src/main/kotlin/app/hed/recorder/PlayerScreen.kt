@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -62,16 +63,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -95,12 +99,14 @@ import app.hed.audio.Word
 import app.hed.data.Library
 import app.hed.data.Recording
 import app.hed.data.Todo
+import app.hed.data.replaced
 import app.hed.audio.Op
 import app.hed.design.Hed
 import app.hed.design.Peaks
 import app.hed.design.PlayTape
 import app.hed.design.SeekStrip
 import app.hed.design.Stop
+import app.hed.design.around
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -150,6 +156,9 @@ private fun <T> reading(r: Recording, first: T, read: suspend (T) -> T): State<T
     return state
 }
 
+/** The marker whose text is written, while the screen is turned. */
+private val MarkerSaver = listSaver<Marker?, Any>({ listOfNotNull(it?.frame, it?.text) }, { Marker(it[0] as Long, it.getOrNull(1) as String?) })
+
 @Composable
 fun PlayerScreen(
     r: Recording, all: List<Recording>, todos: List<Todo>, playback: Playback, library: Library, actions: Actions, searched: String?, start: Int, onAsk: () -> Unit, onOpen: (Recording, Long) -> Unit, onBack: () -> Unit,
@@ -190,8 +199,8 @@ fun PlayerScreen(
     }
     // A finger that rests on the strip hears what is there. Not at every step of it, because in a long file each jump takes time.
     LaunchedEffect(head.pace == null) { if (head.pace != null) snapshotFlow { head.ms.floatValue }.collectLatest { delay(120); head.rest() } }
-    var aiming by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<Int?>(null) }
+    var aiming by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable(stateSaver = MarkerSaver) { mutableStateOf<Marker?>(null) } // the marker itself: its place in the list may move
     val loaded by reading<Pair<Long, Edits>?>(r, null) { library.edits(r.id) }
     val frames = loaded?.first ?: (r.seconds * rate)
     val edits = loaded?.second ?: Edits()
@@ -254,6 +263,24 @@ fun PlayerScreen(
         val second by remember(head) { derivedStateOf { (head.ms.floatValue / 1000).toLong() } }
         val label = stringResource(R.string.position)
         val value = stringResource(R.string.position_value, clock(second), clock(r.seconds))
+        // What the buttons under it do, also from here: a screen reader finds them in the menu of actions.
+        val by = playback.skip
+        val speed = playback.speed
+        val around by remember(stops, head, speed) { derivedStateOf { stops.around(head.ms.floatValue.toLong(), graceMs(speed)) } }
+        val (previous, _, next) = around
+        val marker = stringResource(R.string.marker)
+        val before = previous?.let { stringResource(R.string.stop_previous, it.name ?: marker, clock(it.ms / 1000)) } ?: stringResource(R.string.stop_first)
+        val after = next?.let { stringResource(R.string.stop_next, it.name ?: marker, clock(it.ms / 1000)) to it.ms }
+        val steps = listOf(pluralStringResource(R.plurals.skip_back, by, by) to -by * 1000L, pluralStringResource(R.plurals.skip_forward, by, by) to by * 1000L) +
+            // Finer, to find the exact place of a cut.
+            if (!tools) emptyList() else listOf(
+                pluralStringResource(R.plurals.skip_back, 1, 1) to -1000L, pluralStringResource(R.plurals.skip_forward, 1, 1) to 1000L,
+                stringResource(R.string.seek_back_tenth) to -100L, stringResource(R.string.seek_forward_tenth) to 100L,
+            )
+        val moves = steps.map { (name, ms) -> CustomAccessibilityAction(name) { head.step(ms); true } } + listOfNotNull(
+            CustomAccessibilityAction(before) { head.go(previous?.ms ?: 0); true },
+            after?.let { (name, ms) -> CustomAccessibilityAction(name) { head.go(ms); true } },
+        )
         SeekStrip(
             sound.second, 48.dp, { if (length == 0L) 0f else head.ms.floatValue / length }, flagsAlong,
             Modifier.padding(horizontal = 20.dp).padding(top = 6.dp).semantics {
@@ -261,6 +288,7 @@ fun PlayerScreen(
                 stateDescription = value
                 progressBarRangeInfo = ProgressBarRangeInfo(second.toFloat(), 0f..r.seconds.toFloat().coerceAtLeast(1f))
                 setProgress { head.go((it * 1000).toLong()); true }
+                customActions = moves
             },
             cutsAlong, if (tools) span?.let { it.from.toFloat() / frames..it.to.toFloat() / frames } else null, { at, pace -> head.slide(at * length, pace) }, head::drop,
         ) { head.go((it * length).toLong()) }
@@ -279,7 +307,12 @@ fun PlayerScreen(
     }
 
     @Composable
-    fun Buttons() = Controls(playback, head, length, stops) { actions.markers(r.id, markers + Marker(here(), null)) }
+    fun Buttons() {
+        if (!r.away) Controls(playback, head, length, stops) {
+            val at = here() // of the moment of the press, and not of when it is written
+            actions.markers(r.id) { it + Marker(at, null) }
+        }
+    }
 
     @Composable
     fun Rest(modifier: Modifier) = Column(modifier) {
@@ -287,7 +320,14 @@ fun PlayerScreen(
             stringResource(R.string.item_unplayable), Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = c.rec, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium,
         )
-        if (tools) {
+        if (r.away) Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Text(stringResource(R.string.away_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.away_text), Modifier.padding(vertical = 4.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
+            Button({ actions.bring(listOf(r.id)) }, Modifier.defaultMinSize(minHeight = 48.dp), shape = Hed.buttonShape, colors = ButtonDefaults.buttonColors(c.tape, c.background)) {
+                Text(stringResource(R.string.away_bring), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        if (tools && !r.away) {
             EditTools(edits, frames, rate, selection, { selection = it }, here, { actions.edits(r.id, it) }, { actions.level(r.id) }, { head.go(it * 1000 / rate) }, Modifier.weight(1f))
             Buttons()
             return@Column
@@ -319,9 +359,9 @@ fun PlayerScreen(
         }
         if (markers.isEmpty()) Text(stringResource(R.string.no_markers), Modifier.weight(1f).padding(horizontal = 20.dp, vertical = 12.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
         else LazyColumn(Modifier.weight(1f)) {
-            itemsIndexed(markers) { i, m ->
+            items(markers) { m ->
                 Row(
-                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.play)) { head.go(m.frame * 1000 / rate); playback.open(r, ctx.titleOf(r), play = true) }
+                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.play), role = Role.Button) { head.go(m.frame * 1000 / rate); playback.open(r, ctx.titleOf(r), play = true) }
                         .defaultMinSize(minHeight = 52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(painterResource(D.drawable.ic_flag), null, Modifier.padding(end = 10.dp).size(20.dp), tint = c.mark)
@@ -330,38 +370,41 @@ fun PlayerScreen(
                         Text(m.text ?: stringResource(R.string.marker), color = if (m.text == null) c.soft else c.ink, style = MaterialTheme.typography.bodyLarge)
                     }
                     Text(clock(m.frame / rate), color = c.soft, style = Hed.digits.merge(MaterialTheme.typography.bodyMedium))
-                    IconButton({ editing = i }) { Icon(painterResource(D.drawable.ic_edit), stringResource(R.string.marker_edit), tint = c.soft) }
-                    IconButton({ actions.markers(r.id, markers - m) }) { Icon(painterResource(D.drawable.ic_trash), stringResource(R.string.marker_delete), tint = c.soft) }
+                    // The time too, because markers may well have the same words.
+                    val which = listOfNotNull(m.text, clock(m.frame / rate)).joinToString(", ")
+                    IconButton({ editing = m }) { Icon(painterResource(D.drawable.ic_edit), named(stringResource(R.string.marker_edit), which), tint = c.soft) }
+                    IconButton({ actions.markers(r.id) { it - m } }) { Icon(painterResource(D.drawable.ic_trash), named(stringResource(R.string.marker_delete), which), tint = c.soft) }
                 }
             }
         }
         Buttons()
     }
 
+    val needed = stringResource(R.string.away_needed)
     Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-        if (tools) EditBar(
-            edits, { tools = false; selection = null }, { actions.edits(r.id, edits - edits.ops.last { it.type != Op.Type.HIDE }) },
-            onSplit = { actions.split(r, here(), edits) }, onSaveNew = { actions.saveNew(r, edits) }, onExport = { actions.dialog = Ask.Export(listOf(r)) },
-            onOriginal = { selection = null; actions.edits(r.id, Edits(edits.ops.filter { it.type == Op.Type.HIDE })) },
-        ) else Bar(r, actions, onBack) { playback.changeLoop(null); tools = true }
+        if (tools && !r.away) EditBar(
+            edits, { tools = false; selection = null }, { actions.edits(r.id) { e -> e.ops.lastOrNull { it.type != Op.Type.HIDE }?.let { e - it } ?: e } },
+            onSplit = { actions.split(r, here()) }, onSaveNew = { actions.saveNew(r) }, onExport = { actions.dialog = Ask.Export(listOf(r)) },
+            onOriginal = { selection = null; actions.edits(r.id) { e -> Edits(e.ops.filter { it.type == Op.Type.HIDE }) } },
+        ) else Bar(r, actions, onBack) { if (r.away) actions.notice = needed else { playback.changeLoop(null); tools = true } }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val high = maxHeight
-            if (maxWidth > maxHeight && (maxHeight < 520.dp || maxWidth > 840.dp)) Row(Modifier.fillMaxSize()) {
-                Wave(Modifier.weight(1.2f).fillMaxHeight())
-                Rest(Modifier.weight(1f).fillMaxHeight())
-            } else Column(Modifier.fillMaxSize()) {
-                // Reading needs the room more than the wave does.
-                val share by animateFloatAsState(if (tab == 0 && text != null && !tools || tab == SUM_TAB) 0.28f else 0.42f, label = "wave")
-                Wave(Modifier.fillMaxWidth().height(high * share))
-                Rest(Modifier.fillMaxWidth().weight(1f))
-            }
+            val wide = maxWidth > maxHeight && (maxHeight < 520.dp || maxWidth > 840.dp)
+            // Reading needs the room more than the wave does.
+            // With large letters what is under the wave needs the room even more. Not while cutting, where the wave is the tool.
+            val large = LocalDensity.current.fontScale > 1.3f && !tools
+            val share by animateFloatAsState(if (large) 0.2f else if (tab == 0 && text != null && !tools || tab == SUM_TAB) 0.28f else 0.42f, label = "wave")
+            // Never so low that the wave and the time under it cannot be used.
+            val top = if (large) maxOf(maxHeight * share, 150.dp) else maxHeight * share
+            // Side by side or one above the other, each is called in one place. So what is open or typed in them is found again after the phone is turned.
+            // With no sound here there is no wave to hold and no place to go to in it.
+            if (!r.away) Wave(if (wide) Modifier.fillMaxWidth(6f / 11).fillMaxHeight() else Modifier.fillMaxWidth().height(top))
+            Rest(if (r.away) Modifier.fillMaxSize() else if (wide) Modifier.align(Alignment.TopEnd).fillMaxWidth(5f / 11).fillMaxHeight() else Modifier.padding(top = top).fillMaxSize())
         }
     }
     if (aiming) TimeSheet(length, { aiming = false }, head::go)
-    editing?.let { i ->
-        val m = markers.getOrNull(i) ?: return@let
+    editing?.let { m ->
         TextDialog(stringResource(R.string.marker_edit), m.text.orEmpty(), stringResource(R.string.marker_text), { editing = null }) { text ->
-            actions.markers(r.id, markers.toMutableList().also { it[i] = m.copy(text = text.trim().ifEmpty { null }) })
+            actions.markers(r.id) { it.replaced(m, m.copy(text = text.trim().ifEmpty { null })) }
         }
     }
 }
@@ -374,7 +417,8 @@ private fun Bar(r: Recording, actions: Actions, onBack: () -> Unit, onEdit: () -
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) { Icon(painterResource(D.drawable.ic_back), stringResource(R.string.back)) }
         Column(Modifier.weight(1f).clip(Hed.buttonShape).clickable(onClickLabel = stringResource(R.string.rename)) { actions.dialog = Ask.Rename(r) }.padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Text(ctx.titleOf(r), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val name = ctx.titleOf(r)
+            Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.named(name), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val date = ctx.dateOf(r)
             Text(ctx.shortDateOf(r), Modifier.semantics { contentDescription = date }, color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -384,11 +428,11 @@ private fun Bar(r: Recording, actions: Actions, onBack: () -> Unit, onEdit: () -
         IconButton({ actions.share(listOf(r)) }) { Icon(painterResource(D.drawable.ic_share), stringResource(R.string.share)) }
         IconButton({ open = true }) { Icon(painterResource(D.drawable.ic_more), stringResource(R.string.more)) }
     }
-    if (open) Sheet(ctx.titleOf(r), { open = false }) {
+    if (open) Sheet(ctx.titleOf(r), { open = false }, named = true) {
         @Composable
         fun Entry(icon: Int, text: Int, onClick: () -> Unit) = Act(icon, stringResource(text)) { open = false; onClick() }
         Part(R.string.group_export)
-        Entry(D.drawable.ic_import, R.string.export) { actions.dialog = Ask.Export(listOf(r)) }
+        Entry(D.drawable.ic_import, R.string.export) { actions.export(listOf(r)) }
         if (r.words > 0) Entry(D.drawable.ic_text, R.string.export_text) { actions.dialog = Ask.ExportText(listOf(r)) }
         Part(R.string.group_order)
         Entry(D.drawable.ic_edit, R.string.rename) { actions.dialog = Ask.Rename(r) }
@@ -433,8 +477,8 @@ private fun loop(playback: Playback, head: Head, length: Long) {
 /** Left to right in every language, like the time axis. */
 @Composable
 private fun Controls(playback: Playback, head: Head, length: Long, stops: List<Stop>, onMark: () -> Unit) {
-    var speed by remember { mutableStateOf(false) }
-    var skip by remember { mutableStateOf(false) }
+    var speed by rememberSaveable { mutableStateOf(false) }
+    var skip by rememberSaveable { mutableStateOf(false) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // A loop that was begun ends with a tap here, wherever the owner is in the meantime.
         playback.loop?.let { l -> FilterChip(true, { loop(playback, head, length) }, { Text(stringResource(if (l.toMs == null) R.string.loop_to else R.string.loop_off), style = MaterialTheme.typography.bodyMedium) }) }
@@ -494,8 +538,9 @@ private fun RowScope.Side(icon: Int, text: String, description: String, longLabe
 @Composable
 private fun RowScope.Speed(playback: Playback, onOpen: () -> Unit) {
     val label = stringResource(R.string.speed_title)
+    val now = speedText(playback.speed)
     Box(
-        Modifier.weight(1f).clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 64.dp).semantics(mergeDescendants = true) { contentDescription = label },
+        Modifier.weight(1f).clip(Hed.buttonShape).clickable(role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 64.dp).semantics(mergeDescendants = true) { contentDescription = label; stateDescription = now },
         contentAlignment = Alignment.Center,
-    ) { Text(speedText(playback.speed), color = Hed.colors.ink, style = Hed.digits.merge(MaterialTheme.typography.titleMedium), maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 17.sp)) }
+    ) { Text(now, color = Hed.colors.ink,style = Hed.digits.merge(MaterialTheme.typography.titleMedium), maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 17.sp)) }
 }

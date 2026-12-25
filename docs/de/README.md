@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/search.svg" width="40" alt=""></td>
-    <td><b>Aufnahmen wiederfinden.</b> Suche nach Titel, Tag, Datum oder nach allem, was gesagt wurde.</td>
+    <td><b>Aufnahmen wiederfinden.</b> Suche nach Titel, Tag, Datum oder nach allem, was gesagt wurde. Ein intelligenter Ordner speichert eine Suche und aktualisiert sich selbst.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/cut.svg" width="40" alt=""></td>
@@ -48,11 +48,15 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/share.svg" width="40" alt=""></td>
-    <td><b>Exportieren</b> als M4A, MP3, Opus, FLAC und WAV, und Text als TXT, Markdown, DOCX, PDF, SRT, VTT und JSON.</td>
+    <td><b>Exportieren</b> als M4A, MP3, Opus, FLAC und WAV, und Text als TXT, Markdown, DOCX, PDF, SRT, VTT und JSON. Eine Aufnahme lässt sich auch mit allem darin teilen (Name, Ordner, Tags, Markierungen, Text und Zusammenfassung, in einer unverschlüsselten Datei), zum Beispiel über Bluetooth.</td>
+  </tr>
+  <tr>
+    <td width="64" align="center"><img src="../images/icons/computer.svg" width="40" alt=""></td>
+    <td><b>Mit einem Computer übertragen.</b> Aufnahmen gehen über dein Heimnetz hin und her, im Browser des Computers, ohne dort etwas zu installieren. Das geht nur, solange der Übertragungsbildschirm geöffnet ist, nachdem du den Code vom Handy eingetippt hast.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/backup.svg" width="40" alt=""></td>
-    <td><b>Sichern</b> an einem oder mehreren Orten: in einem Ordner, auf deinem eigenen Computer oder bei einem Dienst, den du auswählst (Nextcloud, ein anderer WebDAV-Server oder S3-Speicher, dazu Dropbox und Google Drive in Versionen, die damit gebaut wurden). Standardmäßig wird auf dem Handy verschlüsselt: Ein Dienst bekommt deine Aufnahmen und Texte nie unverschlüsselt, für einen Ordner oder deinen Computer kannst du die Verschlüsselung abschalten.</td>
+    <td><b>Sichern</b> an einem oder mehreren Orten: in einem Ordner, auf deinem eigenen Computer oder bei einem Dienst, den du auswählst (Nextcloud, ein anderer WebDAV-Server oder S3-Speicher, dazu Dropbox und Google Drive in Versionen, die damit gebaut wurden). Standardmäßig wird auf dem Handy verschlüsselt: Ein Dienst bekommt deine Aufnahmen und Texte nie unverschlüsselt, für einen Ordner oder deinen Computer kannst du die Verschlüsselung abschalten. Sobald ein Computer oder ein Dienst die Sicherung einer Aufnahme hat, kannst du ihren Ton vom Handy entfernen, um Platz zu schaffen, und ihn später zurückholen.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/lock.svg" width="40" alt=""></td>
@@ -68,7 +72,7 @@
   </tr>
 </table>
 
-Die Oberfläche der App gibt es nur auf Hebräisch und Englisch. Es gibt keine Werbung, kein Tracking und kein Konto, und alles ist kostenlos.
+Die Oberfläche der App gibt es in acht Sprachen: Hebräisch, Englisch, Spanisch, Arabisch, Russisch, Französisch, Deutsch und brasilianisches Portugiesisch. Die Transkription ist für Hebräisch gemacht. Es gibt keine Werbung, kein Tracking und kein Konto, und alles ist kostenlos.
 
 ## Installieren
 

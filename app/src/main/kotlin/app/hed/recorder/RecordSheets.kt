@@ -2,6 +2,8 @@ package app.hed.recorder
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,8 +73,10 @@ fun NameSheet(called: Called, connected: Boolean, onClose: () -> Unit, onSave: (
     )
     Part(R.string.folder)
     val pick = { f: String? -> folder = f; another = "" }
-    Choice(another.isBlank() && folder == null, stringResource(R.string.folder_none)) { pick(null) }
-    folders.forEach { f -> Choice(another.isBlank() && folder == f, f) { pick(f) } }
+    Column(Modifier.selectableGroup()) {
+        Choice(another.isBlank() && folder == null, stringResource(R.string.folder_none)) { pick(null) }
+        folders.forEach { f -> Choice(another.isBlank() && folder == f, f) { pick(f) } }
+    }
     OutlinedTextField(
         another, { another = it.take(LONGEST_NAME) }, Modifier.fillMaxWidth().padding(vertical = 8.dp), label = { Text(stringResource(R.string.folder_new)) }, singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions { onClose() },

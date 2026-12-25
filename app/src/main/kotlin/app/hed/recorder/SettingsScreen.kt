@@ -69,6 +69,7 @@ import app.hed.design.Night
 import app.hed.design.R as D
 import app.hed.design.Strip
 import app.hed.design.Wave
+import app.hed.hear.Pack
 import app.hed.text.Gate
 import app.hed.text.Model
 import app.hed.text.Project
@@ -198,6 +199,7 @@ fun SettingsScreen(
     val res = LocalResources.current
     val look by Looks.look.collectAsStateWithLifecycle()
     val swipes by Looks.swipes.collectAsStateWithLifecycle()
+    val buttons by Looks.buttons.collectAsStateWithLifecycle()
     var headset by remember { mutableStateOf(store.headset) }
     var parts by remember { mutableStateOf(store.fileName) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -266,10 +268,7 @@ fun SettingsScreen(
         val words = PARTS.map { it.first to stringResource(it.second) }
         val name = stringResource(R.string.names_parts)
         add(Setting(Topic.EXPORT, stringResource(R.string.topic_names), name, "${stringResource(R.string.set_file_name_about)} ${words.joinToString(" ") { it.second }}") {
-            FileNames(name, words, parts) {
-                store.fileName = it
-                parts = it
-            }
+            FileNames(name, words, parts) { if (ctx.kept { store.fileName = it }) parts = it }
         })
 
         for ((title, more) in key(topic) { speechRows() }) add(Setting(Topic.TEXT, null, title, more))
@@ -304,6 +303,15 @@ fun SettingsScreen(
             Topic.LOOK, R.string.look_screen, R.string.set_wave, listOf(Wave.BARS to R.string.wave_bars, Wave.BLOCKS to R.string.wave_blocks, Wave.LINES to R.string.wave_lines), look.wave,
             sample = { HedTheme(look.copy(wave = it)) { Strip(EXAMPLE, 40.dp, Modifier.padding(bottom = 8.dp)) } },
         ) { set(look.copy(wave = it)) }
+        val card = stringResource(R.string.rec_buttons)
+        val always = stringResource(R.string.rec_buttons_about)
+        add(Setting(Topic.LOOK, card, always, card) { Note(always) }) // the name of the card finds it too
+        flip(Topic.LOOK, R.string.rec_buttons, R.string.marker, null, buttons.marker) { Looks.save(ctx, buttons.copy(marker = it)) }
+        flip(Topic.LOOK, R.string.rec_buttons, R.string.rec_note, null, buttons.note) { Looks.save(ctx, buttons.copy(note = it)) }
+        flip(Topic.LOOK, R.string.rec_buttons, R.string.rec_called, null, buttons.name) { Looks.save(ctx, buttons.copy(name = it)) }
+        // Without the small model the recording screen has no such button, and there is no switch of live text to speak of.
+        if (remember(topic) { Pack.LIVE.ready(ctx) }) flip(Topic.LOOK, R.string.rec_buttons, R.string.live, R.string.rec_button_live_about, buttons.live) { Looks.save(ctx, buttons.copy(live = it)) }
+        flip(Topic.LOOK, R.string.rec_buttons, R.string.microphone, null, buttons.microphone) { Looks.save(ctx, buttons.copy(microphone = it)) }
         pick(Topic.LOOK, R.string.set_list, R.string.set_density, listOf(false to R.string.density_roomy, true to R.string.density_dense), look.dense) { set(look.copy(dense = it)) }
         val does = Swipe.entries.map { it to swipeName(it) }
         pick(Topic.LOOK, R.string.set_list, R.string.swipe_right, does, swipes.right, R.string.topic_list_about) { Looks.save(ctx, swipes.copy(right = it)) }
@@ -313,7 +321,8 @@ fun SettingsScreen(
         add(Setting(Topic.ABOUT, null, version, "") { Cell(version) })
         add(Setting(Topic.ABOUT, null, stringResource(R.string.update_check), stringResource(R.string.update_about)) { Update() })
         go(Topic.ABOUT, R.string.about_project, D.drawable.ic_info, R.string.about_code, R.string.about_code_about) { web(Project.PAGE) }
-        go(Topic.ABOUT, R.string.about_project, D.drawable.ic_lock, R.string.about_privacy, R.string.about_privacy_about) { web(Project.PRIVACY) }
+        val policy = "${Project.PAGE}/blob/main/${stringResource(R.string.about_privacy_path)}"
+        go(Topic.ABOUT, R.string.about_project, D.drawable.ic_lock, R.string.about_privacy, R.string.about_privacy_about) { web(policy) }
         go(Topic.ABOUT, R.string.about_project, D.drawable.ic_warn, R.string.about_issue, R.string.about_issue_about) { web(Project.ISSUES) }
         go(Topic.ABOUT, R.string.about_project, D.drawable.ic_check, R.string.licenses, R.string.licenses_about) { onOpen(Ask.Licenses) }
         val law = stringResource(R.string.welcome_law)
@@ -437,7 +446,7 @@ fun LicensesSheet(onClose: () -> Unit) {
     Sheet(stringResource(R.string.licenses), onClose) {
         Block {
             for ((what, file) in LICENSES) {
-                Cell(what, end = { Icon(painterResource(if (open == file) D.drawable.ic_up else D.drawable.ic_down), null, tint = Hed.colors.soft) }) { open = if (open == file) null else file }
+                Cell(what, end = { Icon(painterResource(if (open == file) D.drawable.ic_up else D.drawable.ic_down), null, tint = Hed.colors.soft) }, opened = open == file) { open = if (open == file) null else file }
                 // Long lines were broken by hand, for paper. A paragraph is one line here.
                 if (open == file) {
                     val parts = remember(file) { ctx.assets.open("licenses/$file").bufferedReader().use { it.readText() }.replace("\r", "").split(Regex("\n\\s*\n")).map { p -> p.lines().joinToString(" ") { it.trim() } } }

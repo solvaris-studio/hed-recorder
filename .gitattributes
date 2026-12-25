@@ -1,3 +1,5 @@
-* text=auto
+# The same bytes in every copy, on Windows too: F-Droid compares what it builds with what we released, and the text files that go into the app are part of it.
+* text=auto eol=lf
+*.bat text eol=crlf
 *.sh text eol=lf
 Dockerfile text eol=lf

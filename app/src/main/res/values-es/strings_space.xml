@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">Liberar espacio</string>
+    <string name="free_act_about">Eliminar el audio de las grabaciones que están en tu copia de seguridad</string>
+    <string name="free_about">Elige las grabaciones cuyo audio debe salir de este teléfono. El nombre, la transcripción, las notas y los marcadores se quedan aquí. Antes de eliminar nada, el audio se vuelve a leer desde la copia de seguridad y se compara.</string>
+    <string name="free_no_place">Todavía no se puede eliminar nada. Hace falta una copia de seguridad activada y fuera de este teléfono: un ordenador en casa, un servidor o un servicio en la nube. Una carpeta no cuenta.</string>
+    <string name="free_none">Ninguna grabación tiene fuera de este teléfono una copia de seguridad tal como está ahora.</string>
+    <plurals name="free_stale">
+        <item quantity="one">Una grabación ha cambiado desde la última copia de seguridad</item>
+        <item quantity="many">%d grabaciones han cambiado desde la última copia de seguridad</item>
+        <item quantity="other">%d grabaciones han cambiado desde la última copia de seguridad</item>
+    </plurals>
+    <string name="free_all">Seleccionar todo</string>
+    <string name="free_in">En: %s</string>
+    <string name="free_remove">Eliminar el audio del teléfono (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">¿Eliminar el audio de esta grabación?</item>
+        <item quantity="many">¿Eliminar el audio de %d grabaciones?</item>
+        <item quantity="other">¿Eliminar el audio de %d grabaciones?</item>
+    </plurals>
+    <string name="free_ask_text">Después, la única copia del audio estará en tu copia de seguridad. También se elimina la segunda copia del almacenamiento del propio teléfono de la que Hed lleva registro. Antes, cada grabación se vuelve a leer, lo que descarga %s.</string>
+    <string name="free_ask_key">Guarda tu clave de recuperación. Sin ella no se puede recuperar el audio después de una nueva instalación o en un teléfono nuevo.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">Una de ellas no tiene transcripción. No se podrá transcribir mientras su audio no esté aquí.</item>
+        <item quantity="many">%d de ellas no tienen transcripción. No se podrán transcribir mientras su audio no esté aquí.</item>
+        <item quantity="other">%d de ellas no tienen transcripción. No se podrán transcribir mientras su audio no esté aquí.</item>
+    </plurals>
+    <string name="free_confirm">Eliminar audio</string>
+    <string name="job_free">Liberando espacio</string>
+    <string name="job_bring">Recuperando el audio</string>
+    <plurals name="free_done">
+        <item quantity="one">Se ha eliminado el audio de %1$d grabación. Espacio liberado: %2$s.</item>
+        <item quantity="many">Se ha eliminado el audio de %1$d grabaciones. Espacio liberado: %2$s.</item>
+        <item quantity="other">Se ha eliminado el audio de %1$d grabaciones. Espacio liberado: %2$s.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">Todavía queda una copia del audio en este teléfono, fuera de la app.</item>
+        <item quantity="many">Todavía quedan %d copias del audio en este teléfono, fuera de la app.</item>
+        <item quantity="other">Todavía quedan %d copias del audio en este teléfono, fuera de la app.</item>
+    </plurals>
+    <string name="free_kept">No eliminado: %s</string>
+    <string name="free_why_changed">sin copia de seguridad de su estado actual</string>
+    <string name="free_why_answer">la copia de seguridad no respondió</string>
+    <string name="free_why_differs">la copia guardada no coincide</string>
+    <string name="free_why_held">otro teléfono gestiona esta copia de seguridad</string>
+    <string name="free_why_wifi">esperando Wi‑Fi</string>
+    <string name="free_why_here">el archivo de este teléfono está dañado</string>
+    <string name="free_why_write">este teléfono no pudo modificar sus archivos</string>
+    <string name="free_why_busy">bloqueada, en la papelera o transcribiéndose</string>
+    <string name="away_section">Audio solo en la copia de seguridad (%d)</string>
+    <string name="away_mark">Audio solo en la copia de seguridad</string>
+    <string name="away_title">El audio está en la copia de seguridad</string>
+    <string name="away_text">Se eliminó de este teléfono para liberar espacio. La transcripción, las notas y los marcadores están aquí.</string>
+    <string name="away_bring">Recuperar el audio</string>
+    <string name="away_bring_item">Recuperar el audio, %1$s</string>
+    <string name="away_needed">Para hacer esto, primero recupera el audio.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">Una grabación no se ha transcrito: su audio solo está en la copia de seguridad.</item>
+        <item quantity="many">%d grabaciones no se han transcrito: su audio solo está en la copia de seguridad.</item>
+        <item quantity="other">%d grabaciones no se han transcrito: su audio solo está en la copia de seguridad.</item>
+    </plurals>
+    <string name="bring_done">El audio vuelve a estar en este teléfono.</string>
+    <string name="bring_missing">No se encontró el audio en ninguna copia de seguridad activada. Vuelve a conectar el ordenador que lo tiene o, si está en una copia anterior, restaura esa con su clave de recuperación.</string>
+    <string name="bring_away">La copia de seguridad no respondió. Inténtalo de nuevo cuando se pueda acceder a ella.</string>
+    <string name="bring_wifi">Esta copia de seguridad solo se usa con Wi‑Fi. Conéctate e inténtalo de nuevo.</string>
+    <string name="details_away">El audio está en la copia de seguridad y no en este teléfono, así que ahora no se puede comprobar.</string>
+    <string name="details_away_where">Eliminado: %1$s. Estaba en: %2$s</string>
+    <string name="trash_away_title">¿Mover a la papelera?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">El audio de una de estas grabaciones se eliminó del teléfono para liberar espacio y está en la copia de seguridad. Se queda en la papelera hasta que la elimines definitivamente.</item>
+        <item quantity="many">El audio de %d de estas grabaciones se eliminó del teléfono para liberar espacio y está en la copia de seguridad. Se quedan en la papelera hasta que las elimines definitivamente.</item>
+        <item quantity="other">El audio de %d de estas grabaciones se eliminó del teléfono para liberar espacio y está en la copia de seguridad. Se quedan en la papelera hasta que las elimines definitivamente.</item>
+    </plurals>
+    <string name="trash_away_deletes">La eliminación definitiva se aplica también a la copia de seguridad, salvo que otro teléfono gestione esa copia o haya quitado el audio de sí mismo.</string>
+    <string name="erase_backup_off">No hay ninguna copia de seguridad activada, así que ahora no se elimina nada de ninguna copia. Si se vuelve a activar la misma copia de seguridad, lo que elimines aquí definitivamente puede eliminarse también de ella.</string>
+    <plurals name="erase_away">
+        <item quantity="one">El audio de una de ellas se eliminó del teléfono para liberar espacio y está en la copia de seguridad: cuando se elimine allí, no quedará nada de él.</item>
+        <item quantity="many">El audio de %d de ellas se eliminó del teléfono para liberar espacio y está en la copia de seguridad: cuando se elimine allí, no quedará nada de él.</item>
+        <item quantity="other">El audio de %d de ellas se eliminó del teléfono para liberar espacio y está en la copia de seguridad: cuando se elimine allí, no quedará nada de él.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">El audio de una de ellas solo está en una copia anterior. Eliminarla aquí no lo elimina allí.</item>
+        <item quantity="many">El audio de %d de ellas solo está en una copia anterior. Eliminarlas aquí no lo elimina allí.</item>
+        <item quantity="other">El audio de %d de ellas solo está en una copia anterior. Eliminarlas aquí no lo elimina allí.</item>
+    </plurals>
+    <string name="erase_one_text">La grabación y sus copias se eliminarán ahora, y esto no se puede deshacer.</string>
+    <string name="erase_one_backup">Su copia de seguridad se elimina la próxima vez que se haga una. Se conserva si otro teléfono gestiona esa copia de seguridad o si quitó este audio de sí mismo.</string>
+    <string name="erase_one_away">Su audio se eliminó del teléfono para liberar espacio y está en la copia de seguridad: cuando se elimine allí, no quedará nada de él.</string>
+    <string name="erase_one_earlier">Su audio solo está en una copia anterior. Eliminar la grabación aquí no lo elimina allí.</string>
+    <string name="trash_away_row">Se queda hasta que la elimines: su audio se eliminó del teléfono para liberar espacio y está en la copia de seguridad</string>
+    <plurals name="stranded">
+        <item quantity="one">El audio de %d grabación no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero o conserva la clave de recuperación.</item>
+        <item quantity="many">El audio de %d grabaciones no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero o conserva la clave de recuperación.</item>
+        <item quantity="other">El audio de %d grabaciones no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero o conserva la clave de recuperación.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">El audio de %d grabación no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero.</item>
+        <item quantity="many">El audio de %d grabaciones no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero.</item>
+        <item quantity="other">El audio de %d grabaciones no está en este teléfono, y no es seguro que lo conserve ninguna otra copia de seguridad fuera del teléfono. Recupéralo primero.</item>
+    </plurals>
+    <string name="stranded_wait">Espera a que el teléfono termine de liberar espacio.</string>
+    <string name="stranded_old_computer">Una vez conectado el ordenador nuevo, este teléfono ya no puede acceder al antiguo.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">Todavía no se puede empezar una copia nueva: el audio de %d grabación no está en este teléfono y la copia nueva no lo recibiría. Recupéralo primero.</item>
+        <item quantity="many">Todavía no se puede empezar una copia nueva: el audio de %d grabaciones no está en este teléfono y la copia nueva no lo recibiría. Recupéralo primero.</item>
+        <item quantity="other">Todavía no se puede empezar una copia nueva: el audio de %d grabaciones no está en este teléfono y la copia nueva no lo recibiría. Recupéralo primero.</item>
+    </plurals>
+    <string name="new_backup_anyway">Empezar de todos modos</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">El audio de %d grabación no está en este teléfono y la copia nueva no lo recibirá. Se queda solo en la copia anterior, y los cambios posteriores en esa grabación no se copiarán. Si la copia anterior se pierde o no se puede abrir, el audio se pierde para siempre.</item>
+        <item quantity="many">El audio de %d grabaciones no está en este teléfono y la copia nueva no lo recibirá. Se queda solo en la copia anterior, y los cambios posteriores en esas grabaciones no se copiarán. Si la copia anterior se pierde o no se puede abrir, el audio se pierde para siempre.</item>
+        <item quantity="other">El audio de %d grabaciones no está en este teléfono y la copia nueva no lo recibirá. Se queda solo en la copia anterior, y los cambios posteriores en esas grabaciones no se copiarán. Si la copia anterior se pierde o no se puede abrir, el audio se pierde para siempre.</item>
+    </plurals>
+    <string name="stranded_title">Audio que solo está allí</string>
+    <string name="stranded_go">Continuar</string>
+    <plurals name="place_gone">
+        <item quantity="one">El audio de %d grabación, que no está en este teléfono, ya no se encuentra aquí</item>
+        <item quantity="many">El audio de %d grabaciones, que no está en este teléfono, ya no se encuentra aquí</item>
+        <item quantity="other">El audio de %d grabaciones, que no está en este teléfono, ya no se encuentra aquí</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">%d grabación no se ha enviado aquí: el audio no está en este teléfono</item>
+        <item quantity="many">%d grabaciones no se han enviado aquí: el audio no está en este teléfono</item>
+        <item quantity="other">%d grabaciones no se han enviado aquí: el audio no está en este teléfono</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">%d grabación eliminada en este teléfono sigue guardada aquí, porque puede que otro teléfono solo tenga esta copia del audio</item>
+        <item quantity="many">%d grabaciones eliminadas en este teléfono siguen guardadas aquí, porque puede que otro teléfono solo tenga esta copia del audio</item>
+        <item quantity="other">%d grabaciones eliminadas en este teléfono siguen guardadas aquí, porque puede que otro teléfono solo tenga esta copia del audio</item>
+    </plurals>
+    <string name="kept_erase">Eliminar también de esta copia</string>
+    <string name="kept_erase_about">Si el otro teléfono se sigue usando, perderá este audio.</string>
+    <string name="went_offloaded">Su audio solo está en la copia de seguridad.</string>
+</resources>

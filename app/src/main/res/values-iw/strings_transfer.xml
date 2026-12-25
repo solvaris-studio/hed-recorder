@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">העברה למחשב וממנו</string>
+    <string name="transfer_open">במחשב שמחובר לאותה רשת Wi-Fi, מקלידים בדפדפן את כל הכתובת הזאת:</string>
+    <string name="transfer_warning">הדפדפן יזהיר שהחיבור לא פרטי, כי הטלפון יצר לעצמו תעודה. משווים את טביעת האצבע שלה, ואז ממשיכים.</string>
+    <string name="transfer_print">טביעת האצבע של התעודה</string>
+    <string name="transfer_code">הקוד להקלדה במחשב</string>
+    <string name="transfer_waiting">מחכה למחשב</string>
+    <string name="transfer_joined">מחשב מחובר</string>
+    <string name="transfer_sending">שולח</string>
+    <string name="transfer_receiving">מקבל</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">הקלטה אחת נשלחה</item>
+        <item quantity="two">%d הקלטות נשלחו</item>
+        <item quantity="other">%d הקלטות נשלחו</item>
+    </plurals>
+    <string name="transfer_keep">ההעברה פועלת רק כשהמסך הזה פתוח. הקלטות נעולות לא מוצגות, וקטעים מוסתרים נשלחים כצפצוף. גם קטעים שחתכתם עוברים.</string>
+    <string name="transfer_trust">כדאי להשתמש בזה רק ברשת שסומכים עליה.</string>
+    <string name="transfer_no_home">צריך לחבר את הטלפון ל־Wi-Fi.</string>
+    <string name="transfer_idle">ההעברה נעצרה אחרי עשר דקות בלי שימוש.</string>
+    <string name="transfer_tries">ההעברה נעצרה אחרי יותר מדי קודים שגויים.</string>
+    <string name="transfer_failed">ההפעלה לא הצליחה.</string>
+    <string name="transfer_again">להתחיל מחדש</string>
+
+    <string name="export_whole">עם הכול בפנים</string>
+    <string name="export_whole_about">השם, התיקייה, התגיות, הסימניות, התמלול והתקציר עוברים בתוך הקובץ. הקובץ לא מוצפן.</string>
+    <string name="export_whole_hidden">קטעים מוסתרים נשלחים כצפצוף, ואז התקציר והטקסטים שנכתבו לא נכללים.</string>
+    <string name="export_whole_cuts">גם קטעים שחתכתם נמצאים בתוך הקובץ: נגן רגיל משמיע אותם.</string>
+    <string name="export_whole_locked">הקלטות נעולות לא נשלחות כך.</string>
+
+    <string name="web_title">ההקלטות שבטלפון</string>
+    <string name="web_code">מקלידים את הקוד שמופיע בטלפון</string>
+    <string name="web_enter">להמשיך</string>
+    <string name="web_wrong">קוד שגוי</string>
+    <string name="web_taken">החלון הזה כבר נפתח במחשב אחר. צריך להתחיל מחדש בטלפון.</string>
+    <string name="web_empty">אין הקלטות</string>
+    <string name="web_hidden">קטעים מוסתרים נשמעים כצפצוף</string>
+    <string name="web_cuts">קטעים שנחתכו נמצאים בתוך הקובץ</string>
+    <string name="web_download">הורדה</string>
+    <string name="web_zip">הורדת ההקלטות שנבחרו בקובץ ZIP אחד (אם לא נבחרו: כולן)</string>
+    <string name="web_upload">שליחת קבצים לטלפון</string>
+    <string name="web_sending">שולח</string>
+    <string name="web_added">התווסף</string>
+    <string name="web_here">כבר נמצא בטלפון, או בסל שלו</string>
+    <string name="web_silent">אין בו קול</string>
+    <string name="web_unreadable">לא נפתח</string>
+    <string name="web_full">אין מקום בטלפון</string>
+    <string name="web_later">הטלפון עוד לא סיים לטפל בו. אפשר לבדוק בטלפון אם הוא התווסף.</string>
+    <string name="web_stopped">נעצר בטלפון. אפשר לשלוח שוב.</string>
+    <string name="web_busy">מתבצעת עכשיו העברה אחרת. אפשר לנסות שוב כשהיא תסתיים.</string>
+    <string name="web_lost">החיבור לטלפון נותק</string>
+</resources>

@@ -1,0 +1,11 @@
+<resources>
+    <!-- Said by a screen reader, and not seen -->
+    <string name="seek_back_tenth">Back a tenth of a second</string>
+    <string name="seek_forward_tenth">Forward a tenth of a second</string>
+    <string name="para_cut">Some words were cut from the sound</string>
+    <string name="para_hidden">Some words are hidden when shared</string>
+    <string name="para_unsure">Some words may be wrong</string>
+    <string name="text_chosen_pane">Actions for the chosen words</string>
+    <string name="readiness_attention">Needs attention</string>
+    <string name="quick_ready">The text is ready</string>
+</resources>

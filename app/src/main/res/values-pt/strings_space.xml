@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">Liberar espaço</string>
+    <string name="free_act_about">Remover o áudio das gravações que estão no seu backup</string>
+    <string name="free_about">Escolha as gravações cujo áudio deve sair deste celular. O nome, a transcrição, as notas e os marcadores ficam aqui. Antes de qualquer remoção, o áudio é lido de volta do backup e comparado.</string>
+    <string name="free_no_place">Ainda não é possível remover nada. É preciso um backup ativado e fora deste celular: um computador de casa, um servidor ou um serviço na nuvem. Uma pasta não conta.</string>
+    <string name="free_none">Nenhuma gravação tem backup fora deste celular do jeito que está agora.</string>
+    <plurals name="free_stale">
+        <item quantity="one">%d gravação mudou desde o último backup</item>
+        <item quantity="many">%d gravações mudaram desde o último backup</item>
+        <item quantity="other">%d gravações mudaram desde o último backup</item>
+    </plurals>
+    <string name="free_all">Selecionar tudo</string>
+    <string name="free_in">Em: %s</string>
+    <string name="free_remove">Remover o áudio do celular (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">Remover o áudio de %d gravação?</item>
+        <item quantity="many">Remover o áudio de %d gravações?</item>
+        <item quantity="other">Remover o áudio de %d gravações?</item>
+    </plurals>
+    <string name="free_ask_text">Depois disso, a única cópia do áudio fica no seu backup. A segunda cópia que o Hed acompanha no armazenamento do próprio celular também é removida. Antes, cada gravação é lida de volta, o que baixa %s.</string>
+    <string name="free_ask_key">Guarde a sua chave de recuperação. Sem ela, não é possível trazer o áudio de volta depois de uma nova instalação ou em um celular novo.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">%d delas não tem transcrição. Ela não pode ser transcrita enquanto o áudio não estiver aqui.</item>
+        <item quantity="many">%d delas não têm transcrição. Elas não podem ser transcritas enquanto o áudio não estiver aqui.</item>
+        <item quantity="other">%d delas não têm transcrição. Elas não podem ser transcritas enquanto o áudio não estiver aqui.</item>
+    </plurals>
+    <string name="free_confirm">Remover áudio</string>
+    <string name="job_free">Liberando espaço</string>
+    <string name="job_bring">Trazendo o áudio de volta</string>
+    <plurals name="free_done">
+        <item quantity="one">Áudio removido de %1$d gravação. Espaço liberado: %2$s.</item>
+        <item quantity="many">Áudio removido de %1$d gravações. Espaço liberado: %2$s.</item>
+        <item quantity="other">Áudio removido de %1$d gravações. Espaço liberado: %2$s.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">%d cópia do áudio ainda está neste celular, fora do app.</item>
+        <item quantity="many">%d cópias do áudio ainda estão neste celular, fora do app.</item>
+        <item quantity="other">%d cópias do áudio ainda estão neste celular, fora do app.</item>
+    </plurals>
+    <string name="free_kept">Não removido: %s</string>
+    <string name="free_why_changed">sem backup do jeito que está agora</string>
+    <string name="free_why_answer">o backup não respondeu</string>
+    <string name="free_why_differs">a cópia no backup não confere</string>
+    <string name="free_why_held">outro celular gerencia este backup</string>
+    <string name="free_why_wifi">aguardando Wi‑Fi</string>
+    <string name="free_why_here">o arquivo neste celular está danificado</string>
+    <string name="free_why_write">este celular não conseguiu alterar os arquivos</string>
+    <string name="free_why_busy">bloqueada, na lixeira ou em transcrição</string>
+    <string name="away_section">Áudio só no backup (%d)</string>
+    <string name="away_mark">Áudio só no backup</string>
+    <string name="away_title">O áudio está no backup</string>
+    <string name="away_text">Ele foi removido deste celular para liberar espaço. A transcrição, as notas e os marcadores estão aqui.</string>
+    <string name="away_bring">Trazer o áudio de volta</string>
+    <string name="away_bring_item">Trazer o áudio de volta, %1$s</string>
+    <string name="away_needed">Para fazer isso, traga o áudio de volta primeiro.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">%d gravação não foi transcrita: o áudio dela está só no backup.</item>
+        <item quantity="many">%d gravações não foram transcritas: o áudio delas está só no backup.</item>
+        <item quantity="other">%d gravações não foram transcritas: o áudio delas está só no backup.</item>
+    </plurals>
+    <string name="bring_done">O áudio está de volta neste celular.</string>
+    <string name="bring_missing">O áudio não foi encontrado em nenhum backup ativado. Conecte de novo o computador que o tem ou, se ele estiver em um backup anterior, restaure esse com a chave de recuperação dele.</string>
+    <string name="bring_away">O backup não respondeu. Tente de novo quando for possível acessá-lo.</string>
+    <string name="bring_wifi">Este backup só é usado no Wi‑Fi. Conecte-se e tente de novo.</string>
+    <string name="details_away">O áudio está no backup e não neste celular, então não dá para verificá-lo agora.</string>
+    <string name="details_away_where">Removido em %1$s. Estava em: %2$s</string>
+    <string name="trash_away_title">Mover para a lixeira?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">O áudio de %d delas foi removido do celular para liberar espaço e está no backup. Ela fica na lixeira até você excluí-la definitivamente.</item>
+        <item quantity="many">O áudio de %d delas foi removido do celular para liberar espaço e está no backup. Elas ficam na lixeira até você excluí-las definitivamente.</item>
+        <item quantity="other">O áudio de %d delas foi removido do celular para liberar espaço e está no backup. Elas ficam na lixeira até você excluí-las definitivamente.</item>
+    </plurals>
+    <string name="trash_away_deletes">A exclusão definitiva vale também para o backup, a não ser que outro celular gerencie esse backup ou tenha removido o áudio dele mesmo.</string>
+    <string name="erase_backup_off">Nenhum backup está ativado, então nada é excluído de um backup agora. Se o mesmo backup for ativado de novo, o que você excluir definitivamente aqui também pode ser excluído dele.</string>
+    <plurals name="erase_away">
+        <item quantity="one">O áudio de %d delas foi removido do celular para liberar espaço e está no backup: depois de excluído de lá, não vai sobrar nada dele.</item>
+        <item quantity="many">O áudio de %d delas foi removido do celular para liberar espaço e está no backup: depois de excluído de lá, não vai sobrar nada dele.</item>
+        <item quantity="other">O áudio de %d delas foi removido do celular para liberar espaço e está no backup: depois de excluído de lá, não vai sobrar nada dele.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">O áudio de %d delas está só em um backup anterior. Excluir aqui não o exclui de lá.</item>
+        <item quantity="many">O áudio de %d delas está só em um backup anterior. Excluir aqui não o exclui de lá.</item>
+        <item quantity="other">O áudio de %d delas está só em um backup anterior. Excluir aqui não o exclui de lá.</item>
+    </plurals>
+    <string name="erase_one_text">A gravação e as cópias dela serão excluídas agora, e não é possível desfazer.</string>
+    <string name="erase_one_backup">O backup dela é excluído na próxima vez que um backup for feito. Ele continua guardado se outro celular gerenciar esse backup ou tiver removido este áudio dele mesmo.</string>
+    <string name="erase_one_away">O áudio dela foi removido do celular para liberar espaço e está no backup: depois de excluído de lá, não vai sobrar nada dele.</string>
+    <string name="erase_one_earlier">O áudio dela está só em um backup anterior. Excluir a gravação aqui não o exclui de lá.</string>
+    <string name="trash_away_row">Fica até você excluir: o áudio dela foi removido do celular para liberar espaço e está no backup</string>
+    <plurals name="stranded">
+        <item quantity="one">O áudio de %d gravação não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro ou guarde a chave de recuperação.</item>
+        <item quantity="many">O áudio de %d gravações não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro ou guarde a chave de recuperação.</item>
+        <item quantity="other">O áudio de %d gravações não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro ou guarde a chave de recuperação.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">O áudio de %d gravação não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro.</item>
+        <item quantity="many">O áudio de %d gravações não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro.</item>
+        <item quantity="other">O áudio de %d gravações não está neste celular, e não é certo que outro backup fora do celular o guarde. Traga-o de volta primeiro.</item>
+    </plurals>
+    <string name="stranded_wait">Espere o celular terminar de liberar espaço.</string>
+    <string name="stranded_old_computer">Depois que o computador novo for conectado, este celular não alcança mais o antigo.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">Ainda não é possível começar um backup novo: o áudio de %d gravação não está neste celular, e o novo não o receberia. Traga-o de volta primeiro.</item>
+        <item quantity="many">Ainda não é possível começar um backup novo: o áudio de %d gravações não está neste celular, e o novo não o receberia. Traga-o de volta primeiro.</item>
+        <item quantity="other">Ainda não é possível começar um backup novo: o áudio de %d gravações não está neste celular, e o novo não o receberia. Traga-o de volta primeiro.</item>
+    </plurals>
+    <string name="new_backup_anyway">Começar mesmo assim</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">O áudio de %d gravação não está neste celular, e o backup novo não vai recebê-lo. Ele fica só no backup anterior, e as mudanças posteriores nessa gravação não entrarão no backup. Se o backup anterior for perdido ou não puder ser aberto, o áudio se perde de vez.</item>
+        <item quantity="many">O áudio de %d gravações não está neste celular, e o backup novo não vai recebê-lo. Ele fica só no backup anterior, e as mudanças posteriores nessas gravações não entrarão no backup. Se o backup anterior for perdido ou não puder ser aberto, o áudio se perde de vez.</item>
+        <item quantity="other">O áudio de %d gravações não está neste celular, e o backup novo não vai recebê-lo. Ele fica só no backup anterior, e as mudanças posteriores nessas gravações não entrarão no backup. Se o backup anterior for perdido ou não puder ser aberto, o áudio se perde de vez.</item>
+    </plurals>
+    <string name="stranded_title">Áudio que só está lá</string>
+    <string name="stranded_go">Continuar</string>
+    <plurals name="place_gone">
+        <item quantity="one">O áudio de %d gravação, que não está neste celular, não é mais encontrado aqui</item>
+        <item quantity="many">O áudio de %d gravações, que não está neste celular, não é mais encontrado aqui</item>
+        <item quantity="other">O áudio de %d gravações, que não está neste celular, não é mais encontrado aqui</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">%d gravação não enviada para cá: o áudio não está neste celular</item>
+        <item quantity="many">%d gravações não enviadas para cá: o áudio não está neste celular</item>
+        <item quantity="other">%d gravações não enviadas para cá: o áudio não está neste celular</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">%d gravação excluída neste celular continua guardada aqui, porque outro celular talvez só tenha esta cópia do áudio</item>
+        <item quantity="many">%d gravações excluídas neste celular continuam guardadas aqui, porque outro celular talvez só tenha esta cópia do áudio</item>
+        <item quantity="other">%d gravações excluídas neste celular continuam guardadas aqui, porque outro celular talvez só tenha esta cópia do áudio</item>
+    </plurals>
+    <string name="kept_erase">Excluir também deste backup</string>
+    <string name="kept_erase_about">Se o outro celular ainda estiver em uso, ele perde este áudio.</string>
+    <string name="went_offloaded">O áudio dela está só no backup.</string>
+</resources>

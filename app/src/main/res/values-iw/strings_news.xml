@@ -32,6 +32,7 @@
     </plurals>
     <string name="news_unknown">ההקלטה עצמה לא נפגעה. אפשר לנסות שוב.</string>
     <string name="news_memory">התמלול נעצר כמה פעמים, כנראה כי אין בטלפון מספיק זיכרון פנוי. מה שכבר מוכן נשמר. כדאי לסגור אפליקציות אחרות ולנסות שוב.</string>
+    <string name="news_stopped">Android עצר עבודה ארוכה. מה שהושלם נשמר, והשאר ימשיך כשהאפליקציה תיפתח.</string>
     <!-- How long is left -->
     <string name="left_moment">נשארה פחות מדקה</string>
     <plurals name="left_minutes">

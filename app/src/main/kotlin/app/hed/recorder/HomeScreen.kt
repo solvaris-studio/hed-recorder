@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -58,19 +59,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.hed.audio.Profile
 import app.hed.audio.Status
@@ -85,7 +92,7 @@ import kotlinx.coroutines.delay
 enum class Tab(val title: Int, val icon: Int) { RECORD(R.string.tab_record, D.drawable.ic_mic), LIST(R.string.recordings, D.drawable.ic_list), TASKS(R.string.tasks, D.drawable.ic_check) }
 
 /** A page that opens over the three, from the menu of the recordings. */
-enum class Over { TRASH, FOLDERS, STORAGE }
+enum class Over { TRASH, FOLDERS, STORAGE, FREE, TRANSFER }
 
 /** The bar with the three pages, at the bottom or at the side of a low screen. [below] stays in sight on all of them. */
 @Composable
@@ -99,7 +106,7 @@ fun Home(tab: Tab, onTab: (Tab) -> Unit, below: @Composable () -> Unit, content:
                 Spacer(Modifier.weight(1f))
                 Tab.entries.forEach { t ->
                     NavigationRailItem(
-                        t == tab, { onTab(t) }, { Icon(painterResource(t.icon), null) }, label = { Text(stringResource(t.title), maxLines = 1) },
+                        t == tab, { onTab(t) }, { Icon(painterResource(t.icon), null) }, label = { Text(stringResource(t.title), textAlign = TextAlign.Center, maxLines = 2) },
                         colors = NavigationRailItemDefaults.colors(c.tape, c.ink, c.deck, c.soft, c.soft),
                     )
                 }
@@ -113,7 +120,7 @@ fun Home(tab: Tab, onTab: (Tab) -> Unit, below: @Composable () -> Unit, content:
                     NavigationBar(containerColor = c.background, windowInsets = WindowInsets(0, 0, 0, 0)) {
                         Tab.entries.forEach { t ->
                             NavigationBarItem(
-                                t == tab, { onTab(t) }, { Icon(painterResource(t.icon), null) }, label = { Text(stringResource(t.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                t == tab, { onTab(t) }, { Icon(painterResource(t.icon), null) }, label = { Text(stringResource(t.title), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                                 colors = NavigationBarItemDefaults.colors(c.tape, c.ink, c.deck, c.soft, c.soft),
                             )
                         }
@@ -153,7 +160,7 @@ fun RecordPage(
                 fun Main() = when {
                     active -> {
                         val time = clock(s.frames / s.rate)
-                        Round(round, true, c.rec, c.deck, c.rec, stringResource(R.string.back_to_recording), onOpenRecording) {
+                        Round(round, true, c.rec, c.deck, c.rec, stringResource(R.string.back_to_recording), onOpenRecording, shows = true) {
                             Text(stringResource(if (s.phase == Status.Phase.PAUSED) R.string.paused else R.string.recording), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                             Text(time, maxLines = 1, style = Hed.digits.merge(MaterialTheme.typography.headlineMedium))
                         }
@@ -195,17 +202,18 @@ fun RecordPage(
 private fun Kinds(profile: String, onProfile: (String) -> Unit) {
     val res = LocalResources.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            Profile.all.forEach { p -> FilterChip(p.id == profile, { onProfile(p.id) }, { Text(res.profileName(p.id), style = MaterialTheme.typography.bodyLarge) }) }
+        FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            Profile.all.forEach { p -> FilterChip(p.id == profile, { onProfile(p.id) }, { Text(res.profileName(p.id), style = MaterialTheme.typography.bodyLarge) }, Modifier.semantics { role = Role.RadioButton }) }
         }
         Text(res.profileAbout(profile), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
+/** [shows]: the words in it are read as they are, such as the running time, and [about] only says what a press does. */
 @Composable
-private fun Round(size: Dp, enabled: Boolean, ring: Color, fill: Color, ink: Color, about: String, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.size(size + 20.dp), Alignment.Center) {
+private fun Round(size: Dp, enabled: Boolean, ring: Color, fill: Color, ink: Color, about: String, onClick: () -> Unit, shows: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.size(size + 20.dp), Alignment.Center) {
     Surface(Modifier.size(size + 20.dp), CircleShape, Hed.colors.background, border = BorderStroke(2.dp, ring.copy(alpha = 0.45f))) {}
-    Surface(onClick, Modifier.size(size).semantics { contentDescription = about }, enabled, CircleShape, fill, ink) {
+    Surface(onClick, Modifier.size(size).semantics { role = Role.Button; if (shows) onClick(label = about, action = null) else contentDescription = about }, enabled, CircleShape, fill, ink) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, content = content)
     }
 }
@@ -227,16 +235,16 @@ private fun Problem(s: Status, denied: Boolean, onSettings: () -> Unit) {
         "SAVE_PENDING" -> R.string.problem_pending
         else -> return
     }
-    Row(
-        Modifier.fillMaxWidth().background(Hed.colors.deck).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // The button goes under the words: beside them a long label squeezes them into a narrow column.
+    Column(Modifier.fillMaxWidth().background(Hed.colors.deck).padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(
-            stringResource(text), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            stringResource(text), Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             color = Hed.colors.mark, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium,
         )
         val ctx = LocalContext.current
-        if (denied) TextButton(onSettings) { Text(stringResource(R.string.open_settings)) }
-        else if (s.problem in setOf("DISK_FULL", "WRITE_FAILED", "NO_SPACE")) TextButton({ ctx.openStorage() }) { Text(stringResource(R.string.space_phone)) }
+        val end = Modifier.align(Alignment.End)
+        if (denied) TextButton(onSettings, end) { Text(stringResource(R.string.open_settings)) }
+        else if (s.problem in setOf("DISK_FULL", "WRITE_FAILED", "NO_SPACE", "SAVE_PENDING")) TextButton({ ctx.openStorage() }, end) { Text(stringResource(R.string.space_phone)) }
     }
 }
 
@@ -245,9 +253,11 @@ fun NowPlaying(playback: Playback, title: String, onOpen: () -> Unit) {
     val c = Hed.colors
     Row(Modifier.fillMaxWidth().background(c.deck).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(onOpen, Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp)) {
+            val line = if (playback.playing) stringResource(R.string.playing_now, isolated(title)) else title
+            val screen = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr
             Text(
-                if (playback.playing) stringResource(R.string.playing_now, title) else title,
-                Modifier.fillMaxWidth(), color = c.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                line, Modifier.fillMaxWidth(), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = if (playback.playing) MaterialTheme.typography.bodyMedium.copy(textDirection = screen) else MaterialTheme.typography.bodyMedium.named(title),
             )
         }
         IconButton(playback::toggle) {
@@ -295,7 +305,7 @@ fun Saved(r: Recording, actions: Actions, onOpen: () -> Unit, onGone: () -> Unit
     Row(Modifier.fillMaxWidth().background(c.deck).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(D.drawable.ic_check), null, tint = c.tape)
         Text(
-            stringResource(R.string.saved_now), Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.open), onClick = onOpen).padding(horizontal = 12.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            stringResource(R.string.saved_now), Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.open), role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 48.dp).padding(horizontal = 12.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = c.ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge,
         )
         if (r.title.isNullOrBlank()) TextButton({ actions.dialog = Ask.Rename(r) }) { Text(stringResource(R.string.name), style = MaterialTheme.typography.bodyLarge) }
@@ -308,7 +318,7 @@ fun Running(s: Status, onOpen: () -> Unit) {
     val time = clock(s.frames / s.rate)
     val description = stringResource(R.string.back_to_recording)
     Button(
-        onOpen, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).defaultMinSize(minHeight = 64.dp).semantics { contentDescription = description },
+        onOpen, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).defaultMinSize(minHeight = 64.dp).semantics { onClick(label = description, action = null) },
         shape = Hed.buttonShape, colors = ButtonDefaults.buttonColors(Hed.colors.deck, Hed.colors.rec),
     ) {
         Text(

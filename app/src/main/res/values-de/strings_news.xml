@@ -1,0 +1,40 @@
+<resources>
+    <!-- Notifications that a transcript or a summary is ready, or did not work -->
+    <string name="news_channel">Transkripte und Zusammenfassungen</string>
+    <string name="news_channel_about">Eine leise Benachrichtigung, wenn sie fertig sind oder etwas nicht geklappt hat</string>
+    <string name="news_text">Das Transkript ist fertig</string>
+    <string name="news_sum">Die Zusammenfassung ist fertig</string>
+    <string name="news_written">Der Text ist fertig</string>
+    <string name="news_both">Transkript und Zusammenfassung sind fertig</string>
+    <string name="news_all">Die Texte sind fertig</string>
+    <plurals name="news_texts">
+        <item quantity="one">%d Transkript ist fertig</item>
+        <item quantity="other">%d Transkripte sind fertig</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">%d Aufnahme ist bereit zum Lesen</item>
+        <item quantity="other">%d Aufnahmen sind bereit zum Lesen</item>
+    </plurals>
+    <string name="news_text_failed">Die Transkription hat nicht geklappt</string>
+    <string name="news_sum_failed">Die Zusammenfassung hat nicht geklappt</string>
+    <string name="news_written_failed">Der Text wurde nicht geschrieben</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">Die Transkription hat bei %d Aufnahme nicht geklappt</item>
+        <item quantity="other">Die Transkription hat bei %d Aufnahmen nicht geklappt</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">Bei %d Aufnahme hat das Transkript oder die Zusammenfassung nicht geklappt</item>
+        <item quantity="other">Bei %d Aufnahmen hat das Transkript oder die Zusammenfassung nicht geklappt</item>
+    </plurals>
+    <string name="news_unknown">Die Aufnahme selbst ist in Ordnung. Du kannst es erneut versuchen.</string>
+    <string name="news_memory">Die Transkription wurde mehrmals abgebrochen, vermutlich weil auf dem Handy wenig Arbeitsspeicher frei ist. Das Fertige bleibt erhalten. Schließe andere Apps und versuche es erneut.</string>
+    <string name="news_stopped">Android hat eine lange Aufgabe angehalten. Das Fertige bleibt erhalten, der Rest geht weiter, sobald die App geöffnet wird.</string>
+    <!-- How long is left -->
+    <string name="left_moment">Noch weniger als eine Minute</string>
+    <plurals name="left_minutes">
+        <item quantity="one">Noch etwa %d Minute</item>
+        <item quantity="other">Noch etwa %d Minuten</item>
+    </plurals>
+    <string name="left_hour">Noch etwa eine Stunde</string>
+    <string name="left_long">Noch etwa %1$s</string>
+</resources>

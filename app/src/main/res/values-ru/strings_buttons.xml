@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">Кнопки на экране записи</string>
+    <string name="rec_buttons_about">Кнопки «Пауза» и «Стоп» всегда на месте.</string>
+    <string name="rec_button_live_about">Только кнопка. Живой текст включается и выключается в настройках расшифровки.</string>
+</resources>

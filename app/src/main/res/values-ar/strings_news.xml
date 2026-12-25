@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_channel">النصوص والملخصات</string>
+    <string name="news_channel_about">إشعار هادئ عند جاهزيتها، أو عند تعذّر شيء</string>
+    <string name="news_text">نص التسجيل جاهز</string>
+    <string name="news_sum">الملخص جاهز</string>
+    <string name="news_written">النص جاهز</string>
+    <string name="news_both">نص التسجيل والملخص جاهزان</string>
+    <string name="news_all">النصوص جاهزة</string>
+    <plurals name="news_texts">
+        <item quantity="zero">%d نص جاهز</item>
+        <item quantity="one">نص واحد جاهز</item>
+        <item quantity="two">نصان جاهزان</item>
+        <item quantity="few">%d نصوص جاهزة</item>
+        <item quantity="many">%d نصًا جاهزًا</item>
+        <item quantity="other">%d نص جاهز</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="zero">%d تسجيل جاهز للقراءة</item>
+        <item quantity="one">تسجيل واحد جاهز للقراءة</item>
+        <item quantity="two">تسجيلان جاهزان للقراءة</item>
+        <item quantity="few">%d تسجيلات جاهزة للقراءة</item>
+        <item quantity="many">%d تسجيلًا جاهزًا للقراءة</item>
+        <item quantity="other">%d تسجيل جاهز للقراءة</item>
+    </plurals>
+    <string name="news_text_failed">لم ينجح التحويل إلى نص</string>
+    <string name="news_sum_failed">لم ينجح التلخيص</string>
+    <string name="news_written_failed">لم يُكتب النص</string>
+    <plurals name="news_texts_failed">
+        <item quantity="zero">لم ينجح التحويل إلى نص لـ %d تسجيل</item>
+        <item quantity="one">لم ينجح التحويل إلى نص لتسجيل واحد</item>
+        <item quantity="two">لم ينجح التحويل إلى نص لتسجيلين</item>
+        <item quantity="few">لم ينجح التحويل إلى نص لـ %d تسجيلات</item>
+        <item quantity="many">لم ينجح التحويل إلى نص لـ %d تسجيلًا</item>
+        <item quantity="other">لم ينجح التحويل إلى نص لـ %d تسجيل</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="zero">لم ينجح إعداد النص أو الملخص لـ %d تسجيل</item>
+        <item quantity="one">لم ينجح إعداد النص أو الملخص لتسجيل واحد</item>
+        <item quantity="two">لم ينجح إعداد النص أو الملخص لتسجيلين</item>
+        <item quantity="few">لم ينجح إعداد النص أو الملخص لـ %d تسجيلات</item>
+        <item quantity="many">لم ينجح إعداد النص أو الملخص لـ %d تسجيلًا</item>
+        <item quantity="other">لم ينجح إعداد النص أو الملخص لـ %d تسجيل</item>
+    </plurals>
+    <string name="news_unknown">التسجيل نفسه سليم. يمكن المحاولة مجددًا.</string>
+    <string name="news_memory">انقطع التحويل إلى نص عدة مرات، ربما لقلة الذاكرة الخالية في الهاتف. ما أُنجز محفوظ. يُرجى إغلاق التطبيقات الأخرى والمحاولة مجددًا.</string>
+    <string name="news_stopped">أوقف Android مهمة طويلة. ما اكتمل محفوظ، والباقي يُستأنف عند فتح التطبيق.</string>
+    <string name="left_moment">بقي أقل من دقيقة</string>
+    <plurals name="left_minutes">
+        <item quantity="zero">بقيت نحو %d دقيقة</item>
+        <item quantity="one">بقيت دقيقة تقريبًا</item>
+        <item quantity="two">بقيت دقيقتان تقريبًا</item>
+        <item quantity="few">بقيت نحو %d دقائق</item>
+        <item quantity="many">بقيت نحو %d دقيقة</item>
+        <item quantity="other">بقيت نحو %d دقيقة</item>
+    </plurals>
+    <string name="left_hour">بقيت ساعة تقريبًا</string>
+    <string name="left_long">المتبقي تقريبًا: %1$s</string>
+</resources>

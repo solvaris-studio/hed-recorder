@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="order_folders">Carpetas</string>
+    <string name="order_folders_none">Aún no hay carpetas. Crea una aquí o desde el menú de una grabación.</string>
+    <string name="order_tags_none">Aún no hay etiquetas. Añádelas desde el menú de una grabación.</string>
+    <string name="order_empty">Vacía</string>
+    <string name="order_show">Mostrar las grabaciones</string>
+    <string name="order_more">Acciones para &#x2068;%1$s&#x2069;</string>
+    <string name="order_into">Combinar con otra</string>
+    <string name="order_into_title">Combinar &#x2068;%1$s&#x2069; con</string>
+    <string name="order_merge">Combinar</string>
+    <string name="order_merge_title">¿Combinar &#x2068;%1$s&#x2069; con &#x2068;%2$s&#x2069;?</string>
+    <string name="order_taken_folder">Ya hay una carpeta con este nombre.</string>
+    <string name="order_taken_tag">Ya hay una etiqueta con este nombre.</string>
+    <string name="order_merge_empty">El nombre &#x2068;%1$s&#x2069; se quitará de la lista.</string>
+    <string name="order_can_undo">Podrás deshacerlo justo después.</string>
+    <string name="order_remove">Quitar</string>
+    <string name="order_remove_folder">¿Quitar la carpeta &#x2068;%1$s&#x2069;?</string>
+    <string name="order_remove_tag">¿Quitar la etiqueta &#x2068;%1$s&#x2069;?</string>
+    <string name="order_progress">Grabaciones: &#x2068;%1$d&#x2069; de &#x2068;%2$d&#x2069;</string>
+    <string name="order_renamed">&#x2068;%1$s&#x2069; ahora se llama &#x2068;%2$s&#x2069;.</string>
+    <string name="order_merged">&#x2068;%1$s&#x2069; se combinó con &#x2068;%2$s&#x2069;.</string>
+    <string name="order_removed">Se quitó &#x2068;%1$s&#x2069;. Las grabaciones se quedaron.</string>
+    <string name="order_failed">El cambio no se completó, quizá porque al teléfono no le queda espacio. Puedes intentarlo de nuevo.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d grabación, %2$s</item>
+        <item quantity="many">%1$d grabaciones, %2$s</item>
+        <item quantity="other">%1$d grabaciones, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Solo %1$d grabación, en la papelera o bloqueada</item>
+        <item quantity="many">Solo %1$d grabaciones, en la papelera o bloqueadas</item>
+        <item quantity="other">Solo %1$d grabaciones, en la papelera o bloqueadas</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">%1$d de ellas está en la papelera o bloqueada.</item>
+        <item quantity="many">%1$d de ellas están en la papelera o bloqueadas.</item>
+        <item quantity="other">%1$d de ellas están en la papelera o bloqueadas.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d grabación pasará a la carpeta &#x2068;%2$s&#x2069;, y la carpeta &#x2068;%3$s&#x2069; se quitará.</item>
+        <item quantity="many">%1$d grabaciones pasarán a la carpeta &#x2068;%2$s&#x2069;, y la carpeta &#x2068;%3$s&#x2069; se quitará.</item>
+        <item quantity="other">%1$d grabaciones pasarán a la carpeta &#x2068;%2$s&#x2069;, y la carpeta &#x2068;%3$s&#x2069; se quitará.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d grabación tendrá la etiqueta &#x2068;%2$s&#x2069; en lugar de &#x2068;%3$s&#x2069;.</item>
+        <item quantity="many">%1$d grabaciones tendrán la etiqueta &#x2068;%2$s&#x2069; en lugar de &#x2068;%3$s&#x2069;.</item>
+        <item quantity="other">%1$d grabaciones tendrán la etiqueta &#x2068;%2$s&#x2069; en lugar de &#x2068;%3$s&#x2069;.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">La grabación que contiene no se elimina. Quedará sin carpeta.</item>
+        <item quantity="many">Las %1$d grabaciones que contiene no se eliminan. Quedarán sin carpeta.</item>
+        <item quantity="other">Las %1$d grabaciones que contiene no se eliminan. Quedarán sin carpeta.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">La etiqueta se quitará de %1$d grabación. La grabación no se elimina.</item>
+        <item quantity="many">La etiqueta se quitará de %1$d grabaciones. Las grabaciones no se eliminan.</item>
+        <item quantity="other">La etiqueta se quitará de %1$d grabaciones. Las grabaciones no se eliminan.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">La regla &#x2068;%2$s&#x2069; da este nombre a las grabaciones nuevas, así que el nombre volverá con ellas. Puedes cambiarlo en la página de las reglas.</item>
+        <item quantity="many">Las reglas %2$s dan este nombre a las grabaciones nuevas, así que el nombre volverá con ellas. Puedes cambiarlo en la página de las reglas.</item>
+        <item quantity="other">Las reglas %2$s dan este nombre a las grabaciones nuevas, así que el nombre volverá con ellas. Puedes cambiarlo en la página de las reglas.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d grabación bloqueada no se cuenta aquí y no cambia hasta que se abra.</item>
+        <item quantity="many">%1$d grabaciones bloqueadas no se cuentan aquí y no cambian hasta que se abran.</item>
+        <item quantity="other">%1$d grabaciones bloqueadas no se cuentan aquí y no cambian hasta que se abran.</item>
+    </plurals>
+
+    <string name="space_looking">Comprobando qué ocupa espacio</string>
+    <string name="space_copies">Copias fuera de la app</string>
+    <string name="space_models">Modelos de transcripción y búsqueda</string>
+    <string name="space_other">Otros archivos de la app</string>
+    <string name="space_free">Libre en el teléfono</string>
+    <string name="space_phone">Liberar espacio en el teléfono</string>
+    <string name="space_phone_about">La página del propio Android, con todo lo que ocupa espacio</string>
+    <string name="space_room">Cuánto más puedes grabar</string>
+    <string name="space_room_about">En una sola grabación larga, con la calidad elegida para cada tipo.</string>
+    <string name="space_kind">&#x2068;%1$s&#x2069;: %2$s</string>
+    <string name="space_empty_about">Libera unos &#x2068;%1$s&#x2069;</string>
+    <string name="space_empty_text">Esto libera unos &#x2068;%1$s&#x2069;. %2$s</string>
+    <string name="space_left">Eliminar archivos temporales</string>
+    <string name="space_left_about">Archivos creados para compartir hace más de una hora, &#x2068;%1$s&#x2069;. Las grabaciones en sí no se eliminan.</string>
+    <string name="space_large">Las grabaciones más grandes</string>
+    <string name="space_large_about">Eliminar mueve a la papelera. El espacio queda libre solo después de vaciar la papelera.</string>
+    <string name="space_line">&#x2068;%1$s&#x2069;, &#x2068;%2$s&#x2069;, %3$s</string>
+    <string name="space_not_backed">Sin copia de seguridad</string>
+    <string name="space_trash">Mover &#x2068;%1$s&#x2069; a la papelera</string>
+    <string name="space_trash_title">¿Mover a la papelera sin copia de seguridad?</string>
+    <string name="space_trash_text">La grabación &#x2068;%1$s&#x2069; no tiene una copia de seguridad actualizada. Se queda en la papelera 30 días y, cuando se elimine de allí, no se podrá recuperar.</string>
+
+    <string name="setup_title">Algunas cosas que conviene preparar</string>
+    <string name="setup_text">Preparar la transcripción, para convertir grabaciones en texto</string>
+    <string name="setup_backup">Una copia de seguridad, por si se pierde el teléfono</string>
+    <string name="setup_button">Grabar sin abrir la app</string>
+    <string name="setup_widget">Botón en la pantalla de inicio</string>
+    <string name="setup_tile">Botón en los ajustes rápidos</string>
+    <string name="setup_by_hand">Mantén pulsada la pantalla de inicio y elige Hed entre los widgets.</string>
+    <string name="setup_done">Listo</string>
+    <string name="setup_close">Cerrar. Esta lista no volverá a aparecer, y todo está en los ajustes.</string>
+    <string name="order_busy">No se pueden cambiar ni quitar nombres mientras hay una grabación en curso. Se podrá cuando se guarde.</string>
+</resources>

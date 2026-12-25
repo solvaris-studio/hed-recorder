@@ -1,0 +1,9 @@
+Still a beta.
+
+* Transfer recordings to and from a computer on your home network, in its browser
+* Share a recording with its name, tags and text inside, also over Bluetooth
+* Free up space: audio that is in a backup on a computer or service can leave the phone and come back
+* Smart folders
+* Screens in 6 more languages
+* Choose the buttons of the recording screen
+* Fixes: full phone, backup after a restart, Bluetooth rules and microphone

@@ -9,9 +9,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
+import android.util.Log
 import app.hed.audio.IRecorder
 import app.hed.audio.RecorderService
 import app.hed.audio.Store
+import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,10 +35,20 @@ class Rescue : JobService() {
                 scope.launch {
                     val store = Store(applicationContext)
                     val left = store.unfinished().map { it.id }
-                    val again = runCatching { IRecorder.Stub.asInterface(binder).rescue() }.isFailure
-                    while (!again && store.unfinished().any { it.id in left }) delay(1_000)
+                    // The recorder says when it is done. Waiting for the folders would never end when one could not be saved.
+                    val silent = try {
+                        val recorder = IRecorder.Stub.asInterface(binder)
+                        recorder.rescue()
+                        while (recorder.saving()) delay(1_000)
+                        false
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("HED", "rescue: ${e.javaClass.simpleName}") // it did not answer
+                        true
+                    }
                     release()
-                    jobFinished(params, again)
+                    jobFinished(params, silent || store.unfinished().any { it.id in left }) // then it is tried again later
                 }
             }
 

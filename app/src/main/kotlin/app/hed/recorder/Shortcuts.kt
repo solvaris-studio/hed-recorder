@@ -27,19 +27,28 @@ import app.hed.design.R as D
 private fun Context.canRecord() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED &&
     getSharedPreferences("app", Context.MODE_PRIVATE).getBoolean("agreed", false)
 
-/** The last state the recorder announced. Kept for the tile, which Android creates when it likes. */
+/** The last state the recorder announced. Kept for the tile, which Android creates when it likes, and for a widget that is drawn again. */
 internal object LastState {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("state", Context.MODE_PRIVATE)
-    fun set(ctx: Context, active: Boolean) = prefs(ctx).edit().putBoolean("active", active).apply()
+    fun set(ctx: Context, s: Status) = prefs(ctx).edit()
+        .putBoolean("active", s.phase == Status.Phase.RECORDING || s.phase == Status.Phase.PAUSED).putBoolean("paused", s.phase == Status.Phase.PAUSED)
+        .putLong("frames", s.frames).putInt("rate", s.rate).putLong("at", s.at).apply()
     fun active(ctx: Context) = prefs(ctx).getBoolean("active", false)
+    fun status(ctx: Context): Status = prefs(ctx).let { p ->
+        if (!p.getBoolean("active", false)) Status()
+        else Status(if (p.getBoolean("paused", false)) Status.Phase.PAUSED else Status.Phase.RECORDING, frames = p.getLong("frames", 0), rate = p.getInt("rate", 48_000), at = p.getLong("at", 0))
+    }
 
     /** The recorder is gone without a word: the phone was turned off, or the app was updated. */
     fun reset(ctx: Context) {
-        set(ctx, false)
+        set(ctx, Status())
         RecordWidget.refresh(ctx)
         TileService.requestListeningState(ctx, ComponentName(ctx, RecordTile::class.java))
     }
 }
+
+/** From when the clock of the widget counts. The frames were read at [Status.at], which means nothing after the phone was turned off. */
+internal fun chronometerBase(s: Status, now: Long) = (if (s.phase == Status.Phase.PAUSED || s.at <= 0 || s.at > now) now else s.at) - s.frames * 1000 / s.rate
 
 /** One tap starts with the last profile, one tap stops. */
 class RecordWidget : AppWidgetProvider() {
@@ -47,14 +56,15 @@ class RecordWidget : AppWidgetProvider() {
         if (intent.action != RecorderService.STATE_CHANGED) return super.onReceive(ctx, intent)
         val s = Status.from(intent.extras ?: return)
         val active = s.phase == Status.Phase.RECORDING || s.phase == Status.Phase.PAUSED
-        LastState.set(ctx, active)
+        LastState.set(ctx, s)
         if (active) PlayerService.silence()
         val m = AppWidgetManager.getInstance(ctx)
         m.updateAppWidget(ComponentName(ctx, RecordWidget::class.java), views(ctx, s))
         TileService.requestListeningState(ctx, ComponentName(ctx, RecordTile::class.java))
     }
 
-    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = m.updateAppWidget(ids, views(ctx, Status()))
+    // Android also draws the widget again while a recording goes on, and then its buttons are still needed.
+    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = m.updateAppWidget(ids, views(ctx, if (RecorderService.running(ctx)) LastState.status(ctx) else Status()))
 
     private fun views(ctx: Context, s: Status): RemoteViews {
         val active = s.phase == Status.Phase.RECORDING || s.phase == Status.Phase.PAUSED
@@ -75,10 +85,11 @@ class RecordWidget : AppWidgetProvider() {
     private fun recording(ctx: Context, s: Status, layout: Int) = RemoteViews(ctx.packageName, layout).apply {
         val paused = s.phase == Status.Phase.PAUSED
         val more = layout == R.layout.widget_recording_wide || layout == R.layout.widget_recording_tall
-        if (layout != R.layout.widget_recording_small) setChronometer(R.id.time, SystemClock.elapsedRealtime() - s.frames * 1000 / s.rate, null, !paused)
+        if (layout != R.layout.widget_recording_small) setChronometer(R.id.time, chronometerBase(s, SystemClock.elapsedRealtime()), null, !paused)
         val main = if (more) R.id.main else android.R.id.background
         setOnClickPendingIntent(main, RecorderService.command(ctx, RecorderService.STOP))
-        setContentDescription(main, ctx.getString(R.string.stop_recording))
+        // A press stops it. That it is paused is otherwise seen only.
+        setContentDescription(main, ctx.getString(R.string.stop_recording) + if (paused) ", " + ctx.getString(R.string.paused) else "")
         if (!more) return@apply
         val label = ctx.getString(if (paused) R.string.resume else R.string.pause)
         val icon = if (paused) D.drawable.ic_resume else D.drawable.ic_pause

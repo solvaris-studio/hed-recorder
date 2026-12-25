@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -87,7 +88,11 @@ fun ReadinessSheet(profile: Profile, store: Store, onClose: () -> Unit) {
                 Text(stringResource(text), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge)
             }
             facts(ctx, profile, store).forEach { (line, good) ->
-                Text(line.format(res), color = if (good) c.soft else c.mark, style = MaterialTheme.typography.bodyMedium)
+                // A sign beside the color, for whoever does not tell the colors apart or does not see them.
+                Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!good) Icon(painterResource(D.drawable.ic_warn), stringResource(R.string.readiness_attention), Modifier.size(18.dp), tint = c.mark)
+                    Text(line.format(res), color = if (good) c.soft else c.mark, style = MaterialTheme.typography.bodyMedium)
+                }
             }
             val busy = now == Step.Speak || now == Step.Listen
             Button(

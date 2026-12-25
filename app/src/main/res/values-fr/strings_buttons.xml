@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">Boutons de l’écran d’enregistrement</string>
+    <string name="rec_buttons_about">Les boutons de pause et d’arrêt sont toujours là.</string>
+    <string name="rec_button_live_about">Seulement le bouton. Le texte en direct s’active et se désactive dans les paramètres de transcription.</string>
+</resources>

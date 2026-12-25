@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,7 +80,7 @@ private class Room(val space: Space, val old: Long, val there: Set<String>, val 
 
 /** What takes space, and what can be done about it. Nothing is deleted here without a tap. */
 @Composable
-fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) -> Unit, onTrash: () -> Unit, onBack: () -> Unit) {
+fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) -> Unit, onTrash: () -> Unit, onFree: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = Hed.colors
     val scope = rememberCoroutineScope()
@@ -95,8 +96,7 @@ fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) ->
             Room(library.space(), if (job == null) library.leftovers().sumOf(::sizeOf) else 0, Backups(ctx, store).there(), Profile.all.map { store.profile(it.id) })
         }
     }
-    var emptying by remember { mutableStateOf(false) }
-    var asking by remember { mutableStateOf<Recording?>(null) }
+    var asking by rememberSaveable { mutableStateOf<String?>(null) }
     fun shown(bytes: Long) = Formatter.formatShortFileSize(ctx, bytes)
     Page(stringResource(R.string.storage), onBack) {
         val now = room
@@ -132,7 +132,8 @@ fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) ->
                     }
                 }
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-                    if (trashed.isNotEmpty()) Act(D.drawable.ic_trash, stringResource(R.string.trash_delete_all), stringResource(R.string.space_empty_about, shown(s.of(trashed))), c.rec) { emptying = true }
+                    Act(D.drawable.ic_cloud, stringResource(R.string.free_title), stringResource(R.string.free_act_about), onClick = onFree)
+                    if (trashed.isNotEmpty()) Act(D.drawable.ic_trash, stringResource(R.string.trash_delete_all), stringResource(R.string.space_empty_about, shown(s.of(trashed))), c.rec) { actions.dialog = Ask.Erase(trashed, shown(s.of(trashed))) }
                     if (hidden > 0) Text(pluralStringResource(R.plurals.trash_locked, hidden, hidden), Modifier.padding(vertical = 4.dp), color = c.soft, style = MaterialTheme.typography.bodyMedium)
                     if (now.old > 0) Act(D.drawable.ic_close, stringResource(R.string.space_left), stringResource(R.string.space_left_about, shown(now.old))) {
                         scope.launch {
@@ -162,31 +163,25 @@ fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) ->
                 val name = ctx.titleOf(r)
                 val safe = r.id in now.there
                 Row(
-                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.open)) { onOpen(r) }.defaultMinSize(minHeight = 56.dp).padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.open), role = Role.Button) { onOpen(r) }.defaultMinSize(minHeight = 56.dp).padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(name, style = MaterialTheme.typography.bodyLarge)
+                        Text(name, style = MaterialTheme.typography.bodyLarge.named(name))
                         Text(stringResource(R.string.space_line, shown(s.each[r.id]?.bytes ?: r.bytes), clock(r.seconds), ctx.shortDateOf(r)), color = c.soft, style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(if (safe) R.string.item_backed else R.string.space_not_backed), color = if (safe) c.soft else c.mark, style = MaterialTheme.typography.bodySmall)
                     }
-                    IconButton({ if (safe) actions.trash(listOf(r.id)) else asking = r }) { Icon(painterResource(D.drawable.ic_trash), stringResource(R.string.space_trash, name), tint = c.rec) }
+                    IconButton({ if (safe) actions.trash(listOf(r.id)) else asking = r.id }) { Icon(painterResource(D.drawable.ic_trash), stringResource(R.string.space_trash, name), tint = c.rec) }
                 }
             }
         }
-        if (emptying) AlertDialog(
-            { emptying = false }, { TextButton({ emptying = false; actions.erase(trashed) }) { Text(stringResource(R.string.trash_delete), color = c.rec) } },
-            dismissButton = { TextButton({ emptying = false }) { Text(stringResource(R.string.cancel)) } },
-            title = { Text(pluralStringResource(R.plurals.delete_title, trashed.size, trashed.size), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.space_empty_text, shown(s.of(trashed)), stringResource(R.string.delete_text)), style = MaterialTheme.typography.bodyLarge) },
-        )
     }
-    asking?.let { r ->
+    all.find { it.id == asking }?.let { r ->
         AlertDialog(
             { asking = null }, { TextButton({ asking = null; actions.trash(listOf(r.id)) }) { Text(stringResource(R.string.trash_move), color = c.rec) } },
             dismissButton = { TextButton({ asking = null }) { Text(stringResource(R.string.cancel)) } },
             title = { Text(stringResource(R.string.space_trash_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.space_trash_text, ctx.titleOf(r)), style = MaterialTheme.typography.bodyLarge) },
+            text = { Text(stringResource(R.string.space_trash_text, isolated(ctx.titleOf(r))), style = MaterialTheme.typography.bodyLarge) },
         )
     }
 }

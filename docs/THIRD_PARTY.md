@@ -14,7 +14,7 @@ Inside the app:
 | [SQLite](https://sqlite.org), through androidx.sqlite | Public domain |
 | [Rubik](https://github.com/googlefonts/rubik) | SIL Open Font License 1.1 |
 
-jump3r is used unchanged, and it is built into the app like the rest of the code. Its source, which is also attached to every release: [jump3r-1.0.5-sources.jar](https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5-sources.jar). You can replace it: change its version or its file in `core-audio/build.gradle.kts` and build the app again.
+jump3r is used unchanged, and it is built into the app like the rest of the code. Its source, which is also attached to every release: [jump3r-1.0.5-sources.jar](https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5-sources.jar). You can replace it: change its version or its file in `core/audio/build.gradle.kts` and build the app again.
 
 Models, which the owner of the phone downloads apart:
 

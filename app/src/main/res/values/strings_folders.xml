@@ -1,0 +1,39 @@
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Smart folders</string>
+    <string name="smart_none">A smart folder is a saved search. What is in it updates by itself.</string>
+    <string name="smart_new">New smart folder</string>
+    <string name="smart_edit">Change the conditions</string>
+    <string name="smart_edit_title">Smart folder</string>
+    <string name="smart_words">Words</string>
+    <string name="smart_words_about">Each word has to be in the name, kind of recording, folder, tags, date, summary or transcript.</string>
+    <string name="smart_tags">With all of these tags</string>
+    <string name="smart_kind">Any of these recording types</string>
+    <string name="smart_folder">In the folder</string>
+    <string name="smart_favorite">Favorites only</string>
+    <string name="smart_date">Date</string>
+    <string name="smart_any_time">Any time</string>
+    <plurals name="smart_days">
+        <item quantity="one">Last %1$d day</item>
+        <item quantity="other">Last %1$d days</item>
+    </plurals>
+    <string name="smart_between">Between dates</string>
+    <string name="smart_from">From: ⁨%1$s⁩</string>
+    <string name="smart_to">Until: ⁨%1$s⁩</string>
+    <string name="smart_not_set">not chosen</string>
+    <string name="smart_length">Length in minutes</string>
+    <string name="smart_at_least">At least</string>
+    <string name="smart_at_most">At most</string>
+    <string name="smart_no_name">Give it a name.</string>
+    <string name="smart_no_condition">Choose at least one condition.</string>
+    <string name="smart_bad_length">The shortest length is longer than the longest.</string>
+    <string name="smart_bad_dates">The first date is after the last one.</string>
+    <string name="smart_taken">There is already a smart folder with this name.</string>
+    <string name="smart_delete">Delete</string>
+    <string name="smart_delete_title">Delete the smart folder ⁨%1$s⁩?</string>
+    <string name="smart_delete_about">Only the saved search is deleted. The recordings stay.</string>
+    <plurals name="order_smart">
+        <item quantity="one">The smart folder ⁨%2$s⁩ looks for this name, and will find nothing with it.</item>
+        <item quantity="other">The smart folders %2$s look for this name, and will find nothing with it.</item>
+    </plurals>
+</resources>

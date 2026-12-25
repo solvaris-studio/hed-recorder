@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="free_title">Libérer de l’espace</string>
+    <string name="free_act_about">Retirer l’audio des enregistrements qui sont dans votre sauvegarde</string>
+    <string name="free_about">Choisissez les enregistrements dont l’audio doit quitter ce téléphone. Le nom, la transcription, les notes et les repères restent ici. Avant tout retrait, l’audio est relu depuis la sauvegarde et comparé.</string>
+    <string name="free_no_place">Rien ne peut encore être retiré. Il faut une sauvegarde activée et située hors de ce téléphone : un ordinateur à la maison, un serveur ou un service en ligne. Un dossier ne compte pas.</string>
+    <string name="free_none">Aucun enregistrement n’est sauvegardé hors de ce téléphone dans son état actuel.</string>
+    <plurals name="free_stale">
+        <item quantity="one">%d enregistrement a changé depuis la dernière sauvegarde</item>
+        <item quantity="many">%d enregistrements ont changé depuis la dernière sauvegarde</item>
+        <item quantity="other">%d enregistrements ont changé depuis la dernière sauvegarde</item>
+    </plurals>
+    <string name="free_all">Tout sélectionner</string>
+    <string name="free_in">Dans : %s</string>
+    <string name="free_remove">Retirer l’audio du téléphone (%s)</string>
+    <plurals name="free_ask">
+        <item quantity="one">Retirer l’audio de %d enregistrement ?</item>
+        <item quantity="many">Retirer l’audio de %d enregistrements ?</item>
+        <item quantity="other">Retirer l’audio de %d enregistrements ?</item>
+    </plurals>
+    <string name="free_ask_text">Ensuite, la seule copie de l’audio sera dans votre sauvegarde. La deuxième copie que Hed connaît dans le stockage du téléphone est aussi supprimée. Chaque enregistrement est d’abord relu, ce qui télécharge %s.</string>
+    <string name="free_ask_key">Gardez votre clé de récupération. Sans elle, l’audio ne peut pas être récupéré après une réinstallation ou sur un nouveau téléphone.</string>
+    <plurals name="free_ask_no_text">
+        <item quantity="one">%d d’entre eux n’a pas de transcription. Il ne peut pas être transcrit tant que son audio n’est pas ici.</item>
+        <item quantity="many">%d d’entre eux n’ont pas de transcription. Ils ne peuvent pas être transcrits tant que leur audio n’est pas ici.</item>
+        <item quantity="other">%d d’entre eux n’ont pas de transcription. Ils ne peuvent pas être transcrits tant que leur audio n’est pas ici.</item>
+    </plurals>
+    <string name="free_confirm">Retirer l’audio</string>
+    <string name="job_free">Libération d’espace</string>
+    <string name="job_bring">Récupération de l’audio</string>
+    <plurals name="free_done">
+        <item quantity="one">Audio retiré de %1$d enregistrement. Espace libéré : %2$s.</item>
+        <item quantity="many">Audio retiré de %1$d enregistrements. Espace libéré : %2$s.</item>
+        <item quantity="other">Audio retiré de %1$d enregistrements. Espace libéré : %2$s.</item>
+    </plurals>
+    <plurals name="free_copies">
+        <item quantity="one">%d copie de l’audio est encore sur ce téléphone, hors de l’application.</item>
+        <item quantity="many">%d copies de l’audio sont encore sur ce téléphone, hors de l’application.</item>
+        <item quantity="other">%d copies de l’audio sont encore sur ce téléphone, hors de l’application.</item>
+    </plurals>
+    <string name="free_kept">Non retiré : %s</string>
+    <string name="free_why_changed">pas sauvegardé dans son état actuel</string>
+    <string name="free_why_answer">la sauvegarde n’a pas répondu</string>
+    <string name="free_why_differs">la copie dans la sauvegarde ne correspond pas</string>
+    <string name="free_why_held">un autre téléphone gère cette sauvegarde</string>
+    <string name="free_why_wifi">en attente du Wi‑Fi</string>
+    <string name="free_why_here">le fichier sur ce téléphone est endommagé</string>
+    <string name="free_why_write">ce téléphone n’a pas pu modifier ses fichiers</string>
+    <string name="free_why_busy">verrouillé, dans la corbeille ou en cours de transcription</string>
+    <string name="away_section">Audio seulement dans la sauvegarde (%d)</string>
+    <string name="away_mark">Audio seulement dans la sauvegarde</string>
+    <string name="away_title">L’audio est dans la sauvegarde</string>
+    <string name="away_text">Il a été retiré de ce téléphone pour libérer de l’espace. La transcription, les notes et les repères sont ici.</string>
+    <string name="away_bring">Récupérer l’audio</string>
+    <string name="away_bring_item">Récupérer l’audio, %1$s</string>
+    <string name="away_needed">Pour cela, récupérez d’abord l’audio.</string>
+    <plurals name="away_untexted">
+        <item quantity="one">%d enregistrement n’a pas été transcrit : son audio n’est que dans la sauvegarde.</item>
+        <item quantity="many">%d enregistrements n’ont pas été transcrits : leur audio n’est que dans la sauvegarde.</item>
+        <item quantity="other">%d enregistrements n’ont pas été transcrits : leur audio n’est que dans la sauvegarde.</item>
+    </plurals>
+    <string name="bring_done">L’audio est de retour sur ce téléphone.</string>
+    <string name="bring_missing">L’audio n’a été trouvé dans aucune sauvegarde activée. Reconnectez-vous à l’ordinateur qui le contient ou, s’il est dans une sauvegarde plus ancienne, restaurez celle-ci avec sa clé de récupération.</string>
+    <string name="bring_away">La sauvegarde n’a pas répondu. Réessayez quand elle sera accessible.</string>
+    <string name="bring_wifi">Cette sauvegarde ne s’utilise qu’en Wi‑Fi. Connectez-vous et réessayez.</string>
+    <string name="details_away">L’audio est dans la sauvegarde et pas sur ce téléphone : il ne peut donc pas être vérifié maintenant.</string>
+    <string name="details_away_where">Retiré le %1$s. Il était dans : %2$s</string>
+    <string name="trash_away_title">Mettre à la corbeille ?</string>
+    <plurals name="trash_away_text">
+        <item quantity="one">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde. Il reste dans la corbeille jusqu’à sa suppression définitive.</item>
+        <item quantity="many">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde. Ils restent dans la corbeille jusqu’à leur suppression définitive.</item>
+        <item quantity="other">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde. Ils restent dans la corbeille jusqu’à leur suppression définitive.</item>
+    </plurals>
+    <string name="trash_away_deletes">La suppression définitive vaut aussi pour la sauvegarde, sauf si un autre téléphone gère cette sauvegarde ou a retiré l’audio de lui-même.</string>
+    <string name="erase_backup_off">Aucune sauvegarde n’est activée : rien n’est donc supprimé d’une sauvegarde pour l’instant. Si la même sauvegarde est réactivée, ce que vous supprimez définitivement ici pourra aussi y être supprimé.</string>
+    <plurals name="erase_away">
+        <item quantity="one">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde\u00A0: une fois supprimé là-bas, il n’en restera rien.</item>
+        <item quantity="many">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde\u00A0: une fois supprimé là-bas, il n’en restera rien.</item>
+        <item quantity="other">L’audio de %d d’entre eux a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde\u00A0: une fois supprimé là-bas, il n’en restera rien.</item>
+    </plurals>
+    <plurals name="erase_earlier">
+        <item quantity="one">L’audio de %d d’entre eux n’est que dans une ancienne sauvegarde. Une suppression ici ne l’efface pas là-bas.</item>
+        <item quantity="many">L’audio de %d d’entre eux n’est que dans une ancienne sauvegarde. Une suppression ici ne l’efface pas là-bas.</item>
+        <item quantity="other">L’audio de %d d’entre eux n’est que dans une ancienne sauvegarde. Une suppression ici ne l’efface pas là-bas.</item>
+    </plurals>
+    <string name="erase_one_text">L’enregistrement et ses copies seront supprimés maintenant. Cette action est irréversible.</string>
+    <string name="erase_one_backup">Sa sauvegarde est supprimée à la prochaine sauvegarde. Elle est conservée si un autre téléphone gère cette sauvegarde, ou a retiré cet audio de lui-même.</string>
+    <string name="erase_one_away">Son audio a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde\u00A0: une fois supprimé là-bas, il n’en restera rien.</string>
+    <string name="erase_one_earlier">Son audio n’est que dans une ancienne sauvegarde. Une suppression ici ne l’efface pas là-bas.</string>
+    <string name="trash_away_row">Reste jusqu’à ce que vous le supprimiez : son audio a été retiré du téléphone pour libérer de l’espace et se trouve dans la sauvegarde</string>
+    <plurals name="stranded">
+        <item quantity="one">L’audio de %d enregistrement n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord, ou gardez la clé de récupération.</item>
+        <item quantity="many">L’audio de %d enregistrements n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord, ou gardez la clé de récupération.</item>
+        <item quantity="other">L’audio de %d enregistrements n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord, ou gardez la clé de récupération.</item>
+    </plurals>
+    <plurals name="stranded_open">
+        <item quantity="one">L’audio de %d enregistrement n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord.</item>
+        <item quantity="many">L’audio de %d enregistrements n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord.</item>
+        <item quantity="other">L’audio de %d enregistrements n’est pas sur ce téléphone, et aucune autre sauvegarde hors du téléphone n’est sûre de le conserver. Récupérez-le d’abord.</item>
+    </plurals>
+    <string name="stranded_wait">Attendez que le téléphone ait fini de libérer de l’espace.</string>
+    <string name="stranded_old_computer">Une fois le nouvel ordinateur connecté, ce téléphone n’a plus accès à l’ancien.</string>
+    <plurals name="new_backup_blocked">
+        <item quantity="one">Impossible de lancer une nouvelle sauvegarde pour l’instant : l’audio de %d enregistrement n’est pas sur ce téléphone, et la nouvelle ne le recevrait pas. Récupérez-le d’abord.</item>
+        <item quantity="many">Impossible de lancer une nouvelle sauvegarde pour l’instant : l’audio de %d enregistrements n’est pas sur ce téléphone, et la nouvelle ne le recevrait pas. Récupérez-le d’abord.</item>
+        <item quantity="other">Impossible de lancer une nouvelle sauvegarde pour l’instant : l’audio de %d enregistrements n’est pas sur ce téléphone, et la nouvelle ne le recevrait pas. Récupérez-le d’abord.</item>
+    </plurals>
+    <string name="new_backup_anyway">Lancer quand même</string>
+    <plurals name="new_backup_leaves">
+        <item quantity="one">L’audio de %d enregistrement n’est pas sur ce téléphone, et la nouvelle sauvegarde ne le recevra pas. Il reste uniquement dans l’ancienne, et les modifications de cet enregistrement ne seront plus sauvegardées. Si l’ancienne sauvegarde est perdue ou ne peut pas être ouverte, l’audio est perdu pour de bon.</item>
+        <item quantity="many">L’audio de %d enregistrements n’est pas sur ce téléphone, et la nouvelle sauvegarde ne le recevra pas. Il reste uniquement dans l’ancienne, et les modifications de ces enregistrements ne seront plus sauvegardées. Si l’ancienne sauvegarde est perdue ou ne peut pas être ouverte, l’audio est perdu pour de bon.</item>
+        <item quantity="other">L’audio de %d enregistrements n’est pas sur ce téléphone, et la nouvelle sauvegarde ne le recevra pas. Il reste uniquement dans l’ancienne, et les modifications de ces enregistrements ne seront plus sauvegardées. Si l’ancienne sauvegarde est perdue ou ne peut pas être ouverte, l’audio est perdu pour de bon.</item>
+    </plurals>
+    <string name="stranded_title">Audio présent seulement là-bas</string>
+    <string name="stranded_go">Continuer</string>
+    <plurals name="place_gone">
+        <item quantity="one">L’audio de %d enregistrement, absent de ce téléphone, est désormais introuvable ici</item>
+        <item quantity="many">L’audio de %d enregistrements, absent de ce téléphone, est désormais introuvable ici</item>
+        <item quantity="other">L’audio de %d enregistrements, absent de ce téléphone, est désormais introuvable ici</item>
+    </plurals>
+    <plurals name="place_absent">
+        <item quantity="one">%d enregistrement non envoyé ici : l’audio n’est pas sur ce téléphone</item>
+        <item quantity="many">%d enregistrements non envoyés ici : l’audio n’est pas sur ce téléphone</item>
+        <item quantity="other">%d enregistrements non envoyés ici : l’audio n’est pas sur ce téléphone</item>
+    </plurals>
+    <plurals name="place_kept">
+        <item quantity="one">%d enregistrement supprimé sur ce téléphone est encore conservé ici, car un autre téléphone n’a peut-être que cette copie de l’audio</item>
+        <item quantity="many">%d enregistrements supprimés sur ce téléphone sont encore conservés ici, car un autre téléphone n’a peut-être que cette copie de leur audio</item>
+        <item quantity="other">%d enregistrements supprimés sur ce téléphone sont encore conservés ici, car un autre téléphone n’a peut-être que cette copie de leur audio</item>
+    </plurals>
+    <string name="kept_erase">Supprimer aussi de cette sauvegarde</string>
+    <string name="kept_erase_about">Si l’autre téléphone est encore utilisé, il perdra cet audio.</string>
+    <string name="went_offloaded">Son audio n’est que dans la sauvegarde.</string>
+</resources>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">Transferir con un ordenador</string>
+    <string name="transfer_open">En un ordenador conectado a la misma red Wi‑Fi, escribe esta dirección completa en un navegador:</string>
+    <string name="transfer_warning">El navegador dirá que la conexión no es privada, porque el teléfono creó su propio certificado. Compara la huella y después continúa.</string>
+    <string name="transfer_print">Huella del certificado</string>
+    <string name="transfer_code">Código para escribir en el ordenador</string>
+    <string name="transfer_waiting">Esperando al ordenador</string>
+    <string name="transfer_joined">Hay un ordenador conectado</string>
+    <string name="transfer_sending">Enviando</string>
+    <string name="transfer_receiving">Recibiendo</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d grabación enviada</item>
+        <item quantity="many">%d grabaciones enviadas</item>
+        <item quantity="other">%d grabaciones enviadas</item>
+    </plurals>
+    <string name="transfer_keep">Solo funciona mientras esta pantalla está abierta. Las grabaciones bloqueadas no se muestran, y los pasajes ocultos se envían como un tono. Los pasajes que cortaste también viajan.</string>
+    <string name="transfer_trust">Úsalo solo en una red de confianza.</string>
+    <string name="transfer_no_home">Conecta el teléfono a una red Wi‑Fi.</string>
+    <string name="transfer_idle">Se detuvo tras diez minutos sin uso.</string>
+    <string name="transfer_tries">Se detuvo tras demasiados códigos incorrectos.</string>
+    <string name="transfer_failed">No se pudo iniciar.</string>
+    <string name="transfer_again">Empezar de nuevo</string>
+
+    <string name="export_whole">Con todo dentro</string>
+    <string name="export_whole_about">El nombre, la carpeta, las etiquetas, los marcadores, la transcripción y el resumen viajan dentro del archivo. El archivo no está cifrado.</string>
+    <string name="export_whole_hidden">Los pasajes ocultos se envían como un tono, y entonces no se incluyen el resumen ni los textos escritos.</string>
+    <string name="export_whole_cuts">Los pasajes que cortaste también están dentro del archivo: un reproductor normal los reproduce.</string>
+    <string name="export_whole_locked">Las grabaciones bloqueadas no se envían así.</string>
+
+    <string name="web_title">Grabaciones del teléfono</string>
+    <string name="web_code">Escribe el código que aparece en el teléfono</string>
+    <string name="web_enter">Continuar</string>
+    <string name="web_wrong">Código incorrecto</string>
+    <string name="web_taken">Esta ventana ya se abrió en otro ordenador. Empieza de nuevo en el teléfono.</string>
+    <string name="web_empty">No hay grabaciones</string>
+    <string name="web_hidden">Los pasajes ocultos son un tono</string>
+    <string name="web_cuts">Los pasajes cortados están dentro del archivo</string>
+    <string name="web_download">Descargar</string>
+    <string name="web_zip">Descargar las elegidas en un solo ZIP (si no eliges ninguna: todas)</string>
+    <string name="web_upload">Enviar archivos al teléfono</string>
+    <string name="web_sending">Enviando</string>
+    <string name="web_added">Añadido</string>
+    <string name="web_here">Ya está en el teléfono, o en su papelera</string>
+    <string name="web_silent">No tiene sonido</string>
+    <string name="web_unreadable">No se pudo leer</string>
+    <string name="web_full">No queda espacio en el teléfono</string>
+    <string name="web_later">El teléfono aún no había terminado con él. Comprueba en el teléfono si se ha añadido.</string>
+    <string name="web_stopped">Detenido en el teléfono. Envíalo de nuevo.</string>
+    <string name="web_busy">Hay otra transferencia en curso. Inténtalo de nuevo cuando termine.</string>
+    <string name="web_lost">Se cortó la conexión con el teléfono</string>
+</resources>

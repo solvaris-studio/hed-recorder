@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_to">Aller à un instant</string>
+    <string name="go_to_label">Heures, minutes et secondes</string>
+    <string name="go_to_hint">Les chiffres suffisent : ⁨1234⁩ donne ⁨12:34⁩. Durée de l’enregistrement : ⁨%1$s⁩</string>
+    <string name="go_to_far">C’est après la fin de l’enregistrement. Sa durée : ⁨%1$s⁩</string>
+    <string name="go_to_at">Aller à ⁨%1$s⁩</string>
+    <string name="way_back">Revenir à ⁨%1$s⁩</string>
+    <string name="strip_hint">Éloignez le doigt de la bande pour des pas plus fins</string>
+    <string name="strip_finer">⁨%1$d⁩ fois plus fin</string>
+    <string name="stop_previous">Précédent : ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_next">Suivant : ⁨%1$s⁩, ⁨%2$s⁩</string>
+    <string name="stop_first">Au début de l’enregistrement</string>
+    <string name="stop_last">Aucun repère ni chapitre ensuite</string>
+    <string name="skip_title">Durée d’un saut, en secondes</string>
+    <string name="skip_choose">Choisir la durée d’un saut</string>
+    <plurals name="skip_back">
+        <item quantity="one">Reculer de %d seconde</item>
+        <item quantity="many">Reculer de %d secondes</item>
+        <item quantity="other">Reculer de %d secondes</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Avancer de %d seconde</item>
+        <item quantity="many">Avancer de %d secondes</item>
+        <item quantity="other">Avancer de %d secondes</item>
+    </plurals>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">Обмен с компьютером</string>
+    <string name="transfer_open">На компьютере в той же сети Wi‑Fi введите в браузере этот адрес целиком:</string>
+    <string name="transfer_warning">Браузер скажет, что подключение не защищено, потому что телефон сам создал свой сертификат. Сверьте отпечаток и продолжайте.</string>
+    <string name="transfer_print">Отпечаток сертификата</string>
+    <string name="transfer_code">Код для ввода на компьютере</string>
+    <string name="transfer_waiting">Ожидание компьютера</string>
+    <string name="transfer_joined">Компьютер подключён</string>
+    <string name="transfer_sending">Отправка</string>
+    <string name="transfer_receiving">Получение</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d запись отправлена</item>
+        <item quantity="few">%d записи отправлены</item>
+        <item quantity="many">%d записей отправлено</item>
+        <item quantity="other">%d записи отправлено</item>
+    </plurals>
+    <string name="transfer_keep">Это работает, только пока открыт этот экран. Заблокированные записи не показываются, а скрытые фрагменты передаются сигналом. Вырезанные вами фрагменты тоже передаются.</string>
+    <string name="transfer_trust">Пользуйтесь этим только в сети, которой доверяете.</string>
+    <string name="transfer_no_home">Подключите телефон к Wi‑Fi.</string>
+    <string name="transfer_idle">Остановлено после десяти минут без использования.</string>
+    <string name="transfer_tries">Остановлено: слишком много неверных кодов.</string>
+    <string name="transfer_failed">Не удалось запустить.</string>
+    <string name="transfer_again">Начать заново</string>
+
+    <string name="export_whole">Со всем внутри</string>
+    <string name="export_whole_about">Название, папка, теги, метки, расшифровка и сводка передаются внутри файла. Файл не зашифрован.</string>
+    <string name="export_whole_hidden">Скрытые фрагменты передаются сигналом, и тогда сводка и написанные тексты не добавляются.</string>
+    <string name="export_whole_cuts">Вырезанные вами фрагменты тоже есть внутри файла: обычный проигрыватель их воспроизводит.</string>
+    <string name="export_whole_locked">Заблокированные записи так не отправляются.</string>
+
+    <string name="web_title">Записи на телефоне</string>
+    <string name="web_code">Введите код, показанный на телефоне</string>
+    <string name="web_enter">Продолжить</string>
+    <string name="web_wrong">Неверный код</string>
+    <string name="web_taken">Это окно уже открыли на другом компьютере. Начните заново на телефоне.</string>
+    <string name="web_empty">Нет записей</string>
+    <string name="web_hidden">Вместо скрытых фрагментов — сигнал</string>
+    <string name="web_cuts">Вырезанные фрагменты есть внутри файла</string>
+    <string name="web_download">Скачать</string>
+    <string name="web_zip">Скачать выбранные одним ZIP (ничего не выбрано: все)</string>
+    <string name="web_upload">Отправить файлы на телефон</string>
+    <string name="web_sending">Отправка</string>
+    <string name="web_added">Добавлено</string>
+    <string name="web_here">Уже есть на телефоне или в его корзине</string>
+    <string name="web_silent">В файле нет звука</string>
+    <string name="web_unreadable">Не удалось прочитать</string>
+    <string name="web_full">На телефоне нет места</string>
+    <string name="web_later">Телефон ещё не закончил его обрабатывать. Посмотрите на телефоне, добавлен ли он.</string>
+    <string name="web_stopped">Остановлено на телефоне. Отправьте ещё раз.</string>
+    <string name="web_busy">Идёт другая передача. Попробуйте снова, когда она закончится.</string>
+    <string name="web_lost">Соединение с телефоном прервано</string>
+</resources>

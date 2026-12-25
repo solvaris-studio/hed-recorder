@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Carpetas inteligentes</string>
+    <string name="smart_none">Una carpeta inteligente es una búsqueda guardada. Su contenido se actualiza solo.</string>
+    <string name="smart_new">Nueva carpeta inteligente</string>
+    <string name="smart_edit">Cambiar las condiciones</string>
+    <string name="smart_edit_title">Carpeta inteligente</string>
+    <string name="smart_words">Palabras</string>
+    <string name="smart_words_about">Cada palabra tiene que estar en el nombre, el tipo de grabación, la carpeta, las etiquetas, la fecha, el resumen o la transcripción.</string>
+    <string name="smart_tags">Con todas estas etiquetas</string>
+    <string name="smart_kind">Cualquiera de estos tipos de grabación</string>
+    <string name="smart_folder">En la carpeta</string>
+    <string name="smart_favorite">Solo favoritas</string>
+    <string name="smart_date">Fecha</string>
+    <string name="smart_any_time">En cualquier momento</string>
+    <plurals name="smart_days">
+        <item quantity="one">Último %1$d día</item>
+        <item quantity="many">Últimos %1$d días</item>
+        <item quantity="other">Últimos %1$d días</item>
+    </plurals>
+    <string name="smart_between">Entre fechas</string>
+    <string name="smart_from">Desde: ⁨%1$s⁩</string>
+    <string name="smart_to">Hasta: ⁨%1$s⁩</string>
+    <string name="smart_not_set">sin elegir</string>
+    <string name="smart_length">Duración en minutos</string>
+    <string name="smart_at_least">Como mínimo</string>
+    <string name="smart_at_most">Como máximo</string>
+    <string name="smart_no_name">Ponle un nombre.</string>
+    <string name="smart_no_condition">Elige al menos una condición.</string>
+    <string name="smart_bad_length">La duración mínima es mayor que la máxima.</string>
+    <string name="smart_bad_dates">La primera fecha es posterior a la última.</string>
+    <string name="smart_taken">Ya hay una carpeta inteligente con este nombre.</string>
+    <string name="smart_delete">Eliminar</string>
+    <string name="smart_delete_title">¿Eliminar la carpeta inteligente ⁨%1$s⁩?</string>
+    <string name="smart_delete_about">Solo se elimina la búsqueda guardada. Las grabaciones se quedan.</string>
+    <plurals name="order_smart">
+        <item quantity="one">La carpeta inteligente ⁨%2$s⁩ busca este nombre, y con él no encontrará nada.</item>
+        <item quantity="many">Las carpetas inteligentes %2$s buscan este nombre, y con él no encontrarán nada.</item>
+        <item quantity="other">Las carpetas inteligentes %2$s buscan este nombre, y con él no encontrarán nada.</item>
+    </plurals>
+</resources>

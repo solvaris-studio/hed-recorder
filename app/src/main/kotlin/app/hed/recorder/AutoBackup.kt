@@ -16,6 +16,9 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** A periodic job is set when there is none, or when a restart would forget the one there is, as with the one 0.12.0 set. */
+internal fun anew(persisted: Boolean?) = persisted != true
+
 /** Every hour, and soon after a recording: whatever is new goes to the places the owner chose. When nothing is new nothing is asked and nothing is sent. */
 class AutoBackup : JobService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -44,7 +47,8 @@ class AutoBackup : JobService() {
     companion object {
         private const val HOURLY = 5
         private const val SOON = 6
-        private fun job(ctx: Context, id: Int, b: Backups) = JobInfo.Builder(id, ComponentName(ctx, AutoBackup::class.java)).setRequiresCharging(b.charging).setRequiresBatteryNotLow(true)
+        /** It stays also when the phone is turned off and on again. */
+        private fun job(ctx: Context, id: Int, b: Backups) = JobInfo.Builder(id, ComponentName(ctx, AutoBackup::class.java)).setRequiresCharging(b.charging).setRequiresBatteryNotLow(true).setPersisted(true)
 
         fun schedule(ctx: Context, again: Boolean = false) {
             val s = ctx.getSystemService(JobScheduler::class.java)
@@ -53,7 +57,7 @@ class AutoBackup : JobService() {
                 s.cancel(HOURLY)
                 return s.cancel(SOON)
             }
-            if (again || s.getPendingJob(HOURLY) == null) s.schedule(job(ctx, HOURLY, b).setPeriodic(3_600_000).build())
+            if (again || anew(s.getPendingJob(HOURLY)?.isPersisted)) s.schedule(job(ctx, HOURLY, b).setPeriodic(3_600_000).build())
         }
 
         /** A minute later, so a new name is part of it. */

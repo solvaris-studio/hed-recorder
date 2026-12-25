@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="order_folders">Папки</string>
+    <string name="order_folders_none">Папок пока нет. Создайте папку здесь или из меню записи.</string>
+    <string name="order_tags_none">Тегов пока нет. Добавьте их из меню записи.</string>
+    <string name="order_empty">Пусто</string>
+    <string name="order_show">Показать записи</string>
+    <string name="order_more">Действия: ⁨%1$s⁩</string>
+    <string name="order_into">Объединить с…</string>
+    <string name="order_into_title">Объединить ⁨%1$s⁩ с</string>
+    <string name="order_merge">Объединить</string>
+    <string name="order_merge_title">Объединить ⁨%1$s⁩ и ⁨%2$s⁩?</string>
+    <string name="order_taken_folder">Папка с таким названием уже есть.</string>
+    <string name="order_taken_tag">Тег с таким названием уже есть.</string>
+    <string name="order_merge_empty">Название ⁨%1$s⁩ будет убрано из списка.</string>
+    <string name="order_can_undo">Сразу после этого можно отменить.</string>
+    <string name="order_remove">Убрать</string>
+    <string name="order_remove_folder">Убрать папку ⁨%1$s⁩?</string>
+    <string name="order_remove_tag">Убрать тег ⁨%1$s⁩?</string>
+    <string name="order_progress">Записей: ⁨%1$d⁩ из ⁨%2$d⁩</string>
+    <string name="order_renamed">⁨%1$s⁩ теперь называется ⁨%2$s⁩.</string>
+    <string name="order_merged">Объединено: ⁨%1$s⁩ и ⁨%2$s⁩.</string>
+    <string name="order_removed">Убрано: ⁨%1$s⁩. Записи остались.</string>
+    <string name="order_failed">Изменение не завершено, возможно, на телефоне закончилось место. Попробуйте ещё раз.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d запись, %2$s</item>
+        <item quantity="few">%1$d записи, %2$s</item>
+        <item quantity="many">%1$d записей, %2$s</item>
+        <item quantity="other">%1$d записи, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Только в корзине или заблокированные: %1$d</item>
+        <item quantity="few">Только в корзине или заблокированные: %1$d</item>
+        <item quantity="many">Только в корзине или заблокированные: %1$d</item>
+        <item quantity="other">Только в корзине или заблокированные: %1$d</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">Из них в корзине или заблокированы: %1$d.</item>
+        <item quantity="few">Из них в корзине или заблокированы: %1$d.</item>
+        <item quantity="many">Из них в корзине или заблокированы: %1$d.</item>
+        <item quantity="other">Из них в корзине или заблокированы: %1$d.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d запись переместится в папку ⁨%2$s⁩, а папка ⁨%3$s⁩ будет убрана.</item>
+        <item quantity="few">%1$d записи переместятся в папку ⁨%2$s⁩, а папка ⁨%3$s⁩ будет убрана.</item>
+        <item quantity="many">%1$d записей переместится в папку ⁨%2$s⁩, а папка ⁨%3$s⁩ будет убрана.</item>
+        <item quantity="other">%1$d записи переместится в папку ⁨%2$s⁩, а папка ⁨%3$s⁩ будет убрана.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d запись получит тег ⁨%2$s⁩ вместо ⁨%3$s⁩.</item>
+        <item quantity="few">%1$d записи получат тег ⁨%2$s⁩ вместо ⁨%3$s⁩.</item>
+        <item quantity="many">%1$d записей получат тег ⁨%2$s⁩ вместо ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d записи получат тег ⁨%2$s⁩ вместо ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">%1$d запись в ней не удаляется и останется без папки.</item>
+        <item quantity="few">%1$d записи в ней не удаляются и останутся без папки.</item>
+        <item quantity="many">%1$d записей в ней не удаляются и останутся без папки.</item>
+        <item quantity="other">%1$d записи в ней не удаляются и останутся без папки.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">Тег будет снят с %1$d записи. Ничего не удаляется.</item>
+        <item quantity="few">Тег будет снят с %1$d записей. Ничего не удаляется.</item>
+        <item quantity="many">Тег будет снят с %1$d записей. Ничего не удаляется.</item>
+        <item quantity="other">Тег будет снят с %1$d записи. Ничего не удаляется.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">Это название новым записям даёт правило ⁨%2$s⁩, поэтому с ними оно появится снова. Это можно изменить на странице правил.</item>
+        <item quantity="few">Это название новым записям дают правила %2$s, поэтому с ними оно появится снова. Это можно изменить на странице правил.</item>
+        <item quantity="many">Это название новым записям дают правила %2$s, поэтому с ними оно появится снова. Это можно изменить на странице правил.</item>
+        <item quantity="other">Это название новым записям дают правила %2$s, поэтому с ними оно появится снова. Это можно изменить на странице правил.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d заблокированная запись здесь не учтена и не изменится, пока её не откроют.</item>
+        <item quantity="few">%1$d заблокированные записи здесь не учтены и не изменятся, пока их не откроют.</item>
+        <item quantity="many">%1$d заблокированных записей здесь не учтено, и они не изменятся, пока их не откроют.</item>
+        <item quantity="other">%1$d заблокированной записи здесь не учтено, и они не изменятся, пока их не откроют.</item>
+    </plurals>
+    <string name="space_looking">Проверяем, что занимает место</string>
+    <string name="space_copies">Копии вне приложения</string>
+    <string name="space_models">Модели для расшифровки и поиска</string>
+    <string name="space_other">Прочие файлы приложения</string>
+    <string name="space_free">Свободно на телефоне</string>
+    <string name="space_phone">Освободить место на телефоне</string>
+    <string name="space_phone_about">Системная страница Android со всем, что занимает место</string>
+    <string name="space_room">Сколько ещё можно записать</string>
+    <string name="space_room_about">Одной длинной записью, с качеством, выбранным для каждого вида.</string>
+    <string name="space_kind">⁨%1$s⁩: %2$s</string>
+    <string name="space_empty_about">Освободит около ⁨%1$s⁩</string>
+    <string name="space_empty_text">Это освободит около ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">Удалить временные файлы</string>
+    <string name="space_left_about">Файлы, созданные для отправки больше часа назад, ⁨%1$s⁩. Сами записи не удаляются.</string>
+    <string name="space_large">Самые большие записи</string>
+    <string name="space_large_about">При удалении записи перемещаются в корзину. Место освободится только после очистки корзины.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">Нет в резервной копии</string>
+    <string name="space_trash">Переместить ⁨%1$s⁩ в корзину</string>
+    <string name="space_trash_title">Переместить в корзину без резервной копии?</string>
+    <string name="space_trash_text">У записи ⁨%1$s⁩ нет актуальной резервной копии. Она останется в корзине 30 дней, а после удаления оттуда восстановить её будет нельзя.</string>
+    <string name="setup_title">Что стоит подготовить</string>
+    <string name="setup_text">Подготовить расшифровку, чтобы превращать записи в текст</string>
+    <string name="setup_backup">Резервная копия на случай потери телефона</string>
+    <string name="setup_button">Запись без открытия приложения</string>
+    <string name="setup_widget">Кнопка на главном экране</string>
+    <string name="setup_tile">Кнопка в быстрых настройках</string>
+    <string name="setup_by_hand">Нажмите и удерживайте главный экран и выберите Hed среди виджетов.</string>
+    <string name="setup_done">Готово</string>
+    <string name="setup_close">Закрыть. Этот список больше не появится, всё это есть в настройках.</string>
+    <string name="order_busy">Пока идёт запись, названия нельзя изменить или убрать. Это можно сделать, когда она сохранится.</string>
+</resources>

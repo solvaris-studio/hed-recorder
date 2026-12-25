@@ -1,0 +1,41 @@
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">תיקיות חכמות</string>
+    <string name="smart_none">תיקייה חכמה היא חיפוש שמור. מה שבה מתעדכן לבד.</string>
+    <string name="smart_new">תיקייה חכמה חדשה</string>
+    <string name="smart_edit">שינוי התנאים</string>
+    <string name="smart_edit_title">תיקייה חכמה</string>
+    <string name="smart_words">מילים</string>
+    <string name="smart_words_about">כל מילה צריכה להופיע בשם, בסוג ההקלטה, בתיקייה, בתגיות, בתאריך, בתקציר או בתמלול.</string>
+    <string name="smart_tags">עם כל התגיות האלה</string>
+    <string name="smart_kind">אחד מסוגי ההקלטה האלה</string>
+    <string name="smart_folder">בתיקייה</string>
+    <string name="smart_favorite">מועדפות בלבד</string>
+    <string name="smart_date">תאריך</string>
+    <string name="smart_any_time">בכל זמן</string>
+    <plurals name="smart_days">
+        <item quantity="one">היום האחרון</item>
+        <item quantity="two">היומיים האחרונים</item>
+        <item quantity="other">%1$d הימים האחרונים</item>
+    </plurals>
+    <string name="smart_between">בין תאריכים</string>
+    <string name="smart_from">מתאריך: ⁨%1$s⁩</string>
+    <string name="smart_to">עד תאריך: ⁨%1$s⁩</string>
+    <string name="smart_not_set">לא נבחר</string>
+    <string name="smart_length">אורך בדקות</string>
+    <string name="smart_at_least">לפחות</string>
+    <string name="smart_at_most">לכל היותר</string>
+    <string name="smart_no_name">צריך לתת שם.</string>
+    <string name="smart_no_condition">צריך לבחור לפחות תנאי אחד.</string>
+    <string name="smart_bad_length">האורך המזערי גדול מהאורך המרבי.</string>
+    <string name="smart_bad_dates">תאריך ההתחלה מאוחר מתאריך הסוף.</string>
+    <string name="smart_taken">כבר יש תיקייה חכמה בשם הזה.</string>
+    <string name="smart_delete">מחיקה</string>
+    <string name="smart_delete_title">למחוק את התיקייה החכמה ⁨%1$s⁩?</string>
+    <string name="smart_delete_about">רק החיפוש השמור נמחק. ההקלטות נשארות.</string>
+    <plurals name="order_smart">
+        <item quantity="one">התיקייה החכמה ⁨%2$s⁩ מחפשת את השם הזה, ולא תמצא לפיו דבר.</item>
+        <item quantity="two">התיקיות החכמות %2$s מחפשות את השם הזה, ולא ימצאו לפיו דבר.</item>
+        <item quantity="other">התיקיות החכמות %2$s מחפשות את השם הזה, ולא ימצאו לפיו דבר.</item>
+    </plurals>
+</resources>

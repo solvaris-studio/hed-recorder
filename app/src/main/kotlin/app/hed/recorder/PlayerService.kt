@@ -41,6 +41,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import java.nio.ByteBuffer
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import kotlin.math.pow
 import kotlinx.coroutines.CoroutineScope
@@ -249,7 +250,7 @@ class PlayerService : MediaSessionService() {
                 override fun onAddMediaItems(session: MediaSession, controller: MediaSession.ControllerInfo, items: List<MediaItem>): ListenableFuture<List<MediaItem>> =
                     // Other apps that see the notification may press its buttons. What plays is chosen only here.
                     if (controller.packageName != packageName) Futures.immediateFailedFuture(SecurityException()) else disk.submit<List<MediaItem>> {
-                        items.map { item ->
+                        items.filter { !library.store.dir(it.mediaId).isAway }.map { item ->
                             val d = library.store.dir(item.mediaId)
                             val info = d.readInfo()
                             val user = d.readUser()
@@ -320,7 +321,16 @@ class PlayerService : MediaSessionService() {
     private fun remember(id: String?, positionMs: Long) {
         if (id == null || saved == id to positionMs) return
         saved = id to positionMs
-        keep.launch { library.change(listOf(id)) { it.copy(positionMs = positionMs) } }
+        keep.launch {
+            // Only the place in the recording. Where it cannot be written, as on a full phone, playing goes on without it.
+            try {
+                library.position(id, positionMs)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("HED", "position: ${e.javaClass.simpleName}")
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session

@@ -75,7 +75,9 @@ fun EditBar(all: Edits, onClose: () -> Unit, onUndo: () -> Unit, onSplit: () -> 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditTools(
-    edits: Edits, frames: Long, rate: Int, selection: Selection?, onSelect: (Selection?) -> Unit, here: () -> Long, onEdit: (Edits) -> Unit, onLevel: () -> Unit, onGo: (Long) -> Unit, modifier: Modifier,
+    edits: Edits, frames: Long, rate: Int, selection: Selection?, onSelect: (Selection?) -> Unit, here: () -> Long,
+    /** Gets a change and not a result, because the edits on the screen may be a step behind. */ onEdit: ((Edits) -> Edits) -> Unit,
+    onLevel: () -> Unit, onGo: (Long) -> Unit, modifier: Modifier,
 ) {
     val c = Hed.colors
     val span = selection?.span
@@ -97,28 +99,24 @@ fun EditTools(
                     if (selection == null) Tool(R.string.select_from) { onSelect(Selection(here())) }
                     else Tool(R.string.select_to) { onSelect(selection.copy(to = here())) }
                 } else {
-                    Tool(R.string.cut) { onSelect(null); onEdit(edits + Op(Op.Type.CUT, span.from, span.to)) }
-                    Tool(R.string.keep_only) { onSelect(null); onEdit(edits + Op(Op.Type.KEEP, span.from, span.to)) }
+                    Tool(R.string.cut) { onSelect(null); onEdit { it + Op(Op.Type.CUT, span.from, span.to) } }
+                    Tool(R.string.keep_only) { onSelect(null); onEdit { it + Op(Op.Type.KEEP, span.from, span.to) } }
                 }
                 if (selection != null) TextButton({ onSelect(null) }) { Text(stringResource(R.string.select_clear), style = MaterialTheme.typography.bodyMedium) }
             }
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val leveled = edits.gainDb != 0.0
-                FilterChip(leveled, { if (leveled) onEdit(edits.without(Op.Type.LEVEL)) else onLevel() }, { Text(stringResource(R.string.level), style = MaterialTheme.typography.bodyMedium) })
+                FilterChip(leveled, { if (leveled) onEdit { it.without(Op.Type.LEVEL) } else onLevel() }, { Text(stringResource(R.string.level), style = MaterialTheme.typography.bodyMedium) })
                 val faded = edits.fade > 0
-                FilterChip(faded, { onEdit(if (faded) edits.without(Op.Type.FADE) else edits + Op(Op.Type.FADE, value = 2.0)) }, { Text(stringResource(R.string.fade), style = MaterialTheme.typography.bodyMedium) })
+                FilterChip(faded, { onEdit { e -> e.without(Op.Type.FADE).let { if (faded) it else it + Op(Op.Type.FADE, value = 2.0) } } }, { Text(stringResource(R.string.fade), style = MaterialTheme.typography.bodyMedium) })
             }
         }
         // Each one can be taken back on its own. The places are in the original, so the others do not move.
         items(edits.ops.filter { it.type == Op.Type.CUT || it.type == Op.Type.KEEP || it.type == Op.Type.HIDE }) { op ->
             Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ onGo(op.from) }, Modifier.weight(1f)) {
-                    Text(
-                        stringResource(when (op.type) { Op.Type.CUT -> R.string.op_cut; Op.Type.HIDE -> R.string.op_hide; else -> R.string.op_keep }, exact(op.from, rate), exact(op.to, rate)),
-                        Modifier.fillMaxWidth(), color = c.ink, style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-                IconButton({ onEdit(edits - op) }) { Icon(painterResource(D.drawable.ic_restore), stringResource(R.string.op_back), tint = c.soft) }
+                val words = stringResource(when (op.type) { Op.Type.CUT -> R.string.op_cut; Op.Type.HIDE -> R.string.op_hide; else -> R.string.op_keep }, exact(op.from, rate), exact(op.to, rate))
+                TextButton({ onGo(op.from) }, Modifier.weight(1f)) { Text(words, Modifier.fillMaxWidth(), color = c.ink, style = MaterialTheme.typography.bodyLarge) }
+                IconButton({ onEdit { it - op } }) { Icon(painterResource(D.drawable.ic_restore), named(stringResource(R.string.op_back), words), tint = c.soft) }
             }
         }
     }

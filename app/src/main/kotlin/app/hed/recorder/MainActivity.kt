@@ -9,12 +9,14 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.provider.Settings
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -54,12 +56,16 @@ import app.hed.audio.fileName
 import app.hed.backup.Backups
 import app.hed.data.Library
 import app.hed.data.Recording
+import app.hed.data.SmartFolders
+import app.hed.data.noRoom
 import app.hed.design.HedTheme
 import app.hed.design.R as D
 import app.hed.text.Pairing
 import app.hed.text.TextFormat
 import app.hed.text.Voices
+import java.io.IOException
 import java.time.LocalDate
+import java.util.concurrent.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -71,6 +77,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var library: Library
     private lateinit var playback: Playback
     private lateinit var actions: Actions
+    private val kept: Kept by viewModels()
     private var minimized by mutableStateOf(false)
     private var denied by mutableStateOf(false)
     private var welcomed by mutableStateOf(true)
@@ -146,8 +153,9 @@ class MainActivity : ComponentActivity() {
         client = RecorderClient(this)
         library = Library.get(this)
         lifecycleScope.launch(Dispatchers.IO) { publishQuickText(applicationContext) }
+        RecordWidget.refresh(this) // its words stay in the old language until it is drawn again
         playback = Playback(this)
-        actions = Actions(this, library, lifecycleScope, playback) { client.sync(it) }
+        actions = Actions(this, library, lifecycleScope, playback, { client.sync(it) }, kept)
         target = library.store.copyTarget
         val prefs = getSharedPreferences("app", MODE_PRIVATE)
         welcomed = prefs.getBoolean("agreed", false)
@@ -162,17 +170,29 @@ class MainActivity : ComponentActivity() {
             settings = it.getBoolean("settings")
             asking = it.getString("asking")
             actions.notice = it.getString("notice")
-            if (it.getBoolean("backup")) actions.dialog = Ask.Backup
+            if (it.getBoolean("backup") && actions.dialog == null) actions.dialog = Ask.Backup
+            // The question about the microphone may still be open, and its answer comes to this new screen.
+            startAfterGrant = it.getString("startAfterGrant")
+            listenAfterGrant = it.getInt("listenAfterGrant")
             later = BundleCompat.getParcelableArrayList(it, "later", Intent::class.java) ?: later
+            visit = it.getInt("visit") // what the player keeps is found by it
         }
         exporting = savedInstanceState?.getStringArrayList("exporting")?.let { ids -> ids to FileChoice.parse(savedInstanceState.getString("choice")) }
         writing = savedInstanceState?.getStringArrayList("writing")?.let { ids -> Job.Text(ids, TextFormat.valueOf(savedInstanceState.getString("format")!!), savedInstanceState.getBoolean("times"), null) }
         if (savedInstanceState == null) receive(intent)
         AutoText.schedule(this)
         lifecycleScope.launch(Dispatchers.IO) { AutoBackup.schedule(applicationContext) }
-        val state = LibraryState(Order.of(this))
+        val state = kept.list ?: LibraryState.from(savedInstanceState?.getBundle("list"), Order.of(this)) { SmartFolders.of(filesDir).all.value }.also { kept.list = it }
+        state.order = Order.of(this) // a file or a backup may have brought another one
         lifecycleScope.launch {
-            library.eraseOld()
+            // Nothing here may end the app as it opens. What was not erased is tried again the next time.
+            try {
+                library.eraseOld()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("HED", "trash: ${e.javaClass.simpleName}")
+            }
             // Never in the way of somebody who opened the app in order to record.
             if (intent.action == Intent.ACTION_MAIN) withContext(Dispatchers.IO) { library.copies.toAsk() }.let(actions::remove)
             withContext(Dispatchers.IO) { runCatching { Voices(applicationContext).tidy(library.store) } }
@@ -200,12 +220,14 @@ class MainActivity : ComponentActivity() {
                 val all = if (Guard.recordings) every else plain
                 val everyTodo by library.todos.collectAsStateWithLifecycle(emptyList())
                 val todos = remember(everyTodo, plain) { val ids = plain.orEmpty().mapTo(HashSet()) { it.id }; everyTodo.filter { it.recording in ids } }
+                // What is gone meanwhile is not selected any more.
+                LaunchedEffect(read, all) { if (read && !all.isNullOrEmpty() && state.selected.isNotEmpty()) state.selected = state.selected.intersect(all.mapTo(HashSet()) { it.id }) }
                 LaunchedEffect(s.revision, s.rescued, s.lastDone, s.phase) {
-                    library.refresh()
-                    read = true
+                    // A list that could not be brought up to date is not taken for the whole one: a full phone never shows that there is nothing.
+                    if (library.refresh()) read = true else actions.notice = getString(R.string.job_no_space)
                     if (s.lastDone != null) withContext(Dispatchers.IO) { AutoBackup.soon(applicationContext) }
                 }
-                if (!active) minimized = false
+                if (client.known && !active) minimized = false // a new screen does not know yet, and the turned one keeps what it had
                 val places = rememberSaveableStateHolder() // where the owner was in the settings, also after the lock
                 val shut = appLock && welcomed && !Guard.app
                 if (shut && active) minimized = false // what stops the recording is in front of the lock
@@ -239,6 +261,9 @@ class MainActivity : ComponentActivity() {
                     val seen = if (shut || !welcomed || active && !minimized) null else if (r != null && !active) r.id.takeIf { asking != it }
                         else if (asking == null && !settings && !rules && over == null && page == Tab.LIST) "" else null
                     LaunchedEffect(seen, resumes) { News.look(applicationContext, seen) }
+                    // The server of the transfer screen runs only while that screen is what is drawn: not under the lock, the recording, the player or the settings.
+                    val transferring = welcomed && !shut && !(active && !minimized) && (r == null || active) && asking != "" && !settings && !rules && over == Over.TRANSFER
+                    LaunchedEffect(transferring) { if (!transferring) Transfer.stop() }
                     if (shut && !(active && !minimized)) {
                         // Only once it is known that nothing is being recorded, or the question would cover the button that stops.
                         LaunchedEffect(client.known) { if (client.known && Guard.able(this@MainActivity)) unlockApp() }
@@ -275,7 +300,7 @@ class MainActivity : ComponentActivity() {
                         }
                         r != null && !active -> {
                             BackHandler { opened = null }
-                            key(visit) { PlayerScreen(r, all.orEmpty(), everyTodo, playback, library, actions, searched, tab, { tab = SUM_TAB; asking = r.id }, moment) { opened = null } }
+                            key(visit, r.id) { PlayerScreen(r, all.orEmpty(), everyTodo, playback, library, actions, searched, tab, { tab = SUM_TAB; asking = r.id }, moment) { opened = null } }
                         }
                         asking == "" -> {
                             BackHandler { asking = null }
@@ -293,7 +318,7 @@ class MainActivity : ComponentActivity() {
                                         when (topic) {
                                             Topic.TEXT -> SpeechPage({ actions.dialog = it }, { pickModel.launch(arrayOf("*/*")) }) { }
                                             Topic.BACKUP -> Backup({ actions.dialog = it }, { pickRestore.launch(null) }) { }
-                                            Topic.COPIES -> CopyBlocks(all.orEmpty(), target, ::changeTarget, { pickTarget.launch(null) }, ::findEarlier, found)
+                                            Topic.COPIES -> CopyBlocks(every.orEmpty(), target, ::changeTarget, { pickTarget.launch(null) }, ::findEarlier, found)
                                             else -> {}
                                         }
                                     }
@@ -310,7 +335,8 @@ class MainActivity : ComponentActivity() {
                         }) { rules = false }
                         over == Over.FOLDERS -> {
                             BackHandler { over = null }
-                            FoldersScreen(all.orEmpty(), actions, { folder, tag -> state.filter = Filter(folder = folder, tag = tag); state.query = null; page = Tab.LIST; over = null }, hidden.size, active || s.phase == Phase.SAVING) { over = null }
+                            // A smart folder that is half filled in stays through the lock and the recording screen.
+                            places.SaveableStateProvider("folders") { FoldersScreen(all.orEmpty(), actions, { folder, tag -> state.filter = Filter(folder = folder, tag = tag); state.query = null; page = Tab.LIST; over = null }, { of -> state.filter = Filter(smart = of); state.query = null; page = Tab.LIST; over = null }, hidden.size, active || s.phase == Phase.SAVING) { over = null } }
                         }
                         // The player opens above it, and back returns here.
                         over == Over.STORAGE -> {
@@ -322,11 +348,19 @@ class MainActivity : ComponentActivity() {
                                     playback.open(to, titleOf(to), play = false, null)
                                     opened = to.id
                                 }
-                            }, { over = Over.TRASH }) { over = null }
+                            }, { over = Over.TRASH }, { over = Over.FREE }) { over = null }
+                        }
+                        over == Over.FREE -> {
+                            BackHandler { over = Over.STORAGE }
+                            FreeScreen(all.orEmpty(), actions) { over = Over.STORAGE }
                         }
                         over == Over.TRASH -> {
                             BackHandler { over = null }
                             TrashScreen(all.orEmpty(), every.orEmpty().count { it.id in hidden && it.deletedAt > 0 }, actions, { unlockThen { } }) { over = null }
+                        }
+                        over == Over.TRANSFER -> {
+                            BackHandler { over = null }
+                            TransferScreen { over = null }
                         }
                         else -> {
                             val open = { it: Recording, query: String?, at: Long? ->
@@ -352,6 +386,7 @@ class MainActivity : ComponentActivity() {
                                             s, client.connected, denied, library.store, all?.isEmpty() == true, playback, ::record, { minimized = false }, { actions.dialog = Ask.Back },
                                             onPermissions = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }, onOptions = { settings = true },
                                             notices = {
+                                                if (s.unsaved > 0) Line(D.drawable.ic_warn, pluralStringResource(R.plurals.unsaved, s.unsaved, s.unsaved), client::recover)
                                                 // The end of the day: what was said today that somebody has to do.
                                                 val fresh = remember(todos, all) { val today = all.orEmpty().filter { it.deletedAt == 0L && it.day() == LocalDate.now() }.mapTo(HashSet()) { it.id }; todos.count { it.recording in today && it.state == Task.State.SUGGESTED } }
                                                 if (fresh > 0) Line(D.drawable.ic_check, pluralStringResource(R.plurals.tasks_today, fresh, fresh)) { page = Tab.TASKS }
@@ -370,6 +405,7 @@ class MainActivity : ComponentActivity() {
                                             s.phase == Phase.SAVING, library, all, state, playback.takeIf { !active }, actions, open, every.orEmpty().count { it.locked && it.deletedAt == 0L }, { then -> unlockThen(then) },
                                             onCopies = { found = null; actions.dialog = Ask.Copies }, onBackup = { actions.dialog = Ask.Backup }, onImport = { pickImport.launch(arrayOf("audio/*", "video/*", "application/ogg")) },
                                             onAsk = { q -> asking = ""; if (q != null) Thoughts.ask(this@MainActivity, "", q, plain.orEmpty()) }, onGo = { over = it },
+                                            unsaved = s.unsaved, onRetry = client::recover,
                                         )
                                         Tab.TASKS -> TasksScreen(todos, all.orEmpty(), actions, moment)
                                     }
@@ -383,14 +419,20 @@ class MainActivity : ComponentActivity() {
                     job?.let { JobWindow(it) }
                     val outcomes by Jobs.outcomes.collectAsStateWithLifecycle()
                     LaunchedEffect(settings) { if (!settings) places.removeState("settings") }
+                    LaunchedEffect(over) { if (over != Over.FOLDERS) places.removeState("folders") }
                     LaunchedEffect(outcomes) { outcomes.firstOrNull()?.let { Jobs.shown(it); show(it) } }
                     val ready by Texts.ready.collectAsStateWithLifecycle()
                     LaunchedEffect(all) { if (all != null) Meanings.update(this@MainActivity) }
                     LaunchedEffect(ready) { if (ready.isNotEmpty()) { client.sync(ready); Texts.ready.value -= ready.toSet() } }
-                    if (actions.dialog?.about()?.any(hidden::contains) != true) Dialogs(
-                        actions, library, all.orEmpty(), s.profile.takeIf { active } ?: library.store.lastProfile, ::listen, ::export, ::exportText, { pickModel.launch(arrayOf("*/*")) }, found = found, target = target, onTarget = ::changeTarget, onPickFolder = { pickTarget.launch(null) }, onPickRestore = { pickRestore.launch(null) }, hidden = hidden, inSettings = settings && !rules,
-                        onFindEarlier = ::findEarlier,
-                    )
+                    // After the screen is made again, a question about recordings waits for the list: until then it is not known which are locked.
+                    val about = actions.dialog?.about().orEmpty()
+                    // What a dialog keeps, like the words typed into it, belongs to its question and never shows in the next one.
+                    if (about.isEmpty() || every != null && about.none(hidden::contains)) key(actions.dialog?.tag()) {
+                        Dialogs(
+                            actions, library, all.orEmpty(), s.profile.takeIf { active } ?: library.store.lastProfile, ::listen, ::export, ::exportText, { pickModel.launch(arrayOf("*/*")) }, found = found, target = target, onTarget = ::changeTarget, onPickFolder = { pickTarget.launch(null) }, onPickRestore = { pickRestore.launch(null) }, hidden = hidden, inSettings = settings && !rules,
+                            onFindEarlier = ::findEarlier, every = every.orEmpty(),
+                        )
+                    }
                 }
             }
         }
@@ -422,7 +464,7 @@ class MainActivity : ComponentActivity() {
                 val r = library.recordings.first().find { it.id == id } ?: return@launch
                 val go = {
                     actions.share(listOf(r))
-                    lifecycleScope.launch(Dispatchers.IO) { intent.getStringExtra("by")?.let { Automation.shared(applicationContext, it) } }
+                    lifecycleScope.launch(Dispatchers.IO) { intent.getStringExtra("by")?.let { by -> quietly { Automation.shared(applicationContext, by) } } }
                     Unit
                 }
                 if (r.locked) unlockThen(go) else go()
@@ -469,9 +511,10 @@ class MainActivity : ComponentActivity() {
         if (uris.isNotEmpty()) Jobs.start(this, Job.Import(uris))
     }
 
-    private fun export(of: List<Recording>, choice: FileChoice, share: Boolean) {
+    /** [whole]: with everything inside, which is only shared. */
+    private fun export(of: List<Recording>, choice: FileChoice, share: Boolean, whole: Boolean) {
         val ids = of.map { it.id }
-        if (share) return Jobs.start(this, Job.Export(ids, choice, null))
+        if (share) return Jobs.start(this, Job.Export(ids, choice, null, whole = whole))
         exporting = ids to choice
         if (of.size > 1) pickFolder.launch(null) else lifecycleScope.launch {
             val d = library.store.dir(ids[0])
@@ -537,18 +580,26 @@ class MainActivity : ComponentActivity() {
                     if (o.what.here == 0) null else resources.getQuantityString(R.plurals.backup_here, o.what.here, o.what.here),
                     if (o.what.damaged == 0) null else resources.getQuantityString(R.plurals.backup_broken, o.what.damaged, o.what.damaged),
                     if (o.what.unfinished == 0) null else resources.getQuantityString(R.plurals.backup_unfinished, o.what.unfinished, o.what.unfinished),
-                    o.goesOn?.let { getString(if (it) R.string.backup_goes_on else R.string.backup_not_on) },
+                    o.goesOn?.let { getString(if (it) R.string.backup_goes_on else if (o.away) R.string.backup_not_on_away else R.string.backup_not_on) },
                 ).joinToString(". ")
                 settingsChanged()
             }
             Outcome.Cut -> actions.notice = getString(R.string.backup_cut)
             Outcome.Away -> actions.notice = getString(R.string.home_away)
+            is Outcome.Home -> actions.notice = getString(o.why.text)
             Outcome.Stopped -> actions.notice = getString(R.string.job_stopped_text)
             Outcome.NotWifi -> actions.notice = getString(R.string.model_wifi)
             Outcome.NoPage -> actions.notice = getString(R.string.page_away)
             Outcome.NotModel -> actions.notice = getString(R.string.model_wrong)
             Outcome.NoSpace -> actions.notice = getString(R.string.job_no_space)
+            Outcome.NoSpaceGoesOn -> actions.notice = getString(R.string.job_no_space) + " " + getString(R.string.backup_goes_on)
             Outcome.Failed -> actions.notice = getString(R.string.job_failed)
+            Outcome.NeedsSound -> actions.notice = getString(R.string.away_needed)
+            is Outcome.Brought -> actions.notice = brought(o)
+            is Outcome.Freed -> {
+                actions.notice = freed(o)
+                actions.remove(o.ask)
+            }
         }
     }
 
@@ -590,8 +641,12 @@ class MainActivity : ComponentActivity() {
         outState.putBoolean("settings", settings)
         outState.putString("notice", actions.notice)
         outState.putBoolean("backup", actions.dialog == Ask.Backup)
+        outState.putString("startAfterGrant", startAfterGrant)
+        outState.putInt("listenAfterGrant", listenAfterGrant)
         outState.putParcelableArrayList("later", later)
         outState.putString("asking", asking)
+        outState.putInt("visit", visit)
+        kept.list?.let { outState.putBundle("list", it.toBundle()) }
         writing?.let {
             outState.putStringArrayList("writing", ArrayList(it.ids))
             outState.putString("format", it.format.name)
@@ -686,6 +741,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumes++ // a lock may have been set on the phone meanwhile
+        // Only the test hook of the debug and bench builds sets this.
+        if (Transfer.show) {
+            Transfer.show = false
+            opened = null; asking = null; settings = false; rules = false; page = Tab.LIST; over = Over.TRANSFER
+        }
     }
 
     override fun onStart() {
@@ -694,12 +754,24 @@ class MainActivity : ComponentActivity() {
         if (hasMicrophone()) denied = false
         client.connect()
         playback.attach()
-        lifecycleScope.launch(Dispatchers.IO) { Automation.opened(applicationContext) }
+        lifecycleScope.launch(Dispatchers.IO) { quietly { Automation.opened(applicationContext) } }
+        // Texts that were asked for and not done go on. The owner may have left again meanwhile, and then Android refuses.
+        lifecycleScope.launch(Dispatchers.IO) { if (Texts.resume(applicationContext)) runCatching { startForegroundService(Intent(applicationContext, JobService::class.java)) } }
+    }
+
+    /** The rules write as they go, and on a full phone that must not end the app. What was not written is done the next time. */
+    private inline fun quietly(what: () -> Unit) {
+        try {
+            what()
+        } catch (e: IOException) {
+            Log.w("HED", "rules: ${e.javaClass.simpleName}")
+        }
     }
 
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {
+            Transfer.stop() // another app, or the screen went off
             Guard.left()
             // A code that is shown again needs the fingerprint again. A new one stays, because the owner may be writing it down.
             actions.dialog.let { if (it is Ask.LockCode && it.old != null || it is Ask.BackupKey && it.old != null) actions.dialog = null }
@@ -709,7 +781,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun changeTarget(value: String) {
-        library.store.copyTarget = value
+        if (!kept { library.store.copyTarget = value }) return
         target = value
         client.recover() // moves the copies
     }
@@ -720,8 +792,14 @@ class MainActivity : ComponentActivity() {
     private fun findEarlier(tree: Uri?) {
         lifecycleScope.launch {
             if (tree != null) keep(tree)
-            val n = library.restore(tree)
-            found = if (n == 0) getString(R.string.restore_none) else resources.getQuantityString(R.plurals.restored, n, n)
+            found = try {
+                val n = library.restore(tree)
+                if (n == 0) getString(R.string.restore_none) else resources.getQuantityString(R.plurals.restored, n, n)
+            } catch (e: Exception) {
+                if (e !is IOException && e !is android.database.SQLException) throw e
+                Log.w("HED", "restore: ${e.javaClass.simpleName}")
+                getString(if (noRoom(e)) R.string.job_no_space else R.string.went_failed)
+            }
         }
     }
 

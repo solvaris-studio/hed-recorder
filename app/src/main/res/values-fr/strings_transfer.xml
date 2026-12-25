@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_title">Transférer avec un ordinateur</string>
+    <string name="transfer_open">Sur un ordinateur connecté au même Wi‑Fi, saisissez cette adresse en entier dans un navigateur :</string>
+    <string name="transfer_warning">Le navigateur dira que la connexion n’est pas privée, car le téléphone a créé son propre certificat. Comparez l’empreinte, puis continuez.</string>
+    <string name="transfer_print">Empreinte du certificat</string>
+    <string name="transfer_code">Code à saisir sur l’ordinateur</string>
+    <string name="transfer_waiting">En attente de l’ordinateur</string>
+    <string name="transfer_joined">Un ordinateur est connecté</string>
+    <string name="transfer_sending">Envoi en cours</string>
+    <string name="transfer_receiving">Réception en cours</string>
+    <plurals name="transfer_sent">
+        <item quantity="one">%d enregistrement envoyé</item>
+        <item quantity="many">%d enregistrements envoyés</item>
+        <item quantity="other">%d enregistrements envoyés</item>
+    </plurals>
+    <string name="transfer_keep">Cela ne fonctionne que tant que cet écran est ouvert. Les enregistrements verrouillés ne sont pas affichés, et les passages masqués sont envoyés sous forme de bip. Les passages que vous avez coupés voyagent aussi.</string>
+    <string name="transfer_trust">Utilisez-le uniquement sur un réseau de confiance.</string>
+    <string name="transfer_no_home">Connectez le téléphone à un Wi‑Fi.</string>
+    <string name="transfer_idle">Arrêté après dix minutes sans utilisation.</string>
+    <string name="transfer_tries">Arrêté après trop de codes erronés.</string>
+    <string name="transfer_failed">Impossible de démarrer.</string>
+    <string name="transfer_again">Recommencer</string>
+
+    <string name="export_whole">Avec tout à l’intérieur</string>
+    <string name="export_whole_about">Le nom, le dossier, les étiquettes, les repères, la transcription et le résumé voyagent dans le fichier. Le fichier n’est pas chiffré.</string>
+    <string name="export_whole_hidden">Les passages masqués sont envoyés sous forme de bip, et dans ce cas le résumé et les textes rédigés ne sont pas inclus.</string>
+    <string name="export_whole_cuts">Les passages que vous avez coupés sont aussi dans le fichier : un lecteur ordinaire les fait entendre.</string>
+    <string name="export_whole_locked">Les enregistrements verrouillés ne sont pas envoyés de cette façon.</string>
+
+    <string name="web_title">Enregistrements du téléphone</string>
+    <string name="web_code">Saisissez le code affiché sur le téléphone</string>
+    <string name="web_enter">Continuer</string>
+    <string name="web_wrong">Code erroné</string>
+    <string name="web_taken">Cette fenêtre a déjà été ouverte sur un autre ordinateur. Recommencez sur le téléphone.</string>
+    <string name="web_empty">Aucun enregistrement</string>
+    <string name="web_hidden">Les passages masqués sont un bip</string>
+    <string name="web_cuts">Les passages coupés sont dans le fichier</string>
+    <string name="web_download">Télécharger</string>
+    <string name="web_zip">Télécharger la sélection en un seul ZIP (aucune sélection : tout)</string>
+    <string name="web_upload">Envoyer des fichiers au téléphone</string>
+    <string name="web_sending">Envoi en cours</string>
+    <string name="web_added">Ajouté</string>
+    <string name="web_here">Déjà sur le téléphone, ou dans sa corbeille</string>
+    <string name="web_silent">Ne contient aucun son</string>
+    <string name="web_unreadable">Lecture impossible</string>
+    <string name="web_full">Plus de place sur le téléphone</string>
+    <string name="web_later">Le téléphone n’avait pas encore fini de le traiter. Vérifiez sur le téléphone s’il a été ajouté.</string>
+    <string name="web_stopped">Arrêté sur le téléphone. Envoyez-le de nouveau.</string>
+    <string name="web_busy">Un autre transfert est en cours. Réessayez quand il sera terminé.</string>
+    <string name="web_lost">La connexion avec le téléphone a été coupée</string>
+</resources>

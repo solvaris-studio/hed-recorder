@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_channel">Расшифровки и сводки</string>
+    <string name="news_channel_about">Тихое уведомление, когда они готовы или когда что-то не получилось</string>
+    <string name="news_text">Расшифровка готова</string>
+    <string name="news_sum">Сводка готова</string>
+    <string name="news_written">Текст готов</string>
+    <string name="news_both">Расшифровка и сводка готовы</string>
+    <string name="news_all">Тексты готовы</string>
+    <plurals name="news_texts">
+        <item quantity="one">%d расшифровка готова</item>
+        <item quantity="few">%d расшифровки готовы</item>
+        <item quantity="many">%d расшифровок готово</item>
+        <item quantity="other">%d расшифровки готово</item>
+    </plurals>
+    <plurals name="news_many">
+        <item quantity="one">%d запись готова к чтению</item>
+        <item quantity="few">%d записи готовы к чтению</item>
+        <item quantity="many">%d записей готово к чтению</item>
+        <item quantity="other">%d записи готово к чтению</item>
+    </plurals>
+    <string name="news_text_failed">Расшифровать не получилось</string>
+    <string name="news_sum_failed">Составить сводку не получилось</string>
+    <string name="news_written_failed">Текст не написан</string>
+    <plurals name="news_texts_failed">
+        <item quantity="one">Не удалось расшифровать %d запись</item>
+        <item quantity="few">Не удалось расшифровать %d записи</item>
+        <item quantity="many">Не удалось расшифровать %d записей</item>
+        <item quantity="other">Не удалось расшифровать %d записи</item>
+    </plurals>
+    <plurals name="news_many_failed">
+        <item quantity="one">Расшифровка или сводка не получилась для %d записи</item>
+        <item quantity="few">Расшифровка или сводка не получилась для %d записей</item>
+        <item quantity="many">Расшифровка или сводка не получилась для %d записей</item>
+        <item quantity="other">Расшифровка или сводка не получилась для %d записи</item>
+    </plurals>
+    <string name="news_unknown">С самой записью всё в порядке. Попробуйте ещё раз.</string>
+    <string name="news_memory">Расшифровка несколько раз прерывалась, вероятно, потому что на телефоне мало свободной оперативной памяти. Готовое сохранено. Закройте другие приложения и попробуйте снова.</string>
+    <string name="news_stopped">Android остановил долгую задачу. Сделанное сохранено, а остальное продолжится, когда вы откроете приложение.</string>
+    <string name="left_moment">Осталось меньше минуты</string>
+    <plurals name="left_minutes">
+        <item quantity="one">Осталась примерно %d минута</item>
+        <item quantity="few">Осталось примерно %d минуты</item>
+        <item quantity="many">Осталось примерно %d минут</item>
+        <item quantity="other">Осталось примерно %d минуты</item>
+    </plurals>
+    <string name="left_hour">Остался примерно час</string>
+    <string name="left_long">Осталось примерно: %1$s</string>
+</resources>

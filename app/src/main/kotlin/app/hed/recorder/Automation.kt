@@ -1,6 +1,7 @@
 package app.hed.recorder
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -17,10 +18,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.BatteryManager
+import android.os.SystemClock
 import android.provider.CalendarContract
 import android.provider.DocumentsContract
 import android.text.format.DateUtils
@@ -32,9 +36,11 @@ import app.hed.audio.RecorderService
 import app.hed.audio.RecordingDir
 import app.hed.audio.Render
 import app.hed.audio.Status
+import app.hed.audio.hasRoom
 import app.hed.audio.profileName
 import app.hed.backup.Backups
 import app.hed.data.Library
+import app.hed.data.noRoom
 import app.hed.rules.Do
 import app.hed.rules.Due
 import app.hed.rules.Entry
@@ -48,9 +54,13 @@ import app.hed.rules.Rules
 import app.hed.rules.Runs
 import app.hed.rules.State
 import app.hed.rules.Step
+import app.hed.rules.Tried
 import app.hed.rules.Verdict
 import app.hed.rules.Went
 import app.hed.rules.fill
+import app.hed.rules.holds
+import app.hed.rules.stillSeen
+import app.hed.rules.tryAgain
 import app.hed.rules.verdict
 import app.hed.text.Gate
 import app.hed.text.TextFormat
@@ -119,7 +129,7 @@ object Automation {
         return facts(ctx).copy(seconds = info.seconds, profile = info.meta.profile.id, said = t?.paragraphs?.joinToString(" ") { it.text }, speakers = t?.names?.values?.toList())
     }
 
-    /** What a name may be made of, in both languages. */
+    /** What a name may be made of. A rule keeps each word as it was written, so the words of every language of the app are known. */
     private fun values(ctx: Context, at: Long, about: String, profile: String): Map<String, String> {
         val l = ctx.resources.configuration.locales[0]
         val t = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
@@ -127,7 +137,10 @@ object Automation {
             Triple(R.string.word_date, "date", DateFormat.getDateInstance(DateFormat.SHORT, l).format(Date(at))), Triple(R.string.word_time, "time", android.text.format.DateFormat.getTimeFormat(ctx).format(Date(at))),
             Triple(R.string.word_day, "day", t.format(DateTimeFormatter.ofPattern("EEEE", l))), Triple(R.string.word_event, "event", about), Triple(R.string.word_kind, "kind", ctx.resources.profileName(profile)),
         )
-        return all.flatMap { (r, e, v) -> listOf(ctx.getString(r).lowercase() to v, e to v) }.toMap()
+        // This is on the way to a recording that a rule starts. A language that cannot be read is left out, and never stops it.
+        val others = LANGUAGES.flatMap { tag -> runCatching { ctx.speaking(tag).let { there -> all.map { (r, _, v) -> there.getString(r).lowercase() to v } } }.getOrDefault(emptyList()) }
+        // The language of the screen and English come last, and so they have the last word.
+        return (others + all.flatMap { (r, e, v) -> listOf(ctx.getString(r).lowercase() to v, e to v) }).toMap()
     }
 
     // What is coming
@@ -250,11 +263,14 @@ object Automation {
         val rules = rules(ctx)
         val old = rules.all().firstOrNull { it.id == r.id }
         val fresh = r.active && (old == null || !old.active || old.on != r.on)
-        rules.save(if (fresh) r.copy(since = System.currentTimeMillis()) else r)
+        val now = System.currentTimeMillis()
+        // Before the rule itself: a write that fails in between must not leave a rule that looks at everything there ever was.
         if (fresh) {
-            rules.looked(r.id, System.currentTimeMillis())
+            rules.looked(r.id, now)
             rules.seen(r.id, null)
         }
+        // Not the caller's own moment: the page may hold the rule as it was before it was last written.
+        rules.save(r.copy(since = if (fresh) now else old?.since ?: r.since))
         opened(ctx)
     }
 
@@ -358,9 +374,26 @@ object Automation {
         if (s.phase == Status.Phase.IDLE && s.lastDone != null) look(ctx)
     }
 
-    fun bluetooth(ctx: Context, address: String, leaving: Boolean) {
-        for (r in rules(ctx).all()) if (r.active && r.on.on == On.BLUETOOTH && r.on.device == address && r.on.leaving == leaving) fire(ctx, r, r.on.deviceName)
+    /** [transport]: which of the two kinds of Bluetooth link it was, or 0 when Android does not say. */
+    fun bluetooth(ctx: Context, address: String, leaving: Boolean, transport: Int = 0) {
+        val rules = rules(ctx)
+        val mine = rules.all().filter { it.on.on == On.BLUETOOTH && it.on.device == address }
+        if (mine.isEmpty()) return // nothing is kept about a device that no rule asks about
+        val now = System.currentTimeMillis()
+        // One link may drop while the other stays. While sound still has a way to the device, it did not leave.
+        var listed = leaving && transport != BluetoothDevice.TRANSPORT_BREDR && plays(ctx, address)
+        // Android 12 does not say which link it was, so the list is all there is, and it may lag behind: asked once more.
+        if (listed && transport == 0) {
+            Thread.sleep(3_000)
+            listed = plays(ctx, address)
+        }
+        if (!rules.link(address, transport, !leaving, now, now - SystemClock.elapsedRealtime(), listed)) return
+        for (r in mine) if (r.active && r.on.leaving == leaving) fire(ctx, r, r.on.deviceName)
     }
+
+    /** Over the classic link, which is the one that headsets and cars play through. */
+    private fun plays(ctx: Context, address: String) = ctx.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        .any { (it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) && it.address.equals(address, ignoreCase = true) }
 
     // Rules about recordings
 
@@ -382,19 +415,31 @@ object Automation {
         )
     }
 
+    /** One part of the work, so that what it trips on does not stop the others. False: it did not get to its end. */
+    private inline fun alone(what: String, run: () -> Unit): Boolean = try {
+        run()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("HED", "rules $what: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+        false
+    }
+
     /** Returns whether something is left that is worth trying again. */
     suspend fun work(ctx: Context, stopped: () -> Boolean): Boolean = one.withLock {
-        pulse(ctx)
+        var broke = !alone("pulse") { pulse(ctx) }
         val rules = rules(ctx)
         val library = Library.get(ctx)
-        for (r in rules.all().filter { it.active && it.on.on == On.FILE }) if (!stopped()) files(ctx, library, r, stopped)
-        for (r in rules.all().filter { it.active && (it.on.on == On.RECORDED || it.on.on == On.TEXT) }) recordings(ctx, library, r)
+        for (r in rules.all().filter { it.active && it.on.on == On.FILE }) if (!stopped() && !alone("files") { files(ctx, library, r, stopped) }) broke = true
+        for (r in rules.all().filter { it.active && (it.on.on == On.RECORDED || it.on.on == On.TEXT) }) if (!alone("recordings") { recordings(ctx, library, r) }) broke = true
         for (e in rules.journal().filter { it.waiting && it.on.about }.asReversed()) {
             for (w in e.went) {
                 if (stopped()) return true
-                if (w.state != State.WAITING) continue
+                if (w.state != State.WAITING || !w.due(System.currentTimeMillis())) continue
                 // Read again, because the step before may have changed it.
                 val now = rules.journal().firstOrNull { it.id == e.id } ?: break
+                if (now.holds(w.step)) continue
                 val done = try {
                     step(ctx, library, now, w.step, stopped)
                 } catch (x: CancellationException) {
@@ -403,14 +448,26 @@ object Automation {
                 } catch (x: Exception) {
                     // The kind of error and the line, never what was said or where it was going
                     Log.w("HED", "rule ${w.step.what}: ${x.javaClass.simpleName} ${x.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
-                    val again = x is IOException && x !is Making.NoSpace && (x !is Gate.Refused || x.code >= 500) && x !is Gate.Blocked && w.tries < 6
-                    w.copy(state = if (again) State.WAITING else State.FAILED, tries = w.tries + 1, why = when (x) { is Making.NoSpace -> "NO_SPACE"; is Gate.Refused -> if (x.code >= 500) "AWAY" else "REFUSED"; is Gate.Blocked -> (if (w.step.number == 1 && Gate(ctx).hooks().any { it.id == w.step.text }) Reason.NO_TEXT_ADDRESS else Reason.NO_ADDRESS).name; is IOException -> "AWAY"; else -> "FAILED" })
+                    // A computer that could not take it is waited for. One that tried and failed gets the usual few tries.
+                    val away = x is Later && x.why != "HOME_FAILED"
+                    val refused = x is Later && (x.why == "HOME_FULL" || x.why == "HOME_BUSY")
+                    // A full phone does not always come as an IOException, and is tried again like one.
+                    val again = (x is IOException || noRoom(x)) && x !is Making.NoSpace && (x !is Gate.Refused || x.code >= 500) && x !is Gate.Blocked && now.tryAgain(away, w.tries, System.currentTimeMillis())
+                    w.copy(state = if (again) State.WAITING else State.FAILED, tries = if (away) w.tries else w.tries + 1, refused = if (refused) w.refused + 1 else w.refused, refusedAt = if (refused) System.currentTimeMillis() else w.refusedAt, why = when {
+                        x is Later -> x.why
+                        x is Making.NoSpace -> "NO_SPACE"
+                        x is Gate.Refused -> if (x.code >= 500) "AWAY" else "REFUSED"
+                        x is Gate.Blocked -> (if (w.step.number == 1 && Gate(ctx).hooks().any { it.id == w.step.text }) Reason.NO_TEXT_ADDRESS else Reason.NO_ADDRESS).name
+                        noRoom(x) -> "NO_SPACE"
+                        x is IOException -> "AWAY"
+                        else -> "FAILED"
+                    })
                 }
                 rules.update(e.id, w.step.what) { done }
                 touch()
             }
         }
-        rules.journal().any { it.waiting && it.on.about }
+        rules.journal().any { it.waiting && it.on.about } || broke
     }
 
     private fun recordings(ctx: Context, library: Library, r: Rule) {
@@ -424,13 +481,30 @@ object Automation {
                 d.readUser().isOpen && if (r.on.on == On.RECORDED) !d.restored.exists() && d.done.lastModified() > from else d.transcript.lastModified() > from && d.readTranscript()!!.madeAt > from
             }.getOrDefault(false)
         }
-        for (d in new.sortedBy { it.id }) add(ctx, library, r, d, "")
+        for (d in new.sortedBy { it.id }) {
+            // Only the reading of this one is guarded: anything else that fails leaves them all to be looked at again.
+            val facts = try {
+                facts(ctx, d, r)
+            } catch (e: Exception) {
+                if (e is CancellationException || noRoom(e)) throw e
+                Log.w("HED", "rule: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+                unreadable(ctx, r, d.id, "")
+                continue
+            }
+            add(ctx, library, r, d, "", facts)
+        }
         rules.looked(r.id, begun)
     }
 
-    private fun add(ctx: Context, library: Library, r: Rule, d: RecordingDir, about: String) {
+    /** A recording that a rule cannot read is said once. */
+    private fun unreadable(ctx: Context, r: Rule, recording: String, about: String) {
+        rules(ctx).add(Entry(newId(), System.currentTimeMillis(), r.id, nameOf(ctx, r), r.on.on, about, recording, went = r.steps.sortedBy { it.what }.map { Went(it, State.FAILED, "UNREADABLE") }))
+        touch()
+    }
+
+    private fun add(ctx: Context, library: Library, r: Rule, d: RecordingDir, about: String, facts: Facts = facts(ctx, d, r)) {
         val v = r.verdict(phone(ctx))
-        val misses = r.only.misses(facts(ctx, d, r))
+        val misses = r.only.misses(facts)
         // What is missing for one step does not stop the others.
         val went = if (misses.isNotEmpty()) emptyList() else r.steps.sortedBy { it.what }.map { Went(it) }
         rules(ctx).add(Entry(newId(), System.currentTimeMillis(), r.id, nameOf(ctx, r), r.on.on, about, d.id, misses, went))
@@ -440,46 +514,76 @@ object Automation {
 
     class Found(val key: String, val uri: Uri, val name: String, val changedAt: Long)
 
+    /** [whole]: the folder's service did not say that it is still loading, or that something went wrong. */
+    class Listing(val files: List<Found>, val whole: Boolean)
+
     /** The sound and video files that are in a folder now. */
-    fun inFolder(ctx: Context, tree: Uri): List<Found> {
+    fun inFolder(ctx: Context, tree: Uri): Listing {
         val out = mutableListOf<Found>()
         val c = DocumentsContract.Document.COLUMN_DOCUMENT_ID
-        ctx.contentResolver.query(
+        val cursor = ctx.contentResolver.query(
             DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
             arrayOf(c, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_SIZE), null, null, null,
-        )?.use {
+        ) ?: throw IOException("folder: no answer")
+        cursor.use {
             while (it.moveToNext()) {
                 val mime = it.getString(2).orEmpty()
                 if (mime.startsWith("audio/") || mime.startsWith("video/") || mime == "application/ogg") out += Found("${it.getString(0)}|${it.getLong(4)}", DocumentsContract.buildDocumentUriUsingTree(tree, it.getString(0)), it.getString(1).orEmpty(), it.getLong(3))
             }
+            return Listing(out, !it.extras.getBoolean(DocumentsContract.EXTRA_LOADING) && it.extras.getString(DocumentsContract.EXTRA_ERROR) == null)
         }
-        return out
     }
 
     private suspend fun files(ctx: Context, library: Library, r: Rule, stopped: () -> Boolean) {
         val rules = rules(ctx)
-        val here = runCatching { inFolder(ctx, Uri.parse(r.on.folder)) }.getOrNull() ?: return
+        val list = runCatching { inFolder(ctx, Uri.parse(r.on.folder)) }.getOrNull() ?: return
         val seen = rules.seen(r.id)
-        // What was there before the rule is not new.
-        if (seen == null) return rules.seen(r.id, here.mapTo(HashSet()) { it.key })
+        // What was there before the rule is not new. From a part of the list the rest would look new later.
+        if (seen == null) {
+            if (list.whole) rules.seen(r.id, list.files.mapTo(HashSet()) { it.key })
+            return
+        }
         val done = HashSet(seen)
-        for (f in here) {
+        for (f in list.files) {
             if (stopped()) return
+            val now = System.currentTimeMillis()
             // One that changed a moment ago may still be on its way in.
-            if (f.key in seen || System.currentTimeMillis() - f.changedAt < 30_000) continue
-            val i = try {
-                Making(ctx, library.store, library.copies).import(f.uri, stopped) {}
+            if (f.key in seen || now - f.changedAt < 30_000) continue
+            val before = rules.tried(r.id, f.key)
+            if (!before.due(now)) continue
+            val size = f.key.substringAfterLast('|').toLongOrNull() ?: 0
+            // With no room it is not even begun, and it stays due: asking costs nothing.
+            val room = hasRoom(ctx, library.store, size)
+            var i = if (!room) null else try {
+                Making(ctx, library.store, library.copies).import(f.uri, stopped, byItself = true) {}
             } catch (_: Making.NoSpace) {
                 null
             }
-            if (i is Making.Imported.Done) {
+            // A full phone does not always say so, and it is not the file's fault.
+            if (i == Making.Imported.Unreadable && !hasRoom(ctx, library.store, size)) i = null
+            if (i is Making.Imported.Done && !i.back) {
                 library.refresh()
-                add(ctx, library, r, library.store.dir(i.id), f.name)
-            } else rules.add(Entry(newId(), System.currentTimeMillis(), r.id, nameOf(ctx, r), On.FILE, f.name, went = r.steps.map { Went(it, State.FAILED, when (i) { null -> "NO_SPACE"; is Making.Imported.Here -> "HERE"; else -> "UNREADABLE" }) }))
-            done += f.key
-            rules.seen(r.id, done)
+                try {
+                    add(ctx, library, r, library.store.dir(i.id), f.name)
+                } catch (e: Exception) {
+                    if (e is CancellationException || noRoom(e)) throw e
+                    // The file is in the library by now, and must not be brought in a second time.
+                    Log.w("HED", "rule: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+                    unreadable(ctx, r, i.id, f.name)
+                }
+            } else {
+                // Only the sound of one that was here came back. Nothing is done to it anew.
+                if (i is Making.Imported.Done) library.broughtBack(i.id)
+                if (before.times == 0) rules.add(Entry(newId(), System.currentTimeMillis(), r.id, nameOf(ctx, r), On.FILE, f.name, went = r.steps.map { Went(it, State.FAILED, when (i) { null -> "NO_SPACE"; is Making.Imported.Here, is Making.Imported.Done -> "HERE"; else -> "UNREADABLE" }) }))
+            }
+            // Not tried again: it is in the library, it has no sound, or it was no good eight times. A full phone does not count.
+            if (i is Making.Imported.Done || i is Making.Imported.Here || i == Making.Imported.NoSound || i != null && before.times >= 7) {
+                done += f.key
+                rules.seen(r.id, done)
+                if (before.times > 0) rules.tried(r.id, f.key, null)
+            } else rules.tried(r.id, f.key, if (i != null) Tried(before.times + 1, now) else Tried(maxOf(before.times, 1), if (room) now else 0))
         }
-        rules.seen(r.id, done.filterTo(HashSet()) { k -> here.any { it.key == k } })
+        rules.seen(r.id, stillSeen(done, list.files.mapTo(HashSet()) { it.key }, list.whole))
     }
 
     /** The name that a file from a watched folder came with. The import gives it to the recording, and nobody chose it here. */
@@ -496,6 +600,8 @@ object Automation {
         }
         val user = d.readUser()
         if (user.locked) return went(State.SKIPPED, "LOCKED")
+        // What is made from the sound waits until it is brought back.
+        if (d.isAway && (s.what == Do.LEVEL || s.what == Do.SHARE || s.what == Do.TRANSCRIBE && !d.transcript.exists() || s.what == Do.EXPORT && Container.entries.any { it.name == s.more })) return went(State.SKIPPED, "OFFLOADED")
         val exports = Exports(ctx, Making(ctx, library.store, library.copies))
         val hides = user.edits.ops.any { it.type == Op.Type.HIDE }
         suspend fun change(edit: (app.hed.audio.UserMeta) -> app.hed.audio.UserMeta) {
@@ -531,14 +637,18 @@ object Automation {
             }
             Do.TRANSCRIBE -> {
                 if (d.transcript.exists()) return went(State.DONE)
-                return text(ctx, id, stopped).let { why -> if (d.transcript.exists()) went(State.DONE) else went(State.FAILED, why ?: "FAILED") }
+                val why = text(ctx, id, stopped)
+                if (d.transcript.exists()) return went(State.DONE)
+                if (why != null && why in LATER) throw Later(why)
+                return went(State.FAILED, why ?: "FAILED")
             }
             Do.SUMMARIZE -> {
                 if (d.insight.exists()) return went(State.DONE)
                 if (!d.transcript.exists()) return went(State.FAILED, "NO_TEXT")
                 val why = text(ctx, Thoughts.SUM + id, stopped)
-                if (why == "AWAY") throw Gate.Away()
-                return if (d.insight.exists()) went(State.DONE) else went(State.FAILED, why ?: "FAILED")
+                if (d.insight.exists()) return went(State.DONE)
+                if (why != null && why in LATER) throw Later(why)
+                return went(State.FAILED, why ?: "FAILED")
             }
             Do.EXPORT -> {
                 val dir = File(exports.root, System.nanoTime().toString()).apply { mkdirs() }
@@ -578,13 +688,24 @@ object Automation {
 
     /** In the line of all the transcriptions. Returns what went wrong. */
     private suspend fun text(ctx: Context, id: String, stopped: () -> Boolean): String? {
+        Texts.open(ctx)
         Texts.failed.update { it - id }
         if (id !in Texts.waiting.value && Texts.now.value?.id != id) Texts.alone += id
         Texts.waiting.update { if (id in it || Texts.now.value?.id == id) it else it + id }
         Texts.work(ctx, stopped) {}
         if (stopped()) throw CancellationException()
-        return Texts.failed.value[id]?.let { if (it == R.string.home_away) "AWAY" else if (it == R.string.job_no_space) "NO_SPACE" else "FAILED" }
+        val shown = Texts.failed.value[id] ?: return null
+        return when (val why = News.Why.entries.firstOrNull { it.text == shown }) {
+            News.Why.SPACE -> "NO_SPACE"
+            News.Why.HOME_CHANGED -> "CHANGED"
+            News.Why.AWAY, News.Why.STRANGER, News.Why.NEARBY, News.Why.HOME_BUSY, News.Why.HOME_FULL, News.Why.HOME_FAILED -> why.name
+            else -> "FAILED"
+        }
     }
+
+    /** Why the computer at home did not do it, where it may still do it later. */
+    private val LATER = setOf("AWAY", "NEARBY", "CHANGED", "HOME_BUSY", "HOME_FULL", "HOME_FAILED")
+    private class Later(val why: String) : IOException("rule: later")
 
     /** What an approved address is told: about the recording always, what was said only when the owner asked for it, and the sound never. */
     fun message(ctx: Context, d: RecordingDir, e: Entry?, exports: Exports, text: Boolean, hides: Boolean): JSONObject {
@@ -672,7 +793,7 @@ object Automation {
     fun rehearse(ctx: Context, r: Rule): Rehearsal {
         val library = Library.get(ctx)
         val v = r.verdict(phone(ctx, rules(ctx).standing))
-        val files = if (r.on.on == On.FILE) runCatching { inFolder(ctx, Uri.parse(r.on.folder)).size }.getOrNull() else null
+        val files = if (r.on.on == On.FILE) runCatching { inFolder(ctx, Uri.parse(r.on.folder)).files.size }.getOrNull() else null
         val on = if (!r.on.on.about) emptyList() else library.store.all().filter { it.isFinished && (r.on.on != On.TEXT || it.transcript.exists()) && runCatching { it.readUser().isOpen }.getOrDefault(false) }.take(8).mapNotNull { d ->
             runCatching {
                 val info = d.readInfo()
@@ -700,17 +821,24 @@ class RuleReceiver : BroadcastReceiver() {
         line.execute {
             try {
                 when (intent.action) {
-                    RecorderService.STATE_CHANGED -> intent.extras?.let { Automation.heard(app, Status.from(it)) }
+                    // Also when the app was never opened, as with a recording from the widget or the tile.
+                    RecorderService.STATE_CHANGED -> intent.extras?.let {
+                        val s = Status.from(it)
+                        Automation.heard(app, s)
+                        if (s.phase == Status.Phase.IDLE && s.lastDone != null) AutoBackup.soon(app)
+                    }
                     RecorderService.STANDING_OFF -> {
                         Automation.rules(app).standing = false
                         Automation.changed.update { it + 1 }
                     }
-                    BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> androidx.core.content.IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-                        ?.let { Automation.bluetooth(app, it.address, intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED) }
                     else -> {
                         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-                            Rescue.woke(app)
+                            Rescue.woke(app) // recordings come before everything
+                            // Each by itself, so that one that fails does not take the alarms of the rules with it.
+                            runCatching { AutoBackup.schedule(app) }.onFailure { Log.w("HED", "boot: ${it.javaClass.simpleName}") }
+                            runCatching { AutoText.schedule(app) }.onFailure { Log.w("HED", "boot: ${it.javaClass.simpleName}") }
                             Automation.woke(app)
+                            Automation.look(app) // what still waits in the journal
                         }
                         Automation.pulse(app)
                     }
@@ -723,9 +851,35 @@ class RuleReceiver : BroadcastReceiver() {
         }
     }
 
-    private companion object {
+    internal companion object {
         /** One after the other, in the order they came. */
         val line: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor()
+    }
+}
+
+/** A device came or went. Apart from [RuleReceiver], because Bluetooth is not the system: its broadcasts reach only a receiver that is open to other apps. */
+class BluetoothRules : BroadcastReceiver() {
+    @SuppressLint("InlinedApi") // Android 12 does not say which kind of link it was, and then it is 0
+    override fun onReceive(ctx: Context, intent: Intent) {
+        // Another app can address this receiver by name, so anything but these two is turned away.
+        val leaving = when (intent.action) {
+            BluetoothDevice.ACTION_ACL_CONNECTED -> false
+            BluetoothDevice.ACTION_ACL_DISCONNECTED -> true
+            else -> return
+        }
+        val device = androidx.core.content.IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
+        val transport = intent.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, 0)
+        val app = ctx.applicationContext
+        val later = goAsync()
+        RuleReceiver.line.execute {
+            try {
+                Automation.bluetooth(app, device.address, leaving, transport)
+            } catch (e: Exception) {
+                Log.w("HED", "rules: ${e.javaClass.simpleName} ${e.stackTrace.firstOrNull { it.className.startsWith("app.hed") }}")
+            } finally {
+                later.finish()
+            }
+        }
     }
 }
 
@@ -736,10 +890,10 @@ class RuleJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val stopped = AtomicBoolean().also { stops[params.jobId] = it }
         scope.launch {
-            val again = runCatching { Automation.work(applicationContext, stopped::get) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName} ${it.stackTrace.firstOrNull { l -> l.className.startsWith("app.hed") }}") }.getOrDefault(false)
+            val again = runCatching { Automation.work(applicationContext, stopped::get) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName} ${it.stackTrace.firstOrNull { l -> l.className.startsWith("app.hed") }}") }.getOrDefault(true)
             if (!stopped.get()) jobFinished(params, again)
             // This kind of job wakes up once, and has to be asked for again.
-            if (!params.triggeredContentAuthorities.isNullOrEmpty()) Automation.pulse(applicationContext)
+            if (!params.triggeredContentAuthorities.isNullOrEmpty()) runCatching { Automation.pulse(applicationContext) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName}") }
         }
         return true
     }

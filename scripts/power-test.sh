@@ -14,8 +14,11 @@ boot() {
 emulator_pid() { # only the process that serves this port
   powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Process -Filter \"Name like 'qemu-system%'\" | Where-Object { \$_.CommandLine -match '-avd $avd .*-port $port( |\$)' }).ProcessId" | tr -d '\r'
 }
+begun_so_far() { a shell "run-as $K sh -c 'grep -l begin files/recordings/*/journal.jsonl 2>/dev/null | wc -l'" 2>/dev/null | tr -d '\r'; }
 mkdir -p "$out"; : > "$out/kills.txt"
 boot
+before=$(begun_so_far) # recordings that are already on this device
+[[ "$before" =~ ^[0-9]+$ ]] || { echo "cannot read the recordings: is the debug build installed?"; exit 1; }
 for i in $(seq 1 "$count"); do
   sleep 15
   # Android writes a permission down only after a while, so a cut may take it away.
@@ -25,7 +28,7 @@ for i in $(seq 1 "$count"); do
   # Right after a boot the system may take its time. The cut has to come while sound is being saved, so wait for the first of it.
   begun= asked=$(date +%s%3N)
   for n in $(seq 1 240); do
-    [ "$(a shell "run-as $K sh -c 'grep -l begin files/recordings/*/journal.jsonl | wc -l'" 2>/dev/null | tr -d '\r')" = "$i" ] && { begun=1; break; }
+    [ "$(begun_so_far)" = "$((before + i))" ] && { begun=1; break; }
     # An emulator that has just booted may be so busy that Android gives up on the app before it runs. That is said, and tried once more.
     [ $n = 120 ] && { echo "no sound yet, started again"; begin; }
     sleep 0.25

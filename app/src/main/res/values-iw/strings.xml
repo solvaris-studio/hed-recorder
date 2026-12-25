@@ -61,6 +61,11 @@
     <string name="item_recovered">נקטעה ושוחזרה</string>
     <string name="item_unplayable">אי אפשר לנגן את הקובץ</string>
     <string name="saving">שומר את ההקלטה</string>
+    <plurals name="unsaved">
+        <item quantity="one">הקלטה אחת מחכה לשמירה. לחיצה מנסה שוב</item>
+        <item quantity="two">%d הקלטות מחכות לשמירה. לחיצה מנסה שוב</item>
+        <item quantity="other">%d הקלטות מחכות לשמירה. לחיצה מנסה שוב</item>
+    </plurals>
     <plurals name="hours">
         <item quantity="one">שעה</item>
         <item quantity="two">שעתיים</item>
@@ -102,7 +107,7 @@
     <string name="problem_write">ההקלטה האחרונה נעצרה בגלל תקלה באחסון. מה שהוקלט שמור.</string>
     <string name="problem_no_space">אין מספיק מקום להקלטה. צריך לפנות מקום ולנסות שוב.</string>
     <string name="problem_not_allowed">אנדרואיד לא נתן גישה למיקרופון. אפשר לנסות שוב מכאן.</string>
-    <string name="problem_pending">הקול שמור, אבל בניית הקובץ לא הושלמה. האפליקציה תנסה שוב בפתיחה הבאה.</string>
+    <string name="problem_pending">הקול שמור, אבל בניית הקובץ לא הושלמה. אם המקום נגמר, צריך לפנות מקום. האפליקציה תנסה שוב בפתיחה הבאה.</string>
     <string name="widget_description">לחיצה אחת מתחילה להקליט בפרופיל האחרון</string>
     <string name="search">חיפוש</string>
     <string name="search_hint">שם, מילה שנאמרה, תיקייה או תאריך</string>
@@ -134,7 +139,8 @@
     <string name="trash_restore">החזרה</string>
     <string name="trash_delete">מחיקה לצמיתות</string>
     <string name="trash_delete_all">ריקון הסל</string>
-    <string name="delete_text">ההקלטות והעותקים שלהן יימחקו עכשיו, והגיבוי שלהן יימחק בגיבוי הבא. אי אפשר יהיה לשחזר אותן.</string>
+    <string name="delete_text">ההקלטות והעותקים שלהן יימחקו עכשיו, ואי אפשר לבטל את זה.</string>
+    <string name="delete_backup">הגיבוי שלהן יימחק בגיבוי הבא. הקלטה תישאר בגיבוי אם טלפון אחר מנהל את הגיבוי הזה, או הסיר את הקול שלה מעצמו.</string>
     <string name="select_all">בחירת הכול</string>
     <string name="copies">עותק נוסף</string>
     <string name="copies_about">עותק של כל הקלטה נשמר מחוץ לאפליקציה, ונשאר גם אם מסירים אותה. בתוך הקובץ נשמרים גם השם, התגיות, הסימניות, התמלול, הסיכום, המשימות והקול המקורי, כולל קטעים שהסתרת. לשליחה לאחרים כדאי להשתמש בכפתור השיתוף.</string>
@@ -260,6 +266,11 @@
         <item quantity="two">ייצוא %d הקלטות</item>
         <item quantity="other">ייצוא %d הקלטות</item>
     </plurals>
+    <plurals name="share_most">
+        <item quantity="one">אפשר לשתף רק הקלטה %d בפעם אחת. כמות גדולה יותר אפשר לשמור בתיקייה.</item>
+        <item quantity="two">אפשר לשתף עד %d הקלטות בפעם אחת. כמות גדולה יותר אפשר לשמור בתיקייה.</item>
+        <item quantity="other">אפשר לשתף עד %d הקלטות בפעם אחת. כמות גדולה יותר אפשר לשמור בתיקייה.</item>
+    </plurals>
     <plurals name="exported">
         <item quantity="one">הקובץ נשמר.</item>
         <item quantity="two">%d קבצים נשמרו.</item>
@@ -335,6 +346,9 @@
     <string name="format_json">כל מילה עם הזמן שלה, לתוכנות אחרות</string>
     <string name="job_text">מתמלל</string>
     <string name="job_model">מביא את דגם התמלול</string>
+    <string name="job_model_live">מביא את דגם התמלול החי</string>
+    <string name="job_model_meaning">מביא את דגם החיפוש לפי משמעות</string>
+    <string name="job_model_file">מביא דגם</string>
     <string name="speech_about">הדיבור הופך לטקסט בטלפון עצמו, ושום דבר לא נשלח בשביל זה.</string>
     <string name="model_missing">צריך להביא פעם אחת את הדגם שמבין עברית. זה קובץ של כ־870MB, והוא גדול מדי להגיע עם האפליקציה.</string>
     <string name="model_pick">בחירת קובץ הדגם</string>
@@ -353,6 +367,7 @@
     <string name="quick_about">כשתסגרו את המסך לא יישאר מההודעה כלום.</string>
     <string name="quick_silent">לא נשמע כאן דיבור.</string>
     <string name="quick_failed">אי אפשר לתמלל את הקובץ הזה.</string>
+    <string name="quick_stopped">התמלול הופסק.</string>
     <string name="quick_open">פתיחת הד</string>
     <string name="quick_keep">שמירה בהקלטות</string>
     <string name="speech_about_home">הדיבור הופך לטקסט במחשב שלך, ואם הוא לא זמין אז בטלפון עצמו. בשביל זה ההקלטות לא נשלחות לשום מקום אחר.</string>
@@ -379,6 +394,10 @@
     <string name="home_stranger">המחשב כבר לא מכיר את הטלפון. צריך להתנתק ולחבר שוב.</string>
     <string name="home_old_code">הקוד הזה כבר לא תקף. צריך להציג במחשב קוד חדש.</string>
     <string name="home_denied">בלי הרשאה למכשירים ברשת הביתית אי אפשר להגיע למחשב.</string>
+    <string name="home_busy">המחשב בבית עסוק. אפשר לנסות שוב בעוד כמה דקות.</string>
+    <string name="home_full">אין מספיק מקום בדיסק של המחשב בבית.</string>
+    <string name="home_failed">המחשב בבית ענה, אבל לא הצליח לבצע את זה.</string>
+    <string name="home_changed">המחשב בבית מציג תעודה אחרת מזו שאושרה בחיבור. צריך להתנתק ולחבר שוב. אם לא הותקן שם שום דבר מחדש, ייתכן שמישהו ברשת הזאת מתחזה אליו.</string>
     <string name="home_forget">ניתוק מהמחשב</string>
     <string name="sent">מה נשלח ולאן</string>
     <string name="sent_about">מה שהד שלחה ברשת. שיתוף, ייצוא וגיבוי לתיקייה לא מופיעים כאן.</string>
@@ -511,7 +530,7 @@
     <string name="backup_key_other">המפתח תקין, אבל אין כאן גיבוי שהוא פותח.</string>
     <string name="backup_key_turn_on">להפעיל את ההצפנה</string>
     <string name="backup_key_again">להציג אותו שוב</string>
-    <string name="backup_key_lost">הטלפון איבד את מפתח השחזור, והגיבוי נעצר. צריך לכבות אותו ולהפעיל מחדש.</string>
+    <string name="backup_key_lost">הטלפון איבד את מפתח השחזור, והגיבוי נעצר. אם יש קול שנמצא רק בגיבוי, קודם צריך להחזיר אותו עם המפתח שנרשם בצד. אחר כך צריך לכבות את הגיבוי ולהפעיל מחדש.</string>
     <string name="backup_stop">כיבוי הגיבוי</string>
     <string name="backup_stop_title">לכבות את הגיבוי?</string>
     <string name="backup_stop_closed">מה שכבר גובה נשאר במקומו, ורק מפתח השחזור יפתח אותו. המפתח יימחק מהטלפון, אז כדאי לוודא שהוא שמור אצלך.</string>
@@ -771,7 +790,7 @@
     <string name="wave_lines">קווים דקים</string>
     <string name="set_recording">הקלטה</string>
     <string name="set_headset">סימניה מהאוזניות</string>
-    <string name="set_headset_about">לחיצה כפולה על כפתור האוזניות בזמן הקלטה מוסיפה סימניה, עם צפצוף קצר באוזן. כל עוד מתנגנת מוזיקה, הכפתור שלה.</string>
+    <string name="set_headset_about">לחיצה כפולה על כפתור האוזניות בזמן הקלטה מוסיפה סימניה, עם צפצוף קצר באוזן. כל עוד מתנגנת מוזיקה, הכפתור שלה. במיקרופון Bluetooth האוזניות עלולות להתייחס לכפתור ככפתור שיחה, ואז לא תתווסף סימניה.</string>
     <string name="set_file_name_about">לעותק הנוסף, לשיתוף ולייצוא. החלקים מופיעים לפי הסדר שבו בוחרים אותם. עותקים שכבר קיימים מקבלים את השם החדש כשההקלטה שלהם משתנה.</string>
     <string name="example_folder">עבודה</string>
     <string name="example_title">ישיבת צוות</string>
@@ -783,9 +802,9 @@
     <string name="set_app_lock_about">נפתחת עם טביעת האצבע או הקוד של הטלפון, וננעלת דקה אחרי שיוצאים. אפשר להתחיל ולעצור הקלטה מהווידג׳ט גם כשהיא נעולה.</string>
     <string name="set_rules_about">מה קורה לבד, מתי ובאילו תנאים</string>
     <string name="set_save">שמירת ההגדרות לקובץ</string>
-    <string name="set_save_about">כולל את המילון, התבניות, שמות הדוברים והכללים. בלי הקלטות ובלי מפתחות.</string>
+    <string name="set_save_about">כולל את המילון, התבניות, שמות הדוברים, הכללים והתיקיות החכמות. בלי הקלטות ובלי מפתחות.</string>
     <string name="set_load">טעינת הגדרות מקובץ</string>
-    <string name="set_load_about">מחליפה את ההגדרות שכאן. מילים מהמילון מתווספות. כללים נטענים כבויים, ורק אם אין כאן כללים.</string>
+    <string name="set_load_about">מחליפה את ההגדרות שכאן. מילים מהמילון ותיקיות חכמות מתווספות. כללים נטענים כבויים, ורק אם אין כאן כללים.</string>
     <string name="set_file">הגדרות הד.json</string>
     <string name="set_saved">ההגדרות נשמרו בקובץ.</string>
     <string name="set_loaded">ההגדרות נטענו.</string>
@@ -831,9 +850,11 @@
         <item quantity="other">בסל יש %d הקלטות נעולות.</item>
     </plurals>
     <string name="erase_unreachable">ההקלטה נמחקה, אבל עותק שלה נמצא במקום שלא עונה עכשיו. הוא יימחק כשהמקום יהיה זמין.</string>
+    <string name="erase_copy_left">ההקלטה נמחקה, אבל ייתכן שנשאר עותק שלה מחוץ לאפליקציה. כדאי לבדוק במקום שבו נשמרים העותקים.</string>
     <string name="home_pair_stops">הגיבוי אל ⁨%1$s⁩ ייפסק. מה שכבר שם נשאר. כדי לגבות למחשב החדש צריך להפעיל זאת במסך הגיבוי.</string>
     <string name="backup_goes_on">מעכשיו הטלפון הזה ממשיך את אותו גיבוי</string>
     <string name="backup_not_on">גיבוי חדש לא הופעל. אפשר להפעיל אותו במסך הגיבוי</string>
+    <string name="backup_not_on_away">גיבוי חדש לא הופעל: יש קול שעדיין לא נמצא בטלפון. כדי להפעיל, קודם צריך להחזיר אותו או למחוק את ההקלטות האלה לצמיתות, או לבחור להתחיל בלעדיו</string>
     <string name="job_stopped">העבודה נעצרה</string>
     <string name="job_stopped_text">Android עצר עבודה ארוכה. מה שהושלם נשמר. אפשר להפעיל אותה שוב מהאפליקציה.</string>
     <string name="index_broken">הרשימה של ההקלטות נפגמה. ההקלטות עצמן שמורות. כדאי לבדוק את אחסון הטלפון.</string>
@@ -943,6 +964,7 @@
     <string name="about_code_about">הקוד פתוח ונמצא ב־GitHub</string>
     <string name="about_privacy">מדיניות הפרטיות</string>
     <string name="about_privacy_about">מה נשמר, מה נשלח ומתי</string>
+    <string name="about_privacy_path">docs/he/PRIVACY.md</string>
     <string name="about_issue">דיווח על תקלה</string>
     <string name="about_issue_about">הדיווח פומבי. לא מצרפים הקלטות או תמלולים.</string>
     <string name="about_give">תמיכה בפיתוח</string>

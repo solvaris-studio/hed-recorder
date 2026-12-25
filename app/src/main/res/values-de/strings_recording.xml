@@ -1,0 +1,13 @@
+<resources>
+    <string name="rec_called">Name und Ordner</string>
+    <string name="rec_name_add">Namen hinzufügen</string>
+    <string name="rec_called_in">⁨%1$s⁩ · ⁨%2$s⁩</string>
+    <string name="rec_typing">Wird beim Tippen gespeichert. Die Aufnahme läuft weiter.</string>
+    <string name="rec_note">Notiz</string>
+    <string name="rec_note_add">Notiz hinzufügen</string>
+    <string name="rec_notes">Notizen (%1$d)</string>
+    <string name="rec_note_on_marker">Notiz zum Marker</string>
+    <string name="rec_note_at">Notiz bei ⁨%1$s⁩</string>
+    <string name="rec_marker_added">Marker gesetzt.</string>
+    <string name="rec_moments">Bisherige Marker und Notizen</string>
+</resources>

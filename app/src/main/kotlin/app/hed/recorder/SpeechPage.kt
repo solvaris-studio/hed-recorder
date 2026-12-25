@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hed.backup.Backups
 import app.hed.data.Library
 import app.hed.design.Hed
 import app.hed.design.R as D
@@ -63,11 +64,13 @@ fun SpeechPage(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Un
     var sum by remember { mutableStateOf(Thoughts.auto(ctx)) }
     var leaving by rememberSaveable { mutableStateOf(false) }
     // Whether the computer answers right now. Null while asking.
-    val hello by produceState<Result<Gate.Hello>?>(null, home, on) { value = null; if (home != null && on) value = withContext(Dispatchers.IO) { runCatching { gate.hello() } } }
+    var again by remember { mutableIntStateOf(0) }
+    val hello by produceState<Result<Gate.Hello>?>(null, home, on, again) { value = null; if (home != null && on) value = withContext(Dispatchers.IO) { runCatching { gate.hello() } } }
     val can = hello?.getOrNull()
     val with = home
     val there = can?.packs.orEmpty()
     Column {
+        Text(stringResource(R.string.speech_hebrew), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
         Block(stringResource(R.string.speech_phone)) {
             val title = stringResource(R.string.speech_model)
             if (ready) {
@@ -85,10 +88,11 @@ fun SpeechPage(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Un
                     !on -> null
                     hello == null -> stringResource(R.string.home_asking)
                     can != null -> stringResource(R.string.home_ready, can.model) + "\n" + if (can.thinks.isEmpty()) stringResource(R.string.home_no_thinks) else stringResource(R.string.home_thinks, can.thinks)
-                    hello?.exceptionOrNull() is Gate.Stranger -> stringResource(R.string.home_stranger)
-                    else -> stringResource(if (ready) R.string.home_away_phone else R.string.home_away)
+                    else -> hello?.exceptionOrNull()?.let { News.Why.of(it) }?.takeIf { it != News.Why.AWAY }?.let { stringResource(it.text) }
+                        ?: stringResource(if (ready) R.string.home_away_phone else R.string.home_away)
                 }
                 Flip(stringResource(R.string.home_use, with.name), state, on) { gate.on = it; on = it }
+                if (on) AllowNearby(Modifier.padding(horizontal = 16.dp)) { again++ }
                 Cell(stringResource(R.string.home_forget), icon = D.drawable.ic_close, acts = true) { leaving = true }
                 if (on) Why(stringResource(R.string.speech_about_home), apart = true)
             }
@@ -117,12 +121,18 @@ fun SpeechPage(onOpen: (Ask) -> Unit, onPickModel: () -> Unit, onClose: () -> Un
             Extra(Pack.MEANING, R.string.meaning, R.string.meaning_about, true, if (left > 0) stringResource(R.string.meaning_left, left) else null, there, onPickModel) { }
         }
     }
-    if (leaving && with != null) AlertDialog(
-        { leaving = false }, { TextButton({ leaving = false; gate.forget(); home = null }) { Text(stringResource(R.string.home_forget), color = Hed.colors.rec) } },
-        dismissButton = { TextButton({ leaving = false }) { Text(stringResource(R.string.cancel)) } },
-        title = { Text(stringResource(R.string.home_leave, with.name), style = MaterialTheme.typography.titleLarge) },
-        text = { Text(stringResource(R.string.home_leave_about), style = MaterialTheme.typography.bodyLarge) },
-    )
+    if (leaving && with != null) {
+        // Sound that left the phone for this computer alone cannot be brought back without it.
+        // Also when the backup to it was turned off since.
+        val backups = remember { Backups(ctx, Library.get(ctx).store) }
+        val lost = strandedBy(backups, remember { backups.pairedPlace })
+        AlertDialog(
+            { leaving = false }, { TextButton({ leaving = false; gate.forget(); home = null }, enabled = lost != null) { Text(stringResource(R.string.home_forget), color = if (lost != null) Hed.colors.rec else androidx.compose.ui.graphics.Color.Unspecified) } },
+            dismissButton = { TextButton({ leaving = false }) { Text(stringResource(R.string.cancel)) } },
+            title = { Text(stringResource(R.string.home_leave, with.name), style = MaterialTheme.typography.titleLarge) },
+            text = { Text(stringResource(R.string.home_leave_about) + stranded(lost), style = MaterialTheme.typography.bodyLarge) },
+        )
+    }
 }
 
 /** Where a model can come from: the computer at home, the page of the project, or a file. [home]: its size there. Without [pack] it is the model that transcribes. */

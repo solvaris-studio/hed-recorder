@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said by a screen reader, and not seen -->
+    <string name="seek_back_tenth">Retroceder una décima de segundo</string>
+    <string name="seek_forward_tenth">Avanzar una décima de segundo</string>
+    <string name="para_cut">Algunas palabras se cortaron del sonido</string>
+    <string name="para_hidden">Algunas palabras se ocultan al compartir</string>
+    <string name="para_unsure">Algunas palabras pueden estar mal</string>
+    <string name="text_chosen_pane">Acciones para las palabras elegidas</string>
+    <string name="readiness_attention">Requiere atención</string>
+    <string name="quick_ready">El texto está listo</string>
+</resources>

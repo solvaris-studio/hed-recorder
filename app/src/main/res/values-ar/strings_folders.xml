@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">المجلدات الذكية</string>
+    <string name="smart_none">المجلد الذكي بحث محفوظ، ويتحدّث محتواه من تلقاء نفسه.</string>
+    <string name="smart_new">مجلد ذكي جديد</string>
+    <string name="smart_edit">تغيير الشروط</string>
+    <string name="smart_edit_title">مجلد ذكي</string>
+    <string name="smart_words">الكلمات</string>
+    <string name="smart_words_about">يجب أن ترد كل كلمة في الاسم أو نوع التسجيل أو المجلد أو الوسوم أو التاريخ أو الملخص أو النص.</string>
+    <string name="smart_tags">بجميع هذه الوسوم</string>
+    <string name="smart_kind">أي نوع من أنواع التسجيل هذه</string>
+    <string name="smart_folder">في المجلد</string>
+    <string name="smart_favorite">المفضلة فقط</string>
+    <string name="smart_date">التاريخ</string>
+    <string name="smart_any_time">أي وقت</string>
+    <plurals name="smart_days">
+        <item quantity="zero">آخر %1$d يوم</item>
+        <item quantity="one">آخر يوم</item>
+        <item quantity="two">آخر يومين</item>
+        <item quantity="few">آخر %1$d أيام</item>
+        <item quantity="many">آخر %1$d يومًا</item>
+        <item quantity="other">آخر %1$d يوم</item>
+    </plurals>
+    <string name="smart_between">بين تاريخين</string>
+    <string name="smart_from">من: ⁨%1$s⁩</string>
+    <string name="smart_to">إلى: ⁨%1$s⁩</string>
+    <string name="smart_not_set">لم يُحدَّد</string>
+    <string name="smart_length">المدة بالدقائق</string>
+    <string name="smart_at_least">على الأقل</string>
+    <string name="smart_at_most">على الأكثر</string>
+    <string name="smart_no_name">يُرجى إدخال اسم.</string>
+    <string name="smart_no_condition">يُرجى اختيار شرط واحد على الأقل.</string>
+    <string name="smart_bad_length">أقصر مدة أطول من أطول مدة.</string>
+    <string name="smart_bad_dates">التاريخ الأول بعد التاريخ الأخير.</string>
+    <string name="smart_taken">يوجد بالفعل مجلد ذكي بهذا الاسم.</string>
+    <string name="smart_delete">حذف</string>
+    <string name="smart_delete_title">حذف المجلد الذكي ⁨%1$s⁩؟</string>
+    <string name="smart_delete_about">لا يُحذف سوى البحث المحفوظ. تبقى التسجيلات.</string>
+    <plurals name="order_smart">
+        <item quantity="zero">المجلدات الذكية %2$s تبحث عن هذا الاسم، ولن تعثر به على شيء.</item>
+        <item quantity="one">المجلد الذكي ⁨%2$s⁩ يبحث عن هذا الاسم، ولن يعثر به على شيء.</item>
+        <item quantity="two">المجلدان الذكيان %2$s يبحثان عن هذا الاسم، ولن يعثرا به على شيء.</item>
+        <item quantity="few">المجلدات الذكية %2$s تبحث عن هذا الاسم، ولن تعثر به على شيء.</item>
+        <item quantity="many">المجلدات الذكية %2$s تبحث عن هذا الاسم، ولن تعثر به على شيء.</item>
+        <item quantity="other">المجلدات الذكية %2$s تبحث عن هذا الاسم، ولن تعثر به على شيء.</item>
+    </plurals>
+</resources>

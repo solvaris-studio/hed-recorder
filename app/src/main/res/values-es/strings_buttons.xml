@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">Botones de la pantalla de grabación</string>
+    <string name="rec_buttons_about">Los botones de pausa y detener están siempre.</string>
+    <string name="rec_button_live_about">Solo el botón. El texto en vivo se activa y se desactiva en los ajustes de transcripción.</string>
+</resources>

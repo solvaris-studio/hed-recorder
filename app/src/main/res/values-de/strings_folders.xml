@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Intelligente Ordner</string>
+    <string name="smart_none">Ein intelligenter Ordner ist eine gespeicherte Suche. Sein Inhalt aktualisiert sich von selbst.</string>
+    <string name="smart_new">Neuer intelligenter Ordner</string>
+    <string name="smart_edit">Bedingungen ändern</string>
+    <string name="smart_edit_title">Intelligenter Ordner</string>
+    <string name="smart_words">Wörter</string>
+    <string name="smart_words_about">Jedes Wort muss im Namen, in der Aufnahmeart, im Ordner, in den Tags, im Datum, in der Zusammenfassung oder im Transkript vorkommen.</string>
+    <string name="smart_tags">Mit all diesen Tags</string>
+    <string name="smart_kind">Eine dieser Aufnahmearten</string>
+    <string name="smart_folder">Im Ordner</string>
+    <string name="smart_favorite">Nur Favoriten</string>
+    <string name="smart_date">Datum</string>
+    <string name="smart_any_time">Jederzeit</string>
+    <plurals name="smart_days">
+        <item quantity="one">Letzter %1$d Tag</item>
+        <item quantity="other">Letzte %1$d Tage</item>
+    </plurals>
+    <string name="smart_between">Zwischen zwei Daten</string>
+    <string name="smart_from">Von: ⁨%1$s⁩</string>
+    <string name="smart_to">Bis: ⁨%1$s⁩</string>
+    <string name="smart_not_set">nicht gewählt</string>
+    <string name="smart_length">Länge in Minuten</string>
+    <string name="smart_at_least">Mindestens</string>
+    <string name="smart_at_most">Höchstens</string>
+    <string name="smart_no_name">Gib ihm einen Namen.</string>
+    <string name="smart_no_condition">Wähle mindestens eine Bedingung.</string>
+    <string name="smart_bad_length">Die Mindestlänge ist größer als die Höchstlänge.</string>
+    <string name="smart_bad_dates">Das erste Datum liegt nach dem letzten.</string>
+    <string name="smart_taken">Es gibt schon einen intelligenten Ordner mit diesem Namen.</string>
+    <string name="smart_delete">Löschen</string>
+    <string name="smart_delete_title">Den intelligenten Ordner ⁨%1$s⁩ löschen?</string>
+    <string name="smart_delete_about">Nur die gespeicherte Suche wird gelöscht. Die Aufnahmen bleiben.</string>
+    <plurals name="order_smart">
+        <item quantity="one">Der intelligente Ordner ⁨%2$s⁩ sucht nach diesem Namen und wird damit nichts finden.</item>
+        <item quantity="other">Die intelligenten Ordner %2$s suchen nach diesem Namen und werden damit nichts finden.</item>
+    </plurals>
+</resources>

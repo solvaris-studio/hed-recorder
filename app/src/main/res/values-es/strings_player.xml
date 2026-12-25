@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_to">Ir a un momento</string>
+    <string name="go_to_label">Horas, minutos y segundos</string>
+    <string name="go_to_hint">Bastan los números: &#x2068;1234&#x2069; es &#x2068;12:34&#x2069;. Duración de la grabación: &#x2068;%1$s&#x2069;</string>
+    <string name="go_to_far">Esto está después del final de la grabación. Su duración: &#x2068;%1$s&#x2069;</string>
+    <string name="go_to_at">Ir a &#x2068;%1$s&#x2069;</string>
+    <string name="way_back">Volver a &#x2068;%1$s&#x2069;</string>
+    <string name="strip_hint">Aleja el dedo de la barra para avanzar en pasos más finos</string>
+    <string name="strip_finer">Precisión: ×&#x2068;%1$d&#x2069;</string>
+    <string name="stop_previous">Anterior: &#x2068;%1$s&#x2069;, &#x2068;%2$s&#x2069;</string>
+    <string name="stop_next">Siguiente: &#x2068;%1$s&#x2069;, &#x2068;%2$s&#x2069;</string>
+    <string name="stop_first">Al inicio de la grabación</string>
+    <string name="stop_last">No hay marcador ni capítulo más adelante</string>
+    <string name="skip_title">Duración del salto, en segundos</string>
+    <string name="skip_choose">Elegir la duración del salto</string>
+    <plurals name="skip_back">
+        <item quantity="one">Retroceder %d segundo</item>
+        <item quantity="many">Retroceder %d segundos</item>
+        <item quantity="other">Retroceder %d segundos</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Avanzar %d segundo</item>
+        <item quantity="many">Avanzar %d segundos</item>
+        <item quantity="other">Avanzar %d segundos</item>
+    </plurals>
+</resources>

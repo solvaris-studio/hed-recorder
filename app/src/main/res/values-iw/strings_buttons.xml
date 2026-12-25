@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_buttons">כפתורים במסך ההקלטה</string>
+    <string name="rec_buttons_about">השהיה ועצירה נשארות תמיד.</string>
+    <string name="rec_button_live_about">רק הכפתור. את התמלול החי מדליקים ומכבים בהגדרות התמלול.</string>
+</resources>

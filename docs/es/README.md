@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/search.svg" width="40" alt=""></td>
-    <td><b>Encuentra lo que buscas.</b> Busca por título, etiqueta, fecha o cualquier cosa que se haya dicho.</td>
+    <td><b>Encuentra lo que buscas.</b> Busca por título, etiqueta, fecha o cualquier cosa que se haya dicho. Una carpeta inteligente guarda una búsqueda y se actualiza sola.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/cut.svg" width="40" alt=""></td>
@@ -48,11 +48,15 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/share.svg" width="40" alt=""></td>
-    <td><b>Exporta</b> a M4A, MP3, Opus, FLAC y WAV, y el texto a TXT, Markdown, DOCX, PDF, SRT, VTT y JSON.</td>
+    <td><b>Exporta</b> a M4A, MP3, Opus, FLAC y WAV, y el texto a TXT, Markdown, DOCX, PDF, SRT, VTT y JSON. También puedes compartir una grabación con todo dentro (nombre, carpeta, etiquetas, marcadores, texto y resumen, en un archivo sin cifrar), por ejemplo por Bluetooth.</td>
+  </tr>
+  <tr>
+    <td width="64" align="center"><img src="../images/icons/computer.svg" width="40" alt=""></td>
+    <td><b>Pasa grabaciones a un ordenador y desde él</b> por tu red de casa, desde el navegador del ordenador y sin instalar nada en él. Solo funciona mientras su pantalla está abierta, después de escribir el código que muestra el teléfono.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/backup.svg" width="40" alt=""></td>
-    <td><b>Hace copias de seguridad</b> en uno o varios lugares: una carpeta, tu propio ordenador o un servicio que elijas (Nextcloud, otro servidor WebDAV o almacenamiento S3, y también Dropbox y Google Drive en las versiones compiladas con ellos). De forma predeterminada se cifran en el teléfono: un servicio nunca recibe tus grabaciones ni textos sin cifrar, y para una carpeta o tu ordenador puedes desactivar el cifrado.</td>
+    <td><b>Hace copias de seguridad</b> en uno o varios lugares: una carpeta, tu propio ordenador o un servicio que elijas (Nextcloud, otro servidor WebDAV o almacenamiento S3, y también Dropbox y Google Drive en las versiones compiladas con ellos). De forma predeterminada se cifran en el teléfono: un servicio nunca recibe tus grabaciones ni textos sin cifrar, y para una carpeta o tu ordenador puedes desactivar el cifrado. Cuando un ordenador o un servicio ya tiene la copia de una grabación, puedes quitar su audio del teléfono para liberar espacio y recuperarlo más tarde.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/lock.svg" width="40" alt=""></td>
@@ -68,7 +72,7 @@
   </tr>
 </table>
 
-Las pantallas están en hebreo y en inglés. No hay anuncios, ni rastreo, ni cuenta, y todo es gratis.
+Las pantallas están en ocho idiomas: hebreo, inglés, español, árabe, ruso, francés, alemán y portugués de Brasil. La transcripción es para el hebreo. No hay anuncios, ni rastreo, ni cuenta, y todo es gratis.
 
 ## Instalación
 

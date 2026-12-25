@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/search.svg" width="40" alt=""></td>
-    <td><b>Elle retrouve ce que vous cherchez.</b> Recherche par titre, par étiquette, par date ou par n'importe quel mot prononcé.</td>
+    <td><b>Elle retrouve ce que vous cherchez.</b> Recherche par titre, par étiquette, par date ou par n'importe quel mot prononcé. Un dossier intelligent garde une recherche et se met à jour tout seul.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/cut.svg" width="40" alt=""></td>
@@ -48,11 +48,15 @@
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/share.svg" width="40" alt=""></td>
-    <td><b>Elle exporte</b> le son en M4A, MP3, Opus, FLAC et WAV, et le texte en TXT, Markdown, DOCX, PDF, SRT, VTT et JSON.</td>
+    <td><b>Elle exporte</b> le son en M4A, MP3, Opus, FLAC et WAV, et le texte en TXT, Markdown, DOCX, PDF, SRT, VTT et JSON. Un enregistrement peut aussi être partagé avec tout dedans (nom, dossier, étiquettes, repères, texte et résumé, dans un fichier non chiffré), par exemple en Bluetooth.</td>
+  </tr>
+  <tr>
+    <td width="64" align="center"><img src="../images/icons/computer.svg" width="40" alt=""></td>
+    <td><b>Elle transfère des enregistrements vers un ordinateur et depuis celui-ci</b> par votre réseau domestique, dans le navigateur de l'ordinateur, sans rien y installer. Cela ne fonctionne que tant que l'écran de transfert est ouvert, après avoir saisi le code affiché sur le téléphone.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/backup.svg" width="40" alt=""></td>
-    <td><b>Elle sauvegarde</b> dans un ou plusieurs emplacements : un dossier, votre propre ordinateur ou un service de votre choix (Nextcloud, un autre serveur WebDAV ou un stockage S3, ainsi que Dropbox et Google Drive dans les versions compilées avec eux). Par défaut, la sauvegarde est chiffrée sur le téléphone : un service ne reçoit jamais vos enregistrements ni vos textes en clair, et pour un dossier ou votre ordinateur vous pouvez désactiver le chiffrement.</td>
+    <td><b>Elle sauvegarde</b> dans un ou plusieurs emplacements : un dossier, votre propre ordinateur ou un service de votre choix (Nextcloud, un autre serveur WebDAV ou un stockage S3, ainsi que Dropbox et Google Drive dans les versions compilées avec eux). Par défaut, la sauvegarde est chiffrée sur le téléphone : un service ne reçoit jamais vos enregistrements ni vos textes en clair, et pour un dossier ou votre ordinateur vous pouvez désactiver le chiffrement. Quand un ordinateur ou un service a la sauvegarde d'un enregistrement, vous pouvez retirer son audio du téléphone pour gagner de la place, et le récupérer plus tard.</td>
   </tr>
   <tr>
     <td width="64" align="center"><img src="../images/icons/lock.svg" width="40" alt=""></td>
@@ -68,7 +72,7 @@
   </tr>
 </table>
 
-Les écrans de l'application sont en hébreu et en anglais, pas en français. Il n'y a ni publicité, ni pistage, ni compte, et tout est gratuit.
+Les écrans de l'application sont en huit langues : hébreu, anglais, espagnol, arabe, russe, français, allemand et portugais du Brésil. La transcription est faite pour l'hébreu. Il n'y a ni publicité, ni pistage, ni compte, et tout est gratuit.
 
 ## Installation
 

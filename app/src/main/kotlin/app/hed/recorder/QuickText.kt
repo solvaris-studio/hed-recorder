@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
@@ -52,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.hed.design.Hed
 import app.hed.design.HedTheme
+import app.hed.text.Gate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -64,6 +67,9 @@ import app.hed.design.R as D
 
 /** A voice message from another app becomes text on the screen. It does not enter the library, and nothing of it is left when the screen closes. */
 class QuickText : ComponentActivity() {
+    /** Tells one process of the app from another. */
+    private companion object { val RUN = System.nanoTime() }
+
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)
         Looks.scale(this, base)
@@ -82,7 +88,8 @@ class QuickText : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        id = savedInstanceState?.getString("id")
+        // The line of texts and the copy of the sound do not outlive the process. In a new one the message is read again.
+        id = savedInstanceState?.getString("id")?.takeIf { savedInstanceState.getLong("run") == RUN }
         asked = savedInstanceState?.getBoolean("asked") == true
         picked = savedInstanceState?.let { BundleCompat.getParcelable(it, "picked", Uri::class.java) }
         if (id == null) begin()
@@ -103,7 +110,7 @@ class QuickText : ComponentActivity() {
             try {
                 val copied = withContext(Dispatchers.IO) {
                     val store = Library.get(this@QuickText).store // the first time, it also clears what was left behind
-                    f = File(File(cacheDir, "quick").apply { mkdirs() }, "${System.nanoTime()}")
+                    f = File(File(noBackupFilesDir, "quick").apply { mkdirs() }, "${System.nanoTime()}")
                     runCatching {
                         check(isForeign(this@QuickText, uri!!))
                         copyIn(this@QuickText, store, uri!!, f!!, { !isActive })
@@ -122,6 +129,7 @@ class QuickText : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("id", id)
+        outState.putLong("run", RUN)
         outState.putParcelable("picked", picked)
         outState.putBoolean("asked", asked)
     }
@@ -136,6 +144,7 @@ class QuickText : ComponentActivity() {
     private fun Screen() {
         val c = Hed.colors
         val now by Texts.now.collectAsStateWithLifecycle()
+        val waiting by Texts.waiting.collectAsStateWithLifecycle()
         val failed by Texts.failed.collectAsStateWithLifecycle()
         val ready by Texts.quick.collectAsStateWithLifecycle()
         val clipboard = LocalClipboard.current
@@ -146,11 +155,15 @@ class QuickText : ComponentActivity() {
                 IconButton(::finish) { Icon(painterResource(D.drawable.ic_close), stringResource(R.string.done), tint = c.ink) }
             }
             val t = ready[id]
+            val of = id
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (t != null) {
-                    if (t.paragraphs.isEmpty()) Text(stringResource(R.string.quick_silent), color = c.soft, style = MaterialTheme.typography.bodyLarge)
+                    if (t.paragraphs.isEmpty()) Text(stringResource(R.string.quick_silent), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.soft, style = MaterialTheme.typography.bodyLarge)
+                    // Announced when the text appears, and only when there is some.
+                    val arrived = stringResource(R.string.quick_ready)
+                    val pane = if (t.paragraphs.isEmpty()) Modifier else Modifier.semantics { paneTitle = arrived }
                     SelectionContainer {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { t.paragraphs.forEach { Text(it.text, Modifier.fillMaxWidth(), color = c.ink, style = MaterialTheme.typography.bodyLarge.along(it.text)) } }
+                        Column(pane, verticalArrangement = Arrangement.spacedBy(12.dp)) { t.paragraphs.forEach { Text(it.text, Modifier.fillMaxWidth(), color = c.ink, style = MaterialTheme.typography.bodyLarge.along(it.text)) } }
                     }
                 } else if (id == null && !unreadable && !Texts.able(this@QuickText)) {
                     Text(stringResource(R.string.model_missing), color = c.ink, style = MaterialTheme.typography.bodyLarge)
@@ -160,6 +173,15 @@ class QuickText : ComponentActivity() {
                     ) { Text(stringResource(R.string.quick_open), style = MaterialTheme.typography.labelLarge) }
                 } else if (unreadable || id in failed) {
                     Text(stringResource(failed[id]?.takeIf { it != R.string.text_failed } ?: R.string.quick_failed), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.ink, style = MaterialTheme.typography.bodyLarge)
+                    // Once it is allowed, the failure is forgotten and the screen offers to start again.
+                    if (!unreadable && remember { Gate(this@QuickText).active }) AllowNearby()
+                } else if (of != null && of !in waiting && !Texts.holds(of)) {
+                    // Cancelled on the notification, or Android ended it. The copy of the sound stays until this screen closes.
+                    Text(stringResource(R.string.quick_stopped), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.ink, style = MaterialTheme.typography.bodyLarge)
+                    Button(
+                        { Texts.start(this@QuickText, listOf(of)) }, Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp), shape = Hed.buttonShape,
+                        colors = ButtonDefaults.buttonColors(c.tape, c.background),
+                    ) { Text(stringResource(R.string.backup_look_again), style = MaterialTheme.typography.labelLarge) }
                 } else Working(now?.takeIf { it.id == id }, stringResource(R.string.quick_about))
             }
             if (t != null && t.paragraphs.isNotEmpty()) {

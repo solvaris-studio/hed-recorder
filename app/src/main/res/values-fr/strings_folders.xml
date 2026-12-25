@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart folders -->
+    <string name="smart_folders">Dossiers intelligents</string>
+    <string name="smart_none">Un dossier intelligent est une recherche enregistrée. Son contenu se met à jour tout seul.</string>
+    <string name="smart_new">Nouveau dossier intelligent</string>
+    <string name="smart_edit">Modifier les conditions</string>
+    <string name="smart_edit_title">Dossier intelligent</string>
+    <string name="smart_words">Mots</string>
+    <string name="smart_words_about">Chaque mot doit figurer dans le nom, le type d’enregistrement, le dossier, les étiquettes, la date, le résumé ou la transcription.</string>
+    <string name="smart_tags">Avec toutes ces étiquettes</string>
+    <string name="smart_kind">L’un de ces types d’enregistrement</string>
+    <string name="smart_folder">Dans le dossier</string>
+    <string name="smart_favorite">Favoris uniquement</string>
+    <string name="smart_date">Date</string>
+    <string name="smart_any_time">N’importe quand</string>
+    <plurals name="smart_days">
+        <item quantity="one">%1$d dernier jour</item>
+        <item quantity="many">%1$d derniers jours</item>
+        <item quantity="other">%1$d derniers jours</item>
+    </plurals>
+    <string name="smart_between">Entre deux dates</string>
+    <string name="smart_from">Début : ⁨%1$s⁩</string>
+    <string name="smart_to">Fin : ⁨%1$s⁩</string>
+    <string name="smart_not_set">non choisie</string>
+    <string name="smart_length">Durée en minutes</string>
+    <string name="smart_at_least">Au moins</string>
+    <string name="smart_at_most">Au plus</string>
+    <string name="smart_no_name">Donnez-lui un nom.</string>
+    <string name="smart_no_condition">Choisissez au moins une condition.</string>
+    <string name="smart_bad_length">La durée minimale dépasse la durée maximale.</string>
+    <string name="smart_bad_dates">La première date est postérieure à la dernière.</string>
+    <string name="smart_taken">Un dossier intelligent porte déjà ce nom.</string>
+    <string name="smart_delete">Supprimer</string>
+    <string name="smart_delete_title">Supprimer le dossier intelligent ⁨%1$s⁩ ?</string>
+    <string name="smart_delete_about">Seule la recherche enregistrée est supprimée. Les enregistrements restent.</string>
+    <plurals name="order_smart">
+        <item quantity="one">Le dossier intelligent ⁨%2$s⁩ cherche ce nom, et ne trouvera rien avec lui.</item>
+        <item quantity="many">Les dossiers intelligents %2$s cherchent ce nom, et ne trouveront rien avec lui.</item>
+        <item quantity="other">Les dossiers intelligents %2$s cherchent ce nom, et ne trouveront rien avec lui.</item>
+    </plurals>
+</resources>

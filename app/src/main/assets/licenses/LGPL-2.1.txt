@@ -4,7 +4,7 @@ jump3r and its use are covered by the GNU Lesser General Public License, version
 
 Its source: https://codeberg.org/sciss/jump3r and https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5-sources.jar
 
-To use another version of it, change it in core-audio/build.gradle.kts and build the app again: https://github.com/solvaris-studio/hed-recorder
+To use another version of it, change it in core/audio/build.gradle.kts and build the app again: https://github.com/solvaris-studio/hed-recorder
 
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999

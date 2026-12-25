@@ -117,7 +117,7 @@ fun RestoreSheet(from: Uri?, onClose: () -> Unit) {
         val all = r?.getOrNull()
         when {
             r == null -> {
-                Text(stringResource(R.string.backup_looking), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.backup_looking), Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge)
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 16.dp), color = c.tape, trackColor = c.deck)
             }
             all == null -> {

@@ -25,10 +25,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,15 +42,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hed.data.Group
 import app.hed.data.Library
 import app.hed.data.Named
 import app.hed.data.Recording
 import app.hed.data.Renaming
+import app.hed.data.SmartFolder
+import app.hed.data.SmartFolders
 import app.hed.data.groups
 import app.hed.data.named
 import app.hed.design.Hed
@@ -61,7 +69,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.IOException
+import java.time.LocalDate
+import java.util.UUID
 import app.hed.design.R as D
 
 /** Changes a name in all the recordings that have it. It belongs to the app and not to the page, so closing the page does not stop it. */
@@ -82,7 +93,7 @@ internal object Renames {
             if (r.what == Named.FOLDER) library.folders(r::names)
             val after = library.folders.value.toSet()
             // The rules first, so that none of them brings the old name back meanwhile.
-            val rules = if (r.to == null) emptyList() else follow(app, r)
+            val rules = if (r.to == null) emptyList() else follow(app, r) + followSmart(app, r)
             val back = change(library, listOf(r))
             Last(r, merged) {
                 library.folders { (it - (after - before) + (before - after)).distinct() }
@@ -98,6 +109,18 @@ internal object Renames {
         scope.launch {
             try {
                 library.folders { it + name }
+            } catch (_: IOException) {
+                last.value = Last()
+            }
+        }
+    }
+
+    /** A change in the smart folders. Only the saved searches are written, never a recording. */
+    fun keep(ctx: Context, what: (SmartFolders) -> Unit) {
+        val app = ctx.applicationContext
+        scope.launch {
+            try {
+                what(SmartFolders.of(app.filesDir))
             } catch (_: IOException) {
                 last.value = Last()
             }
@@ -139,6 +162,18 @@ internal object Renames {
     /** What is still to be done is done with the new name, and taking back a step looks for what it gave. */
     private fun Went.with(r: Renaming) = copy(step = step.with(r), before = before?.let { step.copy(text = it).with(r).text })
 
+    /**
+     * The smart folders that look for the old name look for the new one. Returns what puts them back, where nobody changed them since.
+     * One that cannot be written keeps the old name, and that stops neither the change in the recordings nor the way back.
+     */
+    private fun followSmart(ctx: Context, r: Renaming): List<() -> Unit> {
+        val store = SmartFolders.of(ctx.filesDir)
+        return store.all.value.mapNotNull { old ->
+            val new = old.with(r)
+            if (new == old || runCatching { store.save(new) }.isFailure) null else ({ if (new in store.all.value) runCatching { store.save(old) } })
+        }
+    }
+
     /** The rules that give the old name give the new one. Returns what puts them back, where nobody changed them since. */
     private fun follow(ctx: Context, r: Renaming): List<() -> Unit> {
         val rules = Automation.rules(ctx)
@@ -160,7 +195,7 @@ internal object Renames {
 }
 
 /** What the page asks about. */
-private sealed interface Doing {
+internal sealed interface Doing {
     data object New : Doing
     class Name(val what: Named, val of: Group) : Doing
     /** Which one to merge with. */
@@ -168,18 +203,44 @@ private sealed interface Doing {
     /** [typed]: the owner wrote a name that is taken. */
     class Merge(val what: Named, val of: Group, val to: String, val typed: Boolean) : Doing
     class Remove(val what: Named, val of: Group) : Doing
+    class SmartName(val of: SmartFolder) : Doing
+    class SmartDelete(val of: SmartFolder) : Doing
 }
 
 /** All the folders and the tags. [hidden]: how many locked recordings are not in [all], because they are not open now. */
 @Composable
-fun FoldersScreen(all: List<Recording>, actions: Actions, onOpen: (folder: String?, tag: String?) -> Unit, hidden: Int = 0, /** A recording is running or being saved. A name that changes now would come back with it. */ busy: Boolean = false, onBack: () -> Unit) {
+fun FoldersScreen(all: List<Recording>, actions: Actions, onOpen: (folder: String?, tag: String?) -> Unit, onSmart: (SmartFolder) -> Unit, hidden: Int = 0, /** A recording is running or being saved. A name that changes now would come back with it. */ busy: Boolean = false, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val made by Library.get(ctx).folders.collectAsStateWithLifecycle()
     val now by Renames.now.collectAsStateWithLifecycle()
     val last by Renames.last.collectAsStateWithLifecycle()
     val folders = remember(all, made) { groups(all, Named.FOLDER, made) }
     val tags = remember(all) { groups(all, Named.TAG) }
-    var doing by remember { mutableStateOf<Doing?>(null) }
+    var doing by actions::doing
+    DisposableEffect(Unit) { onDispose { actions.leftFolders() } }
+    val saved by SmartFolders.of(ctx.filesDir).all.collectAsStateWithLifecycle()
+    val smart = remember(saved) { saved.byName() }
+    // "The last N days" moves at midnight, also while this page stays open.
+    var day by remember { mutableStateOf(LocalDate.now()) }
+    LifecycleResumeEffect(Unit) { day = LocalDate.now(); onPauseOrDispose {} }
+    val index = remember(ctx) { SearchIndex(ctx) }
+    // How many recordings each smart folder finds and how long they are together. Looking into the texts takes a moment.
+    val counts by produceState(emptyMap<String, Pair<Int, Long>>(), all, smart, day) {
+        value = withContext(Dispatchers.Default) {
+            val library = Library.get(ctx)
+            smart.associate { s -> s.id to arrange(all, null, Filter(smart = s), index::text, library::find).lines.filterIsInstance<Recording>().let { l -> l.size to l.sumOf { it.keptSeconds } } }
+        }
+    }
+    // The one whose conditions are open, as JSON, so that it stays when the phone is turned.
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    editing?.let { json ->
+        val draft = SmartFolder.parse(JSONObject(json))
+        return SmartEditor(draft, smart.none { it.id == draft.id }, all, made, smart.filter { it.id != draft.id }.map { it.name }, { editing = it.toJson().toString() }, { editing = null }) { clean ->
+            // The page closes only when it was written.
+            scope.launch { if (ctx.kept { withContext(Dispatchers.IO) { SmartFolders.of(ctx.filesDir).save(clean) } }) editing = null }
+        }
+    }
     Page(stringResource(R.string.folders_tags), onBack) {
         now?.takeIf { it.of > 50 }?.let { n ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -194,6 +255,10 @@ fun FoldersScreen(all: List<Recording>, actions: Actions, onOpen: (folder: Strin
             if (folders.isEmpty()) item { Said(stringResource(R.string.order_folders_none)) }
             items(folders, { "folder ${it.name}" }) { g -> Name(g, Named.FOLDER, now == null && !busy, folders.size > 1, { onOpen(g.name, null) }) { doing = it } }
             item { Column(Modifier.padding(horizontal = 20.dp)) { Act(D.drawable.ic_folder, stringResource(R.string.folder_new)) { doing = Doing.New } } }
+            item { Heading(R.string.smart_folders) }
+            if (smart.isEmpty()) item { Said(stringResource(R.string.smart_none)) }
+            items(smart, { "smart ${it.id}" }) { s -> SmartRow(s, counts[s.id], { onSmart(s) }, { editing = s.toJson().toString() }) { doing = it } }
+            item { Column(Modifier.padding(horizontal = 20.dp)) { Act(D.drawable.ic_search, stringResource(R.string.smart_new)) { editing = SmartFolder(UUID.randomUUID().toString(), "").toJson().toString() } } }
             item { Heading(R.string.tags) }
             if (tags.isEmpty()) item { Said(stringResource(R.string.order_tags_none)) }
             items(tags, { "tag ${it.name}" }) { g -> Name(g, Named.TAG, now == null && !busy, tags.size > 1, { onOpen(null, g.name) }) { doing = it } }
@@ -214,10 +279,12 @@ fun FoldersScreen(all: List<Recording>, actions: Actions, onOpen: (folder: Strin
                 if (folders.any { it.name == name }) actions.notice = taken else if (name.isNotEmpty()) Renames.add(ctx, name)
             }
         }
-        is Doing.Name -> TextDialog(stringResource(R.string.rename), d.of.name, stringResource(R.string.name), close) { typed ->
-            val name = named(typed)
-            if (name.isEmpty() || name == d.of.name) return@TextDialog
-            if ((if (d.what == Named.FOLDER) folders else tags).any { it.name == name }) doing = Doing.Merge(d.what, d.of, name, typed = true) else rename(d.what, d.of, name)
+        is Doing.Name -> key(d.what, d.of.name) { // the words typed for one name never show for another
+            TextDialog(stringResource(R.string.rename), d.of.name, stringResource(R.string.name), close) { typed ->
+                val name = named(typed)
+                if (name.isEmpty() || name == d.of.name) return@TextDialog
+                if ((if (d.what == Named.FOLDER) folders else tags).any { it.name == name }) doing = Doing.Merge(d.what, d.of, name, typed = true) else rename(d.what, d.of, name)
+            }
         }
         is Doing.Into -> AlertDialog(
             close, { TextButton(close) { Text(stringResource(R.string.cancel)) } },
@@ -238,14 +305,30 @@ fun FoldersScreen(all: List<Recording>, actions: Actions, onOpen: (folder: Strin
             val n = d.of.ids.size
             val folder = d.what == Named.FOLDER
             val by by produceState(emptyList<String>()) { value = withContext(Dispatchers.IO) { Automation.rules(ctx).all().filter { it.gives(d.what, d.of.name) }.map { nameOf(ctx, it) } } }
+            val searching = smart.filter { it.uses(d.what, d.of.name) }.map { it.name }
             Sure(
                 stringResource(if (folder) R.string.order_remove_folder else R.string.order_remove_tag, d.of.name),
                 listOfNotNull(
                     if (n == 0) null else pluralStringResource(if (folder) R.plurals.order_stay_folder else R.plurals.order_stay_tag, n, n), away(d.of),
-                    if (by.isEmpty()) null else pluralStringResource(R.plurals.order_rules, by.size, by.size, if (by.size == 1) by[0] else by.joinToString(", ") { "\u2068$it\u2069" }), stringResource(R.string.order_can_undo),
+                    if (by.isEmpty()) null else pluralStringResource(R.plurals.order_rules, by.size, by.size, if (by.size == 1) by[0] else by.joinToString(", ") { "\u2068$it\u2069" }),
+                    if (searching.isEmpty()) null else pluralStringResource(R.plurals.order_smart, searching.size, searching.size, if (searching.size == 1) searching[0] else searching.joinToString(", ") { "\u2068$it\u2069" }),
+                    stringResource(R.string.order_can_undo),
                 ),
                 R.string.order_remove, close,
             ) { rename(d.what, d.of, null) }
+        }
+        is Doing.SmartName -> key(d.of.id) {
+            val taken = stringResource(R.string.smart_taken)
+            TextDialog(stringResource(R.string.rename), d.of.name, stringResource(R.string.name), close) { typed ->
+                val name = named(typed)
+                if (name.isEmpty() || name == d.of.name) return@TextDialog
+                if (smart.any { it.id != d.of.id && it.name == name }) actions.notice = taken
+                // As it is now: a folder or a tag in it may have been renamed while the question was open.
+                else Renames.keep(ctx) { store -> store.all.value.firstOrNull { it.id == d.of.id }?.let { store.save(it.copy(name = name)) } }
+            }
+        }
+        is Doing.SmartDelete -> Sure(stringResource(R.string.smart_delete_title, d.of.name), listOf(stringResource(R.string.smart_delete_about)), R.string.smart_delete, close) {
+            Renames.keep(ctx) { it.remove(d.of.id) }
         }
     }
 }
@@ -286,9 +369,37 @@ private fun Came(l: Renames.Last, busy: Boolean) = Row(
     IconButton({ Renames.last.value = null }) { Icon(painterResource(D.drawable.ic_close), stringResource(R.string.done)) }
 }
 
+/** A smart folder in the list. Nothing is said under its name until its recordings were counted. */
+@Composable
+private fun SmartRow(s: SmartFolder, count: Pair<Int, Long>?, onOpen: () -> Unit, onEdit: () -> Unit, onDo: (Doing) -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.order_show), role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = 56.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    val res = LocalResources.current
+    var open by remember { mutableStateOf(false) }
+    Icon(painterResource(D.drawable.ic_search), null, tint = Hed.colors.tape)
+    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+        Text(s.name, style = MaterialTheme.typography.bodyLarge)
+        if (count != null) Text(
+            if (count.first > 0) pluralStringResource(R.plurals.order_count, count.first, count.first, res.duration(count.second)) else stringResource(R.string.order_empty),
+            color = Hed.colors.soft, style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    Box {
+        IconButton({ open = true }) { Icon(painterResource(D.drawable.ic_more), stringResource(R.string.order_more, s.name)) }
+        DropdownMenu(open, { open = false }) {
+            @Composable
+            fun Entry(icon: Int, text: Int, onClick: () -> Unit) = DropdownMenuItem({ Text(stringResource(text)) }, { open = false; onClick() }, leadingIcon = { Icon(painterResource(icon), null) })
+            Entry(D.drawable.ic_edit, R.string.smart_edit, onEdit)
+            Entry(D.drawable.ic_edit, R.string.rename) { onDo(Doing.SmartName(s)) }
+            Entry(D.drawable.ic_close, R.string.smart_delete) { onDo(Doing.SmartDelete(s)) }
+        }
+    }
+}
+
 @Composable
 private fun Name(g: Group, what: Named, free: Boolean, others: Boolean, onOpen: () -> Unit, onDo: (Doing) -> Unit) = Row(
-    Modifier.fillMaxWidth().clickable(g.count > 0, stringResource(R.string.order_show), onClick = onOpen).defaultMinSize(minHeight = 56.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+    Modifier.fillMaxWidth().clickable(g.count > 0, stringResource(R.string.order_show), Role.Button, onClick = onOpen).defaultMinSize(minHeight = 56.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val res = LocalResources.current

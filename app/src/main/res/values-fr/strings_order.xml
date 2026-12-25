@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Folders and tags -->
+    <string name="order_folders">Dossiers</string>
+    <string name="order_folders_none">Aucun dossier pour le moment. Créez-en un ici, ou depuis le menu d’un enregistrement.</string>
+    <string name="order_tags_none">Aucune étiquette pour le moment. Ajoutez-en depuis le menu d’un enregistrement.</string>
+    <string name="order_empty">Vide</string>
+    <string name="order_show">Afficher les enregistrements</string>
+    <string name="order_more">Actions pour ⁨%1$s⁩</string>
+    <string name="order_into">Fusionner avec un autre</string>
+    <string name="order_into_title">Fusionner ⁨%1$s⁩ avec</string>
+    <string name="order_merge">Fusionner</string>
+    <string name="order_merge_title">Fusionner ⁨%1$s⁩ avec ⁨%2$s⁩ ?</string>
+    <string name="order_taken_folder">Un dossier porte déjà ce nom.</string>
+    <string name="order_taken_tag">Une étiquette porte déjà ce nom.</string>
+    <string name="order_merge_empty">Le nom ⁨%1$s⁩ sera retiré de la liste.</string>
+    <string name="order_can_undo">Vous pourrez annuler juste après.</string>
+    <string name="order_remove">Retirer</string>
+    <string name="order_remove_folder">Retirer le dossier ⁨%1$s⁩ ?</string>
+    <string name="order_remove_tag">Retirer l’étiquette ⁨%1$s⁩ ?</string>
+    <string name="order_progress">Enregistrements : ⁨%1$d⁩ sur ⁨%2$d⁩</string>
+    <string name="order_renamed">⁨%1$s⁩ s’appelle désormais ⁨%2$s⁩.</string>
+    <string name="order_merged">Fusion de ⁨%1$s⁩ avec ⁨%2$s⁩ effectuée.</string>
+    <string name="order_removed">Retrait de ⁨%1$s⁩ effectué. Les enregistrements sont conservés.</string>
+    <string name="order_failed">La modification n’a pas abouti, peut-être parce que le téléphone manque de place. Vous pouvez réessayer.</string>
+    <plurals name="order_count">
+        <item quantity="one">%1$d enregistrement, %2$s</item>
+        <item quantity="many">%1$d enregistrements, %2$s</item>
+        <item quantity="other">%1$d enregistrements, %2$s</item>
+    </plurals>
+    <plurals name="order_away">
+        <item quantity="one">Seulement %1$d enregistrement, dans la corbeille ou verrouillé</item>
+        <item quantity="many">Seulement %1$d enregistrements, dans la corbeille ou verrouillés</item>
+        <item quantity="other">Seulement %1$d enregistrements, dans la corbeille ou verrouillés</item>
+    </plurals>
+    <plurals name="order_also_away">
+        <item quantity="one">%1$d d’entre eux est dans la corbeille ou verrouillé.</item>
+        <item quantity="many">%1$d d’entre eux sont dans la corbeille ou verrouillés.</item>
+        <item quantity="other">%1$d d’entre eux sont dans la corbeille ou verrouillés.</item>
+    </plurals>
+    <plurals name="order_merge_folder">
+        <item quantity="one">%1$d enregistrement sera déplacé dans le dossier ⁨%2$s⁩, et le dossier ⁨%3$s⁩ sera retiré.</item>
+        <item quantity="many">%1$d enregistrements seront déplacés dans le dossier ⁨%2$s⁩, et le dossier ⁨%3$s⁩ sera retiré.</item>
+        <item quantity="other">%1$d enregistrements seront déplacés dans le dossier ⁨%2$s⁩, et le dossier ⁨%3$s⁩ sera retiré.</item>
+    </plurals>
+    <plurals name="order_merge_tag">
+        <item quantity="one">%1$d enregistrement recevra l’étiquette ⁨%2$s⁩ à la place de ⁨%3$s⁩.</item>
+        <item quantity="many">%1$d enregistrements recevront l’étiquette ⁨%2$s⁩ à la place de ⁨%3$s⁩.</item>
+        <item quantity="other">%1$d enregistrements recevront l’étiquette ⁨%2$s⁩ à la place de ⁨%3$s⁩.</item>
+    </plurals>
+    <plurals name="order_stay_folder">
+        <item quantity="one">Il contient %1$d enregistrement, qui n’est pas supprimé et n’aura plus de dossier.</item>
+        <item quantity="many">Il contient %1$d enregistrements, qui ne sont pas supprimés et n’auront plus de dossier.</item>
+        <item quantity="other">Il contient %1$d enregistrements, qui ne sont pas supprimés et n’auront plus de dossier.</item>
+    </plurals>
+    <plurals name="order_stay_tag">
+        <item quantity="one">L’étiquette sera retirée de %1$d enregistrement. L’enregistrement n’est pas supprimé.</item>
+        <item quantity="many">L’étiquette sera retirée de %1$d enregistrements. Les enregistrements ne sont pas supprimés.</item>
+        <item quantity="other">L’étiquette sera retirée de %1$d enregistrements. Les enregistrements ne sont pas supprimés.</item>
+    </plurals>
+    <plurals name="order_rules">
+        <item quantity="one">La règle ⁨%2$s⁩ donne ce nom aux nouveaux enregistrements, il reviendra donc avec eux. Vous pouvez le changer sur la page des règles.</item>
+        <item quantity="many">Les règles %2$s donnent ce nom aux nouveaux enregistrements, il reviendra donc avec eux. Vous pouvez le changer sur la page des règles.</item>
+        <item quantity="other">Les règles %2$s donnent ce nom aux nouveaux enregistrements, il reviendra donc avec eux. Vous pouvez le changer sur la page des règles.</item>
+    </plurals>
+    <plurals name="order_hidden">
+        <item quantity="one">%1$d enregistrement verrouillé n’est pas compté ici et ne change pas tant qu’il n’est pas ouvert.</item>
+        <item quantity="many">%1$d enregistrements verrouillés ne sont pas comptés ici et ne changent pas tant qu’ils ne sont pas ouverts.</item>
+        <item quantity="other">%1$d enregistrements verrouillés ne sont pas comptés ici et ne changent pas tant qu’ils ne sont pas ouverts.</item>
+    </plurals>
+    <!-- What takes space -->
+    <string name="space_looking">Analyse de l’espace occupé</string>
+    <string name="space_copies">Copies hors de l’application</string>
+    <string name="space_models">Modèles de transcription et de recherche</string>
+    <string name="space_other">Autres fichiers de l’application</string>
+    <string name="space_free">Libre sur le téléphone</string>
+    <string name="space_phone">Libérer de l’espace sur le téléphone</string>
+    <string name="space_phone_about">La page d’Android, avec tout ce qui occupe de la place</string>
+    <string name="space_room">Ce que vous pouvez encore enregistrer</string>
+    <string name="space_room_about">En un seul long enregistrement, avec la qualité choisie pour chaque type.</string>
+    <string name="space_kind">⁨%1$s⁩ : %2$s</string>
+    <string name="space_empty_about">Libère environ ⁨%1$s⁩</string>
+    <string name="space_empty_text">Cela libère environ ⁨%1$s⁩. %2$s</string>
+    <string name="space_left">Supprimer les fichiers temporaires</string>
+    <string name="space_left_about">Fichiers créés pour le partage il y a plus d’une heure, ⁨%1$s⁩. Les enregistrements eux-mêmes ne sont pas supprimés.</string>
+    <string name="space_large">Les plus gros enregistrements</string>
+    <string name="space_large_about">La suppression les met à la corbeille. La place n’est libérée qu’une fois la corbeille vidée.</string>
+    <string name="space_line">⁨%1$s⁩, ⁨%2$s⁩, %3$s</string>
+    <string name="space_not_backed">Non sauvegardé</string>
+    <string name="space_trash">Mettre ⁨%1$s⁩ à la corbeille</string>
+    <string name="space_trash_title">Mettre à la corbeille sans sauvegarde ?</string>
+    <string name="space_trash_text">L’enregistrement ⁨%1$s⁩ n’a pas de sauvegarde à jour. Il reste 30 jours dans la corbeille, et une fois supprimé de là, il ne pourra plus être restauré.</string>
+    <!-- After the first recording -->
+    <string name="setup_title">Quelques préparatifs utiles</string>
+    <string name="setup_text">Préparer la transcription, pour transformer les enregistrements en texte</string>
+    <string name="setup_backup">Une sauvegarde, au cas où le téléphone serait perdu</string>
+    <string name="setup_button">Enregistrer sans ouvrir l’application</string>
+    <string name="setup_widget">Bouton sur l’écran d’accueil</string>
+    <string name="setup_tile">Bouton dans les réglages rapides</string>
+    <string name="setup_by_hand">Appuyez longuement sur l’écran d’accueil et choisissez Hed parmi les widgets.</string>
+    <string name="setup_done">Prêt</string>
+    <string name="setup_close">Fermer. Cette liste ne reviendra pas, et tout se trouve dans les paramètres.</string>
+    <string name="order_busy">Impossible de modifier ou de retirer des noms pendant un enregistrement. Ce sera possible une fois celui-ci enregistré.</string>
+</resources>

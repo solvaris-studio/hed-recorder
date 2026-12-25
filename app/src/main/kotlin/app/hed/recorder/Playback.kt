@@ -117,6 +117,11 @@ class Playback(private val ctx: Context) {
 
     /** From [atMs], or from where the owner stopped listening. */
     fun open(r: Recording, title: String, play: Boolean, atMs: Long? = null) {
+        // Its sound is only in a backup. There is nothing to load.
+        if (r.away) {
+            if (id == r.id) close()
+            return
+        }
         if (id == r.id && failed == null) {
             if (atMs != null) {
                 Tuning.jumped(positionMs, atMs)

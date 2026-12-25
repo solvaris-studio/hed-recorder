@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_text">Texto y automatización</string>
+    <string name="group_keep">Conservación y privacidad</string>
+    <string name="group_app">La app</string>
+    <string name="page_sound">Tipos de grabación y calidad</string>
+    <string name="page_export">Exportación y nombres de archivo</string>
+    <string name="page_text">Transcripción y resumen</string>
+    <string name="page_backup">Copia de seguridad y restauración</string>
+    <string name="page_look">Apariencia y lista</string>
+    <string name="what_means">Qué significa esto</string>
+
+    <string name="now_kind">&#x2068;%1$s&#x2069;: &#x2068;%2$s&#x2069;</string>
+    <string name="now_home">En &#x2068;%1$s&#x2069;</string>
+    <string name="now_no_model">Aún no hay modelo de transcripción</string>
+    <plurals name="now_rules">
+        <item quantity="one">%d regla activada</item>
+        <item quantity="many">%d reglas activadas</item>
+        <item quantity="other">%d reglas activadas</item>
+    </plurals>
+    <string name="now_rules_none">Aún no hay reglas</string>
+    <string name="now_rules_off">Todas las reglas están desactivadas</string>
+    <string name="now_backup_off">La copia de seguridad está desactivada</string>
+    <string name="now_backup_on">La copia de seguridad está activada</string>
+    <string name="now_backup_nowhere">Aún no hay destino para la copia</string>
+    <string name="now_backup_wrong">Hay un problema con la copia de seguridad</string>
+    <string name="now_locked">El bloqueo de la app está activado</string>
+    <string name="now_open">El bloqueo de la app está desactivado</string>
+    <string name="now_look">Colores: &#x2068;%1$s&#x2069;, texto: &#x2068;%2$s&#x2069;</string>
+
+    <string name="sound_kinds">Tipos de grabación</string>
+    <string name="sound_file">El archivo</string>
+    <string name="sound_mic">Micrófono</string>
+    <string name="sound_format">Tipo de archivo</string>
+    <string name="sound_headset">Auriculares</string>
+    <string name="headset_short">Pulsar dos veces su botón añade un marcador</string>
+    <string name="export_when">La grabación en sí no cambia</string>
+    <string name="names_parts">Qué dice el nombre</string>
+
+    <string name="speech_model">Modelo de transcripción</string>
+    <string name="speech_absent">No instalado</string>
+    <string name="speech_on">Activado</string>
+    <string name="speech_off">Desactivado</string>
+    <string name="speech_new">Grabaciones nuevas</string>
+    <string name="speech_words">Palabras y hablantes</string>
+    <string name="speech_extra">Más funciones</string>
+    <string name="home_short">Transcribe más rápido y escribe resúmenes</string>
+    <string name="home_leave">¿Desconectar de &#x2068;%1$s&#x2069;?</string>
+    <string name="home_leave_about">Transcribirá el teléfono y no se escribirán resúmenes. La copia de seguridad en este ordenador se detendrá, y lo que ya está allí se queda. Para volver a conectar, escanea un código nuevo en el ordenador.</string>
+    <string name="voices_short">Cuando pones nombre a un hablante, la próxima vez el teléfono pregunta si es esa persona. Al desactivarlo se borra lo aprendido.</string>
+
+    <string name="copies_place">Dónde se guarda la copia</string>
+    <string name="move_phone">Pasar a otro teléfono</string>
+    <string name="move_save">Sin grabaciones ni claves</string>
+    <string name="move_load">Sustituye los ajustes de aquí</string>
+    <string name="move_what">Qué hay en el archivo y qué pasa al cargarlo</string>
+
+    <string name="lock_block">Bloqueo</string>
+    <string name="app_lock_short">Se abre con la huella o el código del teléfono</string>
+    <string name="lock_recordings">Grabaciones bloqueadas</string>
+    <string name="code_show">Mostrar el código de recuperación</string>
+    <string name="code_show_about">Después de tu huella o del código del teléfono</string>
+    <string name="left_phone">Lo que salió del teléfono</string>
+
+    <string name="look_screen">Pantalla</string>
+    <string name="about_project">El proyecto</string>
+    <string name="about_law">Cuándo se puede grabar una conversación</string>
+</resources>
