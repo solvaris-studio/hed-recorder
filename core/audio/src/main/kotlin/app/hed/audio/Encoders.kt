@@ -26,7 +26,12 @@ class CodecEncoder(private val mime: String, private val muxerFormat: Int) : Enc
             setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 1 shl 16)
         }
         val codec = MediaCodec.createEncoderByType(mime)
-        val muxer = MediaMuxer(out.path, muxerFormat)
+        val muxer = try {
+            MediaMuxer(out.path, muxerFormat)
+        } catch (e: Exception) {
+            codec.release()
+            throw e
+        }
         try {
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()

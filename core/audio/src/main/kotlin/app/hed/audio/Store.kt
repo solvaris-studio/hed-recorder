@@ -2,6 +2,7 @@ package app.hed.audio
 
 import android.content.Context
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -197,9 +198,10 @@ class Store internal constructor(files: File) {
 
     /** Whatever is wrong with the file, there is something to record with. */
     fun profile(id: String?): Profile {
-        val p = Profile.byId(id)
+        val all = changes()
+        val p = if (id != null && id.startsWith(Profile.MINE) && all.has(id)) Profile.byId(null).copy(id = id) else Profile.byId(id)
         return runCatching {
-            val o = changes().optJSONObject(p.id) ?: return p
+            val o = all.optJSONObject(p.id) ?: return p
             Choices.fit(p.copy(spec = AudioSpec(o.getInt("rate"), o.getInt("channels")), container = Container.valueOf(o.getString("container")), bitrate = o.getInt("bitrate"), input = Input.valueOf(o.getString("input"))))
         }.getOrDefault(p)
     }
@@ -210,6 +212,57 @@ class Store internal constructor(files: File) {
             p.id, JSONObject().put("rate", p.spec.rate).put("channels", p.spec.channels).put("container", p.container.name).put("bitrate", p.bitrate).put("input", p.input.name),
         )
         changed.writeAtomically(all.toString())
+    }
+
+    /** The kinds that come with the app, and then the owner's own. */
+    fun kinds(): List<Profile> = Profile.all.map { profile(it.id) } + changes().keys().asSequence().filter { it.startsWith(Profile.MINE) }.sorted().map { profile(it) }
+
+    private fun hidden(all: JSONObject): Set<String> = all.optJSONArray("hidden")?.let { a -> (0 until a.length()).mapTo(HashSet()) { a.optString(it) } }.orEmpty()
+
+    /** The kinds that the recording screen offers. Never none. */
+    fun shown(): List<Profile> = hidden(changes()).let { out -> kinds().let { all -> all.filter { it.id !in out }.ifEmpty { all } } }
+
+    fun isShown(id: String) = id !in hidden(changes())
+
+    /** False when it is the only one left, which stays. */
+    fun show(id: String, on: Boolean): Boolean = synchronized(lock) {
+        if (!on && shown().none { it.id != id }) return false
+        val all = changes()
+        val out = hidden(all).let { if (on) it - id else it + id }
+        if (out.isEmpty()) all.remove("hidden") else all.put("hidden", JSONArray(out.sorted()))
+        changed.writeAtomically(all.toString())
+        if (!on && lastProfile == id) lastProfile = shown().first().id
+        true
+    }
+
+    /** The new id, or null when the name is empty or taken. Recordings that were made keep the name they were made with. */
+    fun renameKind(id: String, name: String): String? = synchronized(lock) {
+        val new = Profile.mine(name) ?: return null
+        val all = changes()
+        val kind = all.optJSONObject(id) ?: return null
+        if (all.has(new)) return null
+        all.remove(id)
+        all.put(new, kind)
+        hidden(all).takeIf { id in it }?.let { all.put("hidden", JSONArray((it - id + new).sorted())) }
+        changed.writeAtomically(all.toString())
+        if (lastProfile == id) lastProfile = new
+        new
+    }
+
+    /** A new kind begins as a meeting does. The id of the one that was made, or that has this name already. */
+    fun addKind(name: String): String? = synchronized(lock) {
+        val id = Profile.mine(name) ?: return null
+        if (!changes().has(id)) change(Profile.byId(null).copy(id = id))
+        id
+    }
+
+    /** What was recorded with it stays as it is. */
+    fun removeKind(id: String): Unit = synchronized(lock) {
+        val all = changes()
+        all.remove(id)
+        hidden(all).takeIf { id in it }?.let { all.put("hidden", JSONArray(it - id)) }
+        changed.writeAtomically(all.toString())
+        if (lastProfile == id) lastProfile = shown().first().id
     }
 
     var profiles: String

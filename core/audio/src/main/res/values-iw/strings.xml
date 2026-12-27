@@ -45,4 +45,5 @@
     <string name="hed_standing">מוכן לכללים</string>
     <string name="hed_standing_lost">הכללים יבקשו לחיצה</string>
     <string name="hed_standing_lost_text">ההמתנה ברקע הופסקה. עד שהאפליקציה תיפתח שוב, כלל שמתחיל הקלטה יציג התראה וימתין ללחיצה.</string>
+    <string name="hed_discard">ביטול</string>
 </resources>

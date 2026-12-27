@@ -11,6 +11,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
+import app.hed.audio.Profile
 import app.hed.audio.profileName
 import app.hed.audio.rightToLeft
 import app.hed.data.Recording
@@ -43,7 +44,7 @@ fun Resources.duration(seconds: Long): String {
 }
 
 fun Resources.profileAbout(id: String) = getString(
-    when (id) {
+    if (id.startsWith(Profile.MINE)) R.string.about_mine else when (id) {
         "lecture" -> R.string.about_lecture
         "note" -> R.string.about_note
         "interview" -> R.string.about_interview

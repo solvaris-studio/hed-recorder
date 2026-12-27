@@ -143,7 +143,9 @@ fun RecordPage(
     var checking by rememberSaveable { mutableStateOf(false) }
     val active = s.phase == Status.Phase.RECORDING || s.phase == Status.Phase.PAUSED
     val ready = s.phase == Status.Phase.READY
-    val profile = if (ready || active) s.profile else chosen
+    val kinds = store.shown()
+    // The kind that was chosen may have been deleted meanwhile.
+    val profile = if (ready || active) s.profile else chosen.takeIf { id -> kinds.any { it.id == id } } ?: kinds.first().id
 
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
@@ -165,7 +167,7 @@ fun RecordPage(
                             Text(time, maxLines = 1, style = Hed.digits.merge(MaterialTheme.typography.headlineMedium))
                         }
                     }
-                    else -> Round(round, connected, if (ready) c.mark else c.rec, c.rec, c.onRec, if (ready) stringResource(R.string.record_back, clock(s.frames / s.rate)) else stringResource(R.string.record_with, res.profileName(profile)), { playback.pause(); onRecord(chosen) }) {
+                    else -> Round(round, connected, if (ready) c.mark else c.rec, c.rec, c.onRec, if (ready) stringResource(R.string.record_back, clock(s.frames / s.rate)) else stringResource(R.string.record_with, res.profileName(profile)), { playback.pause(); onRecord(if (ready) chosen else profile) }) {
                         Icon(painterResource(D.drawable.ic_mic), null, Modifier.size(44.dp))
                         Text(stringResource(R.string.tab_record), Modifier.padding(top = 4.dp), maxLines = 1, style = MaterialTheme.typography.titleLarge)
                     }
@@ -174,7 +176,7 @@ fun RecordPage(
                 fun Before() {
                     if (active) return
                     if (ready) Text(stringResource(R.string.record_back, clock(s.frames / s.rate)), color = c.soft, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-                    else Kinds(profile) { chosen = it; store.lastProfile = it }
+                    else Kinds(kinds, profile) { chosen = it; store.lastProfile = it }
                 }
                 @Composable
                 fun After() {
@@ -199,11 +201,11 @@ fun RecordPage(
 }
 
 @Composable
-private fun Kinds(profile: String, onProfile: (String) -> Unit) {
+private fun Kinds(kinds: List<Profile>, profile: String, onProfile: (String) -> Unit) {
     val res = LocalResources.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            Profile.all.forEach { p -> FilterChip(p.id == profile, { onProfile(p.id) }, { Text(res.profileName(p.id), style = MaterialTheme.typography.bodyLarge) }, Modifier.semantics { role = Role.RadioButton }) }
+            kinds.forEach { p -> FilterChip(p.id == profile, { onProfile(p.id) }, { Text(res.profileName(p.id), style = MaterialTheme.typography.bodyLarge) }, Modifier.semantics { role = Role.RadioButton }) }
         }
         Text(res.profileAbout(profile), color = Hed.colors.soft, style = MaterialTheme.typography.bodyMedium)
     }
@@ -310,6 +312,22 @@ fun Saved(r: Recording, actions: Actions, onOpen: () -> Unit, onGone: () -> Unit
         )
         if (r.title.isNullOrBlank()) TextButton({ actions.dialog = Ask.Rename(r) }) { Text(stringResource(R.string.name), style = MaterialTheme.typography.bodyLarge) }
         if (r.folder == null) TextButton({ actions.dialog = Ask.Folder(listOf(r)) }) { Text(stringResource(R.string.folder), style = MaterialTheme.typography.bodyLarge) }
+    }
+}
+
+/** A recording that was just cancelled, or thrown out, and the way back. */
+@Composable
+fun Discarded(r: Recording, actions: Actions, onGone: () -> Unit) {
+    val c = Hed.colors
+    val times = LocalAccessibilityManager.current
+    LaunchedEffect(r.id) {
+        delay(times?.calculateRecommendedTimeoutMillis(8000, containsIcons = false, containsText = true, containsControls = true) ?: 8000)
+        onGone()
+    }
+    Row(Modifier.fillMaxWidth().background(c.deck).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(D.drawable.ic_trash), null, tint = c.soft)
+        Text(stringResource(R.string.rec_discarded), Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = c.ink, style = MaterialTheme.typography.bodyLarge)
+        TextButton({ actions.untrash(listOf(r.id)) }) { Text(stringResource(R.string.trash_restore), style = MaterialTheme.typography.bodyLarge) }
     }
 }
 

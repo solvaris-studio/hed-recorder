@@ -6,7 +6,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-fun Resources.profileName(id: String) = getString(
+fun Resources.profileName(id: String): String = if (id.startsWith(Profile.MINE)) id.removePrefix(Profile.MINE) else getString(
     when (id) {
         "lecture" -> R.string.profile_lecture
         "note" -> R.string.profile_note

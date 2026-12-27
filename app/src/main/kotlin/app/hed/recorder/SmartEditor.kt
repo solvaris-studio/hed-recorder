@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.hed.audio.Profile
+import app.hed.data.Library
 import app.hed.audio.profileName
 import app.hed.data.Recording
 import app.hed.data.SmartFolder
@@ -77,7 +78,7 @@ internal fun SmartEditor(
                 Chips(tags, { it in draft.tags }, { it }) { t -> onChange(draft.copy(tags = if (t in draft.tags) draft.tags - t else draft.tags + t)) }
             }
             Part(R.string.smart_kind)
-            Chips(Profile.all.map { it.id } + Profile.IMPORTED + Profile.EDITED, { it in draft.profiles }, { res.profileName(it) }) { p ->
+            Chips((Library.get(LocalContext.current).store.kinds().map { it.id } + draft.profiles + Profile.IMPORTED + Profile.EDITED).distinct(), { it in draft.profiles }, { res.profileName(it) }) { p ->
                 onChange(draft.copy(profiles = if (p in draft.profiles) draft.profiles - p else draft.profiles + p))
             }
             if (folders.isNotEmpty()) {

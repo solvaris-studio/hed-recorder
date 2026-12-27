@@ -97,7 +97,7 @@ Essa é a impressão digital do certificado, não a do arquivo. Para vê-la: `ap
 
 ## O modelo de fala
 
-A transcrição precisa de um modelo de 874 MB, que não vem com o app. No Hed, abra "Settings", depois "Transcription and summary", e toque em "Download from the project page". O download é feito uma única vez e só por Wi-Fi. Há dois modelos menores opcionais: texto ao vivo durante a gravação (72 MB) e pesquisa por significado (123 MB).
+A transcrição precisa de um modelo de 874 MB, que não vem com o app. No Hed, abra "Settings", depois "Transcription", e toque em "Download from the project page". O download é feito uma única vez e só por Wi-Fi. Há dois modelos menores opcionais: texto ao vivo durante a gravação (72 MB) e pesquisa por significado (123 MB).
 
 ## Privacidade
 

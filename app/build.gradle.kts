@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.solvaris_studio.hed"
         minSdk = 31
         targetSdk = 37
-        versionCode = 15 // goes up with every build that leaves the computer, so that an older one is not installed over it
-        versionName = "0.20.0"
+        versionCode = 16 // goes up with every build that leaves the computer, so that an older one is not installed over it
+        versionName = "0.21.0"
     }
     buildFeatures {
         compose = true

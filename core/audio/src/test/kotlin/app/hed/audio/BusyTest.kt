@@ -54,4 +54,14 @@ class BusyTest {
         assertEquals(false to false, told(listOf(Finalizer.Result.Empty)))
         assertEquals(false to false, told(listOf(done.copy(recovered = false))))
     }
+
+    @Test fun `a start while the recorder closes waits for it, and a rule that gets none hears it`() {
+        assertEquals(Again.LATER, startWhile(true, null, null, false, null))
+        assertEquals(Again.LATER, startWhile(true, "b", "a", false, null))
+        assertEquals(Again.BUSY, startWhile(true, "c", "a", true, "b"))
+        assertEquals(Again.NOTHING, startWhile(true, "b", "a", true, "b"))
+        assertEquals(Again.BUSY, startWhile(false, "b", null, false, null))
+        assertEquals(Again.NOTHING, startWhile(false, "a", "a", false, null))
+        assertEquals(Again.NOTHING, startWhile(false, null, "a", false, null))
+    }
 }

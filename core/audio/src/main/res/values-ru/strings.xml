@@ -46,4 +46,5 @@
     <string name="hed_standing">Готово к вашим правилам</string>
     <string name="hed_standing_lost">Правила будут ждать нажатия</string>
     <string name="hed_standing_lost_text">Ожидание в фоне прервалось. Пока приложение не открыли снова, правило, начинающее запись, показывает уведомление и ждёт нажатия.</string>
+    <string name="hed_discard">Отменить</string>
 </resources>

@@ -1,0 +1,7 @@
+Still a beta.
+
+* Your own kinds of recording, and a choice of which ones to show
+* Cancel a recording started by mistake, also from the notification
+* Computer transfer moved to Backup and restore
+* Shorter settings
+* Fixes: saving, rules, restore, uploads

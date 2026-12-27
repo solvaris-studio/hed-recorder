@@ -380,7 +380,7 @@
     <string name="home_failed">The computer at home answered, but could not do it.</string>
     <string name="home_changed">The computer at home shows a different certificate than the one this phone was connected with. Disconnect and connect again. If nothing was reinstalled there, somebody on this network may be pretending to be it.</string>
     <string name="home_forget">Disconnect from the computer</string>
-    <string name="sent">What was sent, and where</string>
+    <string name="sent">Sending log</string>
     <string name="sent_about">What Hed sent over the network. Sharing, exporting and a backup to a folder are not listed here.</string>
     <string name="sent_message">A shared message, not kept</string>
     <string name="sent_gone">A deleted recording</string>
@@ -773,9 +773,9 @@
     <string name="set_app_lock">Lock the app</string>
     <string name="set_app_lock_about">Opens with the phone\'s fingerprint or code, and locks a minute after you leave. The widget still starts and stops a recording while it is locked.</string>
     <string name="set_rules_about">What happens by itself, when, and on what conditions</string>
-    <string name="set_save">Save settings to a file</string>
+    <string name="set_save">Save settings</string>
     <string name="set_save_about">Includes the dictionary, templates, speaker names, rules and smart folders. No recordings and no keys.</string>
-    <string name="set_load">Load settings from a file</string>
+    <string name="set_load">Load settings</string>
     <string name="set_load_about">Replaces the settings here. Dictionary words and smart folders are added. Rules are loaded turned off, and only if there are none here.</string>
     <string name="set_file">Hed settings.json</string>
     <string name="set_saved">Settings saved to the file.</string>
@@ -855,11 +855,11 @@
     <string name="input_raw_about">The sound as the microphone heard it, on phones that allow it.</string>
     <string name="sound_reset">Back to the original setting</string>
     <string name="sound_more">Quality and sound settings</string>
-    <string name="topic_export">Files to export and share</string>
+    <string name="topic_export">Files</string>
     <string name="topic_export_about">Can also be changed while exporting. The recording itself does not change.</string>
     <string name="topic_names">File names</string>
     <string name="topic_list_about">What happens when a recording is swiped aside</string>
-    <string name="topic_privacy">Privacy and lock</string>
+    <string name="topic_privacy">Privacy</string>
     <string name="topic_sent_about">Every time something was sent, where to and when</string>
     <string name="topic_about">About</string>
     <string name="topic_version">Version %1$s</string>
@@ -905,7 +905,7 @@
     <string name="lock_code_warning">Write it down and keep it outside the phone. If both the key on the phone and this code are lost, the recordings cannot be opened.</string>
     <string name="lock_code_failed">The phone could not keep the key, so nothing was encrypted. You can try again.</string>
     <string name="lock_code_turn_on">Lock and encrypt</string>
-    <string name="lock_code_have">I have a recovery code</string>
+    <string name="lock_code_have">Enter a code</string>
     <string name="lock_code_have_about">Opens locked recordings that come from an earlier phone or from a backup.</string>
     <string name="lock_code_lost">The phone lost the key of the locked recordings. They are not damaged, and the recovery code will open them.</string>
     <string name="lock_code_other">This is not the code of these recordings.</string>
@@ -965,4 +965,12 @@
         <item quantity="other">%1$d recordings</item>
     </plurals>
     <string name="sent_latest">The latest 200 are shown.</string>
+    <string name="rec_cancel">Cancel the recording</string>
+    <string name="rec_cancel_title">Cancel this recording?</string>
+    <string name="rec_cancel_text">It stops and goes to the trash, and can be brought back for %1$d days.</string>
+    <string name="rec_keep">Keep recording</string>
+    <string name="rec_discarded">In the recycle bin</string>
+    <string name="kind_show">Show on the recording screen</string>
+    <string name="kind_rename">Change the name</string>
+    <string name="kind_rename_about">Recordings made before keep the old name.</string>
 </resources>

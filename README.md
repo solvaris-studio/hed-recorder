@@ -97,7 +97,7 @@ It is the fingerprint of the certificate, not of the file. To see it: `apksigner
 
 ## The speech model
 
-Transcription needs a model of 874 MB, which is not part of the app. In Hed, open Settings, then Transcription and summary, and tap "Download from the project page". It downloads once, over Wi-Fi only. Two smaller models are optional: live text while recording (72 MB) and search by meaning (123 MB).
+Transcription needs a model of 874 MB, which is not part of the app. In Hed, open Settings, then Transcription, and tap "Download from the project page". It downloads once, over Wi-Fi only. Two smaller models are optional: live text while recording (72 MB) and search by meaning (123 MB).
 
 ## Privacy
 

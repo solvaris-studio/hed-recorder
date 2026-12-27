@@ -122,8 +122,10 @@ class Finalizer(
             File(target.dir, "audio.part").delete()
             if (target.dir.usableSpace < profile.finishedBytes(0) + 1024 * 1024) Result.NoSpace else Result.Failed("io")
         } catch (e: IllegalStateException) {
+            File(target.dir, "audio.part").delete()
             Result.Failed(e.message ?: "state")
         } catch (e: IllegalArgumentException) {
+            File(target.dir, "audio.part").delete()
             Result.Failed("argument")
         }
     }

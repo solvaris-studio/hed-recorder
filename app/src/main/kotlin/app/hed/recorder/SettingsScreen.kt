@@ -192,7 +192,7 @@ private fun now(t: Topic, store: Store, appLock: Boolean): String? {
 
 @Composable
 fun SettingsScreen(
-    store: Store, appLock: Boolean, onOpen: (Ask) -> Unit, onRules: () -> Unit, onAppLock: (Boolean) -> Unit, /** Shows the code of the locked recordings, to whoever can open them. */ onCode: () -> Unit, onSave: () -> Unit, onLoad: () -> Unit, onResize: () -> Unit,
+    store: Store, appLock: Boolean, onOpen: (Ask) -> Unit, onRules: () -> Unit, onAppLock: (Boolean) -> Unit, /** Shows the code of the locked recordings, to whoever can open them. */ onCode: () -> Unit, onSave: () -> Unit, onLoad: () -> Unit, onResize: () -> Unit, onTransfer: () -> Unit,
     /** The pages that are also windows elsewhere. */ page: @Composable (Topic) -> Unit, onBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -207,6 +207,10 @@ fun SettingsScreen(
     var kind by rememberSaveable { mutableStateOf<String?>(null) }
     var export by remember { mutableStateOf(ExportChoice.get(ctx)) }
     val sought = remember { mutableStateOf<String?>(null) }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    if (naming) TextDialog(stringResource(R.string.kind_new), "", stringResource(R.string.kind_name), { naming = false }) { name ->
+        if (ctx.kept { store.addKind(name)?.let { kind = it } }) Unit
+    }
     fun open(t: Topic, of: String? = null, row: String? = null) {
         if (t == Topic.RULES) return onRules()
         topic = t
@@ -232,7 +236,7 @@ fun SettingsScreen(
             val text = about?.let { stringResource(it) }
             val more = why?.let { stringResource(it) }
             add(Setting(topic, stringResource(block), name, "${text.orEmpty()} ${more.orEmpty()}") {
-                Flip(name, text, on, onChange = onChange)
+                Flip(name, null, on, onChange = onChange)
                 if (more != null) Why(more)
             })
         }
@@ -241,17 +245,19 @@ fun SettingsScreen(
         fun go(topic: Topic, block: Int?, icon: Int, title: Int, about: Int, acts: Boolean = false, onClick: () -> Unit) {
             val name = stringResource(title)
             val text = stringResource(about)
-            add(Setting(topic, block?.let { stringResource(it) }, name, text) { Cell(name, text, icon = icon, acts = acts, onClick = onClick) })
+            add(Setting(topic, block?.let { stringResource(it) }, name, text) { Cell(name, icon = icon, acts = acts, onClick = onClick) })
         }
 
         val kinds = stringResource(R.string.sound_kinds)
-        for (p in Profile.all) {
+        for (p in store.kinds()) {
             val name = res.profileName(p.id)
             // Read again after the page of one kind was closed.
             val now = remember(kind) { store.profile(p.id) }
             add(Setting(Topic.SOUND, kinds, name, "") { Cell(name, shortly(now)) { kind = p.id } })
             for ((title, words) in kindRows(now)) add(Setting(Topic.SOUND, name, title, words, p.id))
         }
+        val made = stringResource(R.string.kind_new)
+        add(Setting(Topic.SOUND, kinds, made, "") { Cell(made, acts = true) { naming = true } })
         flip(Topic.SOUND, R.string.sound_headset, R.string.set_headset, R.string.headset_short, headset, R.string.set_headset_about) { store.headset = it; headset = it }
 
         val files = stringResource(R.string.topic_export)
@@ -275,19 +281,22 @@ fun SettingsScreen(
 
         for (title in BACKUP_ROWS) add(Setting(Topic.BACKUP, null, stringResource(title), stringResource(R.string.backup)))
         for ((title, more) in copyRows()) add(Setting(Topic.BACKUP, null, title, more))
+        go(Topic.BACKUP, null, D.drawable.ic_computer, R.string.transfer_title, R.string.transfer_keep, onClick = onTransfer)
         go(Topic.BACKUP, R.string.move_phone, D.drawable.ic_share, R.string.set_save, R.string.move_save, acts = true, onSave)
         val load = stringResource(R.string.set_load)
         val loads = stringResource(R.string.move_load)
         val moves = stringResource(R.string.set_save_about) + "\n\n" + stringResource(R.string.set_load_about)
         add(Setting(Topic.BACKUP, stringResource(R.string.move_phone), load, "$loads $moves") {
-            Cell(load, loads, icon = D.drawable.ic_import, acts = true, onClick = onLoad)
+            Cell(load, icon = D.drawable.ic_import, acts = true, onClick = onLoad)
             Why(moves, stringResource(R.string.move_what), apart = true)
         })
 
         flip(Topic.PRIVACY, R.string.lock_block, R.string.set_app_lock, R.string.app_lock_short, appLock, R.string.set_app_lock_about, onAppLock)
         val code = remember(topic) { Keys.state }
         if (code == Keys.State.READY) go(Topic.PRIVACY, R.string.lock_recordings, D.drawable.ic_lock, R.string.code_show, R.string.code_show_about, onClick = onCode)
-        go(Topic.PRIVACY, R.string.lock_recordings, D.drawable.ic_lock, R.string.lock_code_have, if (code == Keys.State.LOST) R.string.lock_code_lost else R.string.lock_code_have_about) { onOpen(Ask.HaveCode) }
+        go(Topic.PRIVACY, R.string.lock_recordings, D.drawable.ic_lock, R.string.lock_code_have, R.string.lock_code_have_about) { onOpen(Ask.HaveCode) }
+        // A lost key is not something to find out by opening a window.
+        if (code == Keys.State.LOST) add(Setting(Topic.PRIVACY, stringResource(R.string.lock_recordings), stringResource(R.string.lock_code_lost), "") { Note(stringResource(R.string.lock_code_lost), Hed.colors.mark) })
         go(Topic.PRIVACY, R.string.left_phone, D.drawable.ic_share, R.string.sent, R.string.topic_sent_about) { onOpen(Ask.Sent) }
 
         pick(Topic.LOOK, R.string.look_screen, R.string.set_night, NIGHTS, look.night) { set(look.copy(night = it)) }
@@ -354,7 +363,7 @@ fun SettingsScreen(
                 // The page of one kind begins at its top, and behind it the list of kinds stays where it was.
                 key(here, which) {
                     Column(column.verticalScroll(if (which != null) rememberScrollState() else scroll).padding(bottom = 32.dp)) {
-                        if (which != null) KindSound(which, store) else {
+                        if (which != null) KindSound(which, store) { kind = it } else {
                             page(here)
                             if (here == Topic.BACKUP) page(Topic.COPIES)
                             all.filter { it.topic == here && it.draw != null }.groupBy { it.block }.forEach { (title, of) -> key(title) { Block(title) { of.forEach { key(it.title) { it.draw?.invoke() } } } } }

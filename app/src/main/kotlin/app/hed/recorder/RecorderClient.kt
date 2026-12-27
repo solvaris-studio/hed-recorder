@@ -91,6 +91,7 @@ class RecorderClient(private val ctx: Context) {
     fun pause() = call { pause() }
     fun resume() = call { resume() }
     fun stop() = call { stop() }
+    fun discard() = call { discard() }
     /** Returns the frame of the marker, for a note on it. Null: nothing is recorded now. */
     fun mark(backMs: Long): Long? = call { mark(backMs, null) }?.takeIf { it >= 0 }
     /** This moment, for a note that is written in a while. */

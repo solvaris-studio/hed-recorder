@@ -232,7 +232,7 @@ fun Backup(onOpen: (Ask) -> Unit, onPickRestore: () -> Unit, onClose: () -> Unit
             for (s in all.orEmpty().filter { it.place.kind != Destination.HOME || it.place.settings[PRINT] == paired?.print }) Cell(stringResource(R.string.backup_from, ctx.nameOf(s)), icon = placeIcon(s.place.kind)) {
                 if (s.place.kind == Destination.DRIVE) choose(Sort.DRIVE, true) else b.source(s.place.id)?.let { onOpen(Ask.Restore(Bringing.address(it))) }
             }
-            Cell(stringResource(R.string.backup_from_any), stringResource(R.string.backup_from_any_about), icon = D.drawable.ic_restore) { choosing = true }
+            Cell(stringResource(R.string.backup_from_any), icon = D.drawable.ic_restore) { choosing = true }
         }
     }
 

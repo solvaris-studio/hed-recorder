@@ -19,7 +19,6 @@
     <string name="backup_bring">Восстановить записи</string>
     <string name="backup_from">Откуда: ⁨%1$s⁩</string>
     <string name="backup_from_any">Выбрать, откуда восстановить</string>
-    <string name="backup_from_any_about">Домашний компьютер, папка или сервис, где есть резервная копия. Можно и при выключенном копировании.</string>
     <string name="add_home">Домашний компьютер</string>
     <string name="add_home_about">Для компьютера, который всегда включён. Файлы не покидают ваш дом.</string>
     <string name="add_folder">Папка или карта памяти</string>

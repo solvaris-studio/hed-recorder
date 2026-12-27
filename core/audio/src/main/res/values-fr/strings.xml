@@ -46,4 +46,5 @@
     <string name="hed_standing">Prêt pour vos règles</string>
     <string name="hed_standing_lost">Les règles demanderont un appui</string>
     <string name="hed_standing_lost_text">L’attente en arrière-plan a pris fin. Tant que l’application n’est pas rouverte, une règle qui lance un enregistrement affiche une notification et attend un appui.</string>
+    <string name="hed_discard">Annuler</string>
 </resources>

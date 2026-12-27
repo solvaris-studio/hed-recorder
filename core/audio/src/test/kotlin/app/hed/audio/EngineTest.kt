@@ -74,6 +74,23 @@ class EngineTest {
         return n.toLong()
     }
 
+    @Test fun `an encoder that fails leaves no half file and the sound stays`() {
+        for (error in listOf(IllegalStateException(), IllegalArgumentException())) {
+            val t = target()
+            record(t, 1)
+            val failing = object : Encoder {
+                override fun encode(pcm: Pcm, frames: Long, profile: Profile, out: File) {
+                    out.writeBytes(ByteArray(8))
+                    throw error
+                }
+                override fun verify(file: File, frames: Long, profile: Profile) = frames
+            }
+            assertTrue(Finalizer({ failing }).run(t, recovered = false) is Finalizer.Result.Failed)
+            assertFalse(File(t.dir, "audio.part").exists())
+            assertTrue(t.segments().isNotEmpty())
+        }
+    }
+
     @Test fun `long recording crosses segments and comes back exactly`() {
         val t = target()
         val (r, e) = record(t, 95)

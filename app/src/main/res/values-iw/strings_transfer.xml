@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">העברה למחשב וממנו</string>
+    <string name="transfer_title">העברה למחשב</string>
     <string name="transfer_open">במחשב שמחובר לאותה רשת Wi-Fi, מקלידים בדפדפן את כל הכתובת הזאת:</string>
     <string name="transfer_warning">הדפדפן יזהיר שהחיבור לא פרטי, כי הטלפון יצר לעצמו תעודה. משווים את טביעת האצבע שלה, ואז ממשיכים.</string>
     <string name="transfer_print">טביעת האצבע של התעודה</string>

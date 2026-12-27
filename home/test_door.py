@@ -107,6 +107,15 @@ class Door(unittest.TestCase):
             self.addCleanup(Handler.uploads.release)
         self.assertEqual(self.ask("POST /transcribe", bytes(8 << 20)), 503)
 
+    def test_every_no_reaches_a_phone_that_is_still_sending(self):
+        sound = bytes(8 << 20)
+        with mock.patch.object(hed_home.time, "sleep"):
+            self.assertEqual(self.ask("POST /transcribe", sound, token="bad"), 401)
+            self.assertEqual(self.ask("PUT /shelf/a/b", sound, token="bad"), 401)
+        self.assertEqual(self.ask("PUT /shelf/a/b", sound), 503)  # no backup folder
+        self.assertEqual(self.ask("PUT /elsewhere", sound), 400)
+        self.assertEqual(self.ask("POST /think", sound), 400)  # nothing that thinks
+
     def test_silent_guests_do_not_fill_the_house(self):
         quiet = [socket.create_connection(self.server.server_address, 5) for _ in range(GUESTS)]
         self.addCleanup(lambda: [q.close() for q in quiet])

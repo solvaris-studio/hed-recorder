@@ -116,6 +116,10 @@ interface RecordingDao {
     @Query("SELECT todo.* FROM todo JOIN recording ON recording.id = todo.recording WHERE recording.deletedAt = 0 ORDER BY recording.startedAt DESC, todo.no")
     fun todos(): Flow<List<Todo>>
 
+    /** Of a locked one the index keeps no place. */
+    @Query("UPDATE recording SET positionMs = :ms WHERE id = :id AND NOT locked")
+    suspend fun putPosition(id: String, ms: Long)
+
     @Upsert
     suspend fun putRecordings(rows: List<Recording>)
 
@@ -370,7 +374,8 @@ class Library private constructor(private val ctx: Context) {
             val d = store.dir(id)
             if (d.isFinished) {
                 d.writePosition(ms)
-                put(listOf(d))
+                // The whole folder is read again only for a locked one that is open now, whose line is kept in memory.
+                if (d.id in seen.value) put(listOf(d)) else dao.putPosition(id, ms)
             }
         }
     }

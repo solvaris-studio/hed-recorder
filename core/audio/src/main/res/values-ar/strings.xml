@@ -46,4 +46,5 @@
     <string name="hed_standing">جاهز لقواعدك</string>
     <string name="hed_standing_lost">ستطلب القواعد نقرة</string>
     <string name="hed_standing_lost_text">انتهى الانتظار في الخلفية. إلى أن يُفتح التطبيق من جديد، تعرض القاعدة التي تبدأ تسجيلًا إشعارًا وتنتظر نقرة.</string>
+    <string name="hed_discard">إلغاء</string>
 </resources>

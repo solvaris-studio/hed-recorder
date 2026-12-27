@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">Transferir com um computador</string>
+    <string name="transfer_title">Transferência para o PC</string>
     <string name="transfer_open">Em um computador na mesma rede Wi‑Fi, digite este endereço inteiro em um navegador:</string>
     <string name="transfer_warning">O navegador vai dizer que a conexão não é particular, porque o celular criou o próprio certificado. Compare a impressão digital e depois continue.</string>
     <string name="transfer_print">Impressão digital do certificado</string>

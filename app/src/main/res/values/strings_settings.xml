@@ -4,11 +4,11 @@
     <string name="group_text">Text and automation</string>
     <string name="group_keep">Safekeeping and privacy</string>
     <string name="group_app">The app</string>
-    <string name="page_sound">Kinds of recording and quality</string>
-    <string name="page_export">Export and file names</string>
-    <string name="page_text">Transcription and summary</string>
+    <string name="page_sound">Recording kinds</string>
+    <string name="page_export">Export</string>
+    <string name="page_text">Transcription</string>
     <string name="page_backup">Backup and restore</string>
-    <string name="page_look">Appearance and list</string>
+    <string name="page_look">Appearance</string>
     <string name="what_means">What this means</string>
 
     <!-- What is chosen now, in one short line under the name of a page -->
@@ -36,7 +36,7 @@
     <string name="sound_headset">Headphones</string>
     <string name="headset_short">Pressing their button twice adds a marker</string>
     <string name="export_when">The recording itself does not change</string>
-    <string name="names_parts">What the name says</string>
+    <string name="names_parts">File name</string>
 
     <string name="speech_model">Transcription model</string>
     <string name="speech_absent">Not installed</string>
@@ -50,8 +50,8 @@
     <string name="home_leave_about">The phone will transcribe, and summaries will not be written. Backup to this computer will stop, and what is already there stays. To connect again, scan a new code on the computer.</string>
     <string name="voices_short">When you name a speaker, next time the phone asks whether it is them. Turning it off deletes what was learned.</string>
 
-    <string name="copies_place">Where the copy is kept</string>
-    <string name="move_phone">Moving to another phone</string>
+    <string name="copies_place">Copy location</string>
+    <string name="move_phone">New phone</string>
     <string name="move_save">No recordings and no keys</string>
     <string name="move_load">Replaces the settings here</string>
     <string name="move_what">What is in the file, and what loading does</string>
@@ -59,11 +59,17 @@
     <string name="lock_block">Lock</string>
     <string name="app_lock_short">Opens with the phone\'s fingerprint or code</string>
     <string name="lock_recordings">Locked recordings</string>
-    <string name="code_show">Show the recovery code</string>
+    <string name="code_show">Recovery code</string>
     <string name="code_show_about">After your fingerprint or the phone\'s code</string>
-    <string name="left_phone">What left the phone</string>
+    <string name="left_phone">Sent</string>
 
     <string name="look_screen">Screen</string>
     <string name="about_project">The project</string>
-    <string name="about_law">When a conversation may be recorded</string>
+    <string name="about_law">Recording law</string>
+    <string name="kind_new">New kind of recording</string>
+    <string name="kind_name">Name</string>
+    <string name="kind_delete">Delete this kind</string>
+    <string name="kind_delete_title">Delete “%1$s”?</string>
+    <string name="kind_delete_text">Recordings made with it stay, with its name.</string>
+    <string name="about_mine">A kind you made. Its sound is set in the settings.</string>
 </resources>

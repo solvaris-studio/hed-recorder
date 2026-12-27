@@ -109,6 +109,7 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
                 <action android:name="app.hed.STATE_CHANGED" />
                 <action android:name="app.hed.STANDING_OFF" />
+                <action android:name="app.hed.REFUSED" />
             </intent-filter>
         </receiver>
         <!-- Wakes the rules when a Bluetooth device comes or goes. Bluetooth is not the system, so its broadcasts reach only an exported receiver. Both actions are protected, so no other app can send them. -->

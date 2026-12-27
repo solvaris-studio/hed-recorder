@@ -4,11 +4,11 @@
     <string name="group_text">טקסט ואוטומציה</string>
     <string name="group_keep">שמירה ופרטיות</string>
     <string name="group_app">האפליקציה</string>
-    <string name="page_sound">סוגי הקלטה ואיכות</string>
-    <string name="page_export">ייצוא ושמות קבצים</string>
-    <string name="page_text">תמלול ותקציר</string>
+    <string name="page_sound">סוגי הקלטה</string>
+    <string name="page_export">ייצוא</string>
+    <string name="page_text">תמלול</string>
     <string name="page_backup">גיבוי ושחזור</string>
-    <string name="page_look">מראה ורשימה</string>
+    <string name="page_look">מראה</string>
     <string name="what_means">מה זה אומר</string>
 
     <!-- What is chosen now, in one short line under the name of a page -->
@@ -37,7 +37,7 @@
     <string name="sound_headset">אוזניות</string>
     <string name="headset_short">לחיצה כפולה על הכפתור שלהן מוסיפה סימניה</string>
     <string name="export_when">ההקלטה עצמה לא משתנה</string>
-    <string name="names_parts">מה כתוב בשם</string>
+    <string name="names_parts">שם הקובץ</string>
 
     <string name="speech_model">דגם התמלול</string>
     <string name="speech_absent">לא הותקן</string>
@@ -51,8 +51,8 @@
     <string name="home_leave_about">התמלול ייעשה בטלפון, ותקצירים לא ייכתבו. גיבוי למחשב הזה ייפסק, ומה שכבר שם נשאר. כדי להתחבר שוב צריך לסרוק קוד חדש במחשב.</string>
     <string name="voices_short">כשנותנים לדובר שם, בפעם הבאה הטלפון שואל אם זה הוא. כיבוי מוחק את מה שנלמד.</string>
 
-    <string name="copies_place">איפה נשמר העותק</string>
-    <string name="move_phone">מעבר לטלפון אחר</string>
+    <string name="copies_place">מיקום העותק</string>
+    <string name="move_phone">טלפון חדש</string>
     <string name="move_save">בלי הקלטות ובלי מפתחות</string>
     <string name="move_load">מחליפה את ההגדרות שכאן</string>
     <string name="move_what">מה יש בקובץ, ומה קורה בטעינה</string>
@@ -60,11 +60,17 @@
     <string name="lock_block">נעילה</string>
     <string name="app_lock_short">נפתחת עם טביעת האצבע או הקוד של הטלפון</string>
     <string name="lock_recordings">הקלטות נעולות</string>
-    <string name="code_show">הצגת קוד השחזור</string>
+    <string name="code_show">קוד שחזור</string>
     <string name="code_show_about">אחרי טביעת אצבע או הקוד של הטלפון</string>
-    <string name="left_phone">מה יצא מהטלפון</string>
+    <string name="left_phone">שליחות</string>
 
     <string name="look_screen">מסך</string>
     <string name="about_project">הפרויקט</string>
-    <string name="about_law">מתי מותר להקליט שיחה</string>
+    <string name="about_law">חוקיות ההקלטה</string>
+    <string name="kind_new">סוג הקלטה חדש</string>
+    <string name="kind_name">שם</string>
+    <string name="kind_delete">מחיקת הסוג</string>
+    <string name="kind_delete_title">למחוק את ״%1$s״?</string>
+    <string name="kind_delete_text">הקלטות שנעשו איתו נשארות, עם השם שלו.</string>
+    <string name="about_mine">סוג שיצרתם. את הצליל שלו קובעים בהגדרות.</string>
 </resources>

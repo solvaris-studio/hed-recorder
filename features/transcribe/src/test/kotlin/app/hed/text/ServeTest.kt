@@ -493,6 +493,20 @@ class ServeTest {
         assertEquals("added", first.get(10, TimeUnit.SECONDS).text)
     }
 
+    @Test fun `whoever asks for a turn is told whether the phone is busy, and only with the cookie`() {
+        val s = start()
+        assertEquals(403, s.get("/turn").code)
+        val cookie = s.cookie()
+        assertEquals("free", s.get("/turn", cookie).text)
+        val hold = holdTaking()
+        val first = s.upload(cookie, "one".toByteArray(), "a")
+        assertTrue(shelf.onTake.await(10, TimeUnit.SECONDS))
+        assertEquals("busy", s.get("/turn", cookie).text)
+        hold.countDown()
+        assertEquals("added", first.get(10, TimeUnit.SECONDS).text)
+        waitFor { s.get("/turn", cookie).text == "free" }
+    }
+
     @Test fun `the file after one whose sender went silent gets in when that one is cut off`() {
         val s = start()
         val cookie = s.cookie()

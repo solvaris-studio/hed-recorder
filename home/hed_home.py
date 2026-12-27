@@ -277,13 +277,21 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:  # the phone left, or said nothing for too long
             pass
 
+    def size(self) -> int:
+        """How much is coming, or -1 when that is not said in numbers."""
+        try:
+            return int(self.headers.get("Content-Length", "0") or 0)
+        except ValueError:
+            return -1
+
     def token(self) -> str:
         kind, _, token = self.headers.get("Authorization", "").partition(" ")
         return token if kind == "Bearer" else ""
 
     def refuse(self):
         time.sleep(1)
-        self.answer(401, {"error": "not paired"})
+        # A stranger that goes on sending is cut off by the timer of the server.
+        self.no(401, "not paired", self.size())
 
     def welcome(self) -> bool:
         if self.phones.allows(self.token()):
@@ -327,14 +335,11 @@ class Handler(BaseHTTPRequestHandler):
     def keep(self):
         """The backup. What is inside the files is not known here."""
         path, _, ask = self.path.partition("?")
-        try:
-            size = int(self.headers.get("Content-Length", "0") or 0)
-        except ValueError:
-            size = -1
+        size = self.size()
         if not path.startswith("/shelf") or not 0 <= size <= Shelf.MOST:
-            return self.answer(400, {"error": "bad request"})
+            return self.no(400, "bad request", size)
         if not self.shelf:
-            return self.answer(503, {"error": "no backup folder"})
+            return self.no(503, "no backup folder", size)
         try:
             code, body = self.shelf.serve(self.command, path[6:].strip("/").split("/") if path[6:].strip("/") else [], ask == "sha",
                                           self.rfile.read(size) if size else b"", self.headers.get("X-Sha", ""))
@@ -353,12 +358,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.welcome():
             return
-        size = int(self.headers.get("Content-Length", "0") or 0)
+        size = self.size()
         if self.path == "/transcribe" and 0 < size <= MOST:
             return self.transcribe(size)
         if self.path == "/think" and self.thinker and 0 < size <= MOST_TEXT:
             return self.think(size)
-        self.answer(400, {"error": "bad request"})
+        self.no(400, "bad request", size)
 
     def transcribe(self, size: int):
         terms = base64.b64decode(self.headers.get("X-Terms", ""), validate=False).decode("utf-8", "replace")[:400]

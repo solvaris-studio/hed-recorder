@@ -19,7 +19,6 @@
     <string name="backup_bring">Restaurar grabaciones</string>
     <string name="backup_from">Desde &#x2068;%1$s&#x2069;</string>
     <string name="backup_from_any">Elegir de dónde restaurar</string>
-    <string name="backup_from_any_about">El ordenador de casa, una carpeta o un servicio que tenga la copia de seguridad. También cuando la copia está desactivada.</string>
 
     <string name="add_home">El ordenador de casa</string>
     <string name="add_home_about">Para un ordenador que está siempre encendido. Los archivos no salen de tu casa.</string>

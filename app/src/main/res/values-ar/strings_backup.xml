@@ -21,7 +21,6 @@
     <string name="backup_bring">استعادة التسجيلات</string>
     <string name="backup_from">من ⁨%1$s⁩</string>
     <string name="backup_from_any">اختيار مصدر الاستعادة</string>
-    <string name="backup_from_any_about">حاسوب المنزل أو مجلد أو خدمة تحوي النسخة الاحتياطية. وأيضًا حين يكون النسخ الاحتياطي متوقفًا.</string>
     <string name="add_home">حاسوب المنزل</string>
     <string name="add_home_about">لحاسوب يبقى قيد التشغيل. الملفات لا تغادر منزلك أبدًا.</string>
     <string name="add_folder">مجلد أو بطاقة ذاكرة</string>

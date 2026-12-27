@@ -45,4 +45,5 @@
     <string name="hed_standing">Ready for your rules</string>
     <string name="hed_standing_lost">Rules will ask for a tap</string>
     <string name="hed_standing_lost_text">The waiting in the background ended. Until the app is opened again, a rule that starts a recording shows a notification and waits for a tap.</string>
+    <string name="hed_discard">Cancel</string>
 </resources>

@@ -21,6 +21,23 @@ internal class Busy {
     fun saves(recording: String?) = ids.count { it != recording }
 }
 
+/** What becomes of a start that came while there is a recorder. */
+internal enum class Again {
+    /** It starts once the one that is closing has ended. */
+    LATER,
+    /** A rule gets no recording, and has to hear it. */
+    BUSY,
+    /** A second tap, or the same rule once more. */
+    NOTHING,
+}
+
+/** [closing]: the recorder was told to stop. [queued]: a start waits for it already, asked by [queuedBy]. */
+internal fun startWhile(closing: Boolean, by: String?, runningBy: String?, queued: Boolean, queuedBy: String?) = when {
+    closing && !queued -> Again.LATER
+    by == null || by == (if (closing) queuedBy else runningBy) -> Again.NOTHING
+    else -> Again.BUSY
+}
+
 /** A recording that could not be made into a file stays as it is on the disk, and is tried again. */
 internal fun waits(r: Finalizer.Result) = r is Finalizer.Result.NoSpace || r is Finalizer.Result.Failed
 

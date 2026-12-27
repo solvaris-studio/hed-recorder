@@ -10,10 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -24,6 +26,9 @@ import app.hed.audio.FileChoice
 import app.hed.audio.Input
 import app.hed.audio.Profile
 import app.hed.audio.Store
+import app.hed.rules.Do
+import app.hed.data.SmartFolders
+import app.hed.audio.profileName
 import app.hed.design.Hed
 import app.hed.design.R as D
 
@@ -117,7 +122,7 @@ private fun OnlyRate(rows: Boolean) {
 
 /** How one kind of recording is recorded. A recording that already runs goes on the way it began. */
 @Composable
-fun KindSound(id: String, store: Store) {
+fun KindSound(id: String, store: Store, /** It has another id now, or none. */ onMoved: (String?) -> Unit) {
     val ctx = LocalContext.current
     var p by remember(id) { mutableStateOf(store.profile(id)) }
     fun set(next: Profile) {
@@ -141,7 +146,37 @@ fun KindSound(id: String, store: Store) {
         ) { set(p.copy(input = it)) }
     }
     Note(stringResource(R.string.sound_kind_about))
-    if (p != Profile.byId(id)) Block { Cell(stringResource(R.string.sound_reset), icon = D.drawable.ic_restore, acts = true) { set(Profile.byId(id)) } }
+    var shown by remember(id) { mutableStateOf(store.isShown(id)) }
+    Block { Flip(stringResource(R.string.kind_show), null, shown) { on -> ctx.kept { if (store.show(id, on)) shown = on } } }
+    if (id.startsWith(Profile.MINE)) {
+        var naming by rememberSaveable { mutableStateOf(false) }
+        Block { Cell(stringResource(R.string.kind_rename), icon = D.drawable.ic_edit, acts = true) { naming = true } }
+        Note(stringResource(R.string.kind_rename_about))
+        if (naming) TextDialog(stringResource(R.string.kind_rename), id.removePrefix(Profile.MINE), stringResource(R.string.kind_name), { naming = false }) { name ->
+            ctx.kept { store.renameKind(id, name)?.let { new -> follow(ctx, id, new); onMoved(new) } }
+        }
+    }
+    if (id.startsWith(Profile.MINE)) {
+        var asking by rememberSaveable { mutableStateOf(false) }
+        Block { Cell(stringResource(R.string.kind_delete), icon = D.drawable.ic_trash, acts = true) { asking = true } }
+        if (asking) Sure(stringResource(R.string.kind_delete_title, LocalResources.current.profileName(id)), stringResource(R.string.kind_delete_text), stringResource(R.string.kind_delete), { asking = false }) {
+            if (ctx.kept { store.removeKind(id) }) onMoved(null)
+        }
+    } else if (p != Profile.byId(id)) Block { Cell(stringResource(R.string.sound_reset), icon = D.drawable.ic_restore, acts = true) { set(Profile.byId(id)) } }
+}
+
+/** Rules and smart folders that ask for a kind go on asking for it under its new id. */
+private fun follow(ctx: Context, old: String, new: String) {
+    val rules = Automation.rules(ctx)
+    for (r in rules.all()) {
+        val next = r.copy(
+            only = if (r.only.profile == old) r.only.copy(profile = new) else r.only,
+            steps = r.steps.map { if ((it.what == Do.START || it.what == Do.PREPARE) && it.text == old) it.copy(text = new) else it },
+        )
+        if (next != r) rules.save(next)
+    }
+    val smart = SmartFolders.of(ctx.filesDir)
+    for (f in smart.all.value) if (old in f.profiles) smart.save(f.copy(profiles = f.profiles.map { if (it == old) new else it }))
 }
 
 /** What a search finds on the page of one kind: the names of its rows, and more words for each. */

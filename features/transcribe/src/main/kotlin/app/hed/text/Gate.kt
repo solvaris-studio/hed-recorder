@@ -195,7 +195,9 @@ class Gate(private val ctx: Context) {
         val p = home ?: throw Away()
         if (!nearby()) throw NotAllowed()
         var open: HttpsURLConnection? = null
-        val stop = whenever(cancelled) { open?.disconnect() }
+        // A write to a computer that stopped taking has no time limit of its own.
+        val stall = Stall(STILL)
+        val stop = whenever({ cancelled() || stall.stuck() }) { open?.disconnect() }
         try {
             val c = connect(p, path) {
                 open = it
@@ -215,12 +217,14 @@ class Gate(private val ctx: Context) {
                     while (true) {
                         val n = here { i.read(b) }
                         if (n < 0) break
-                        o.write(b, 0, n)
+                        stall.during { o.write(b, 0, n) }
                         done += n
                         sending(done.toFloat() / size)
                     }
+                    stall.begin() // closing sends what is left
                 }
             }
+            stall.end()
             answer(c)
             c.inputStream.bufferedReader().useLines { lines -> lines.filter { it.isNotBlank() }.forEach {
                     if (cancelled()) throw CancellationException() // the computer says something every five seconds, in case closing did not reach it
@@ -507,6 +511,7 @@ class Gate(private val ctx: Context) {
         private const val KEY = "home"
         private const val SERVE = "transfer"
         private const val PORT = 8765
+        private const val STILL = 60_000L
         private val lock = Any()
 
         /** A whole https address, with no name and password in it. Null for anything else. */
@@ -553,6 +558,19 @@ class Gate(private val ctx: Context) {
         /** Addresses that exist only inside a home or an office. Nothing on the internet has one. */
         fun atHome(a: InetAddress): Boolean = a is Inet4Address && a.isSiteLocalAddress || a.address.size == 16 && a.address[0].toInt() and 0xfe == 0xfc
     }
+}
+
+/** Tells when one write has waited longer than [limit] milliseconds to be taken. What happens between writes does not count. */
+internal class Stall(private val limit: Long, private val clock: () -> Long = System::nanoTime) {
+    @Volatile private var since: Long? = null
+    fun begin() { since = clock() }
+    fun end() { since = null }
+    fun during(write: () -> Unit) {
+        begin()
+        write()
+        end()
+    }
+    fun stuck() = since?.let { clock() - it > limit * 1_000_000 } == true
 }
 
 /** Runs [then] from the moment [asked] turns true, and again until the result is called: what has to stop may not have begun yet. */

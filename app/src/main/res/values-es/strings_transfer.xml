@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">Transferir con un ordenador</string>
+    <string name="transfer_title">Transferencia al PC</string>
     <string name="transfer_open">En un ordenador conectado a la misma red Wi‑Fi, escribe esta dirección completa en un navegador:</string>
     <string name="transfer_warning">El navegador dirá que la conexión no es privada, porque el teléfono creó su propio certificado. Compara la huella y después continúa.</string>
     <string name="transfer_print">Huella del certificado</string>

@@ -87,6 +87,8 @@ class MainActivity : ComponentActivity() {
     private var over by mutableStateOf<Over?>(null)
     private var rules by mutableStateOf(false)
     private var settings by mutableStateOf(false)
+    /** The transfer screen was opened from the settings, and back returns there. */
+    private var fromSettings by mutableStateOf(false)
     private var appLock by mutableStateOf(false)
     /** Came in while the app was locked. */
     private var later = ArrayList<Intent>()
@@ -310,7 +312,7 @@ class MainActivity : ComponentActivity() {
                             BackHandler { settings = false }
                             places.SaveableStateProvider("settings") { SettingsScreen(
                                 library.store, appLock, { found = null; actions.dialog = it }, { rules = true }, ::lockApp, { Guard.ask(this@MainActivity, getString(R.string.lock_code)) { actions.dialog = Keys.code()?.let { Ask.LockCode(emptyList(), it) } } },
-                                { saveSettings.launch(getString(R.string.set_file)) }, { loadSettings.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, ::recreate,
+                                { saveSettings.launch(getString(R.string.set_file)) }, { loadSettings.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, ::recreate, { settings = false; fromSettings = true; page = Tab.LIST; over = Over.TRANSFER },
                                 page = { topic ->
                                     if (topic == Topic.COPIES) DisposableEffect(Unit) { onDispose { found = null } }
                                     // Whatever a window changed is read again when it closes.
@@ -325,14 +327,17 @@ class MainActivity : ComponentActivity() {
                                 },
                             ) { settings = false } }
                         }
-                        rules -> RulesScreen(all.orEmpty(), hidden, { to ->
-                            if (!active) {
-                                searched = null
-                                tab = 0
-                                playback.open(to, titleOf(to), play = false, null)
-                                opened = to.id
-                            }
-                        }) { rules = false }
+                        // A rule that is half built, and the journal, stay through the lock and the recording screen.
+                        rules -> places.SaveableStateProvider("rules") {
+                            RulesScreen(all.orEmpty(), hidden, { to ->
+                                if (!active) {
+                                    searched = null
+                                    tab = 0
+                                    playback.open(to, titleOf(to), play = false, null)
+                                    opened = to.id
+                                }
+                            }) { rules = false }
+                        }
                         over == Over.FOLDERS -> {
                             BackHandler { over = null }
                             // A smart folder that is half filled in stays through the lock and the recording screen.
@@ -359,8 +364,9 @@ class MainActivity : ComponentActivity() {
                             TrashScreen(all.orEmpty(), every.orEmpty().count { it.id in hidden && it.deletedAt > 0 }, actions, { unlockThen { } }) { over = null }
                         }
                         over == Over.TRANSFER -> {
-                            BackHandler { over = null }
-                            TransferScreen { over = null }
+                            val leave = { over = null; if (fromSettings) { fromSettings = false; settings = true } }
+                            BackHandler(onBack = leave)
+                            TransferScreen(leave)
                         }
                         else -> {
                             val open = { it: Recording, query: String?, at: Long? ->
@@ -374,7 +380,7 @@ class MainActivity : ComponentActivity() {
                             BackHandler(page != Tab.RECORD) { page = Tab.RECORD }
                             Home(page, { if (it == Tab.RECORD && active) minimized = false else page = it }, below = {
                                 if (active) { if (page != Tab.RECORD) Running(s) { minimized = false } } else {
-                                    all?.find { it.id == state.saved && it.deletedAt == 0L }?.let { Saved(it, actions, { open(it, null, null) }) { state.saved = null } }
+                                    all?.find { it.id == state.saved }?.let { if (it.deletedAt > 0) Discarded(it, actions) { state.saved = null } else Saved(it, actions, { open(it, null, null) }) { state.saved = null } }
                                     if (playback.id != null) all?.find { it.id == playback.id }.let { now -> NowPlaying(playback, now?.let(::titleOf) ?: playback.title) { now?.let { open(it, null, null) } } }
                                     if (s.phase == Phase.READY) Listening(s, client::unlisten)
                                     if (s.phase == Phase.SAVING && page == Tab.RECORD) Saving()
@@ -418,7 +424,8 @@ class MainActivity : ComponentActivity() {
                     val job by Jobs.now.collectAsStateWithLifecycle()
                     job?.let { JobWindow(it) }
                     val outcomes by Jobs.outcomes.collectAsStateWithLifecycle()
-                    LaunchedEffect(settings) { if (!settings) places.removeState("settings") }
+                    LaunchedEffect(settings, fromSettings) { if (!settings && !fromSettings) places.removeState("settings") }
+                    LaunchedEffect(rules) { if (!rules) places.removeState("rules") }
                     LaunchedEffect(over) { if (over != Over.FOLDERS) places.removeState("folders") }
                     LaunchedEffect(outcomes) { outcomes.firstOrNull()?.let { Jobs.shown(it); show(it) } }
                     val ready by Texts.ready.collectAsStateWithLifecycle()
@@ -503,6 +510,8 @@ class MainActivity : ComponentActivity() {
             if (with == null) actions.notice = getString(R.string.home_bad_code)
             return
         }
+        // Opened again from the recent apps, Android delivers the share once more, and it was taken in already.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val uris = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
             Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
@@ -744,7 +753,7 @@ class MainActivity : ComponentActivity() {
         // Only the test hook of the debug and bench builds sets this.
         if (Transfer.show) {
             Transfer.show = false
-            opened = null; asking = null; settings = false; rules = false; page = Tab.LIST; over = Over.TRANSFER
+            opened = null; asking = null; settings = false; fromSettings = false; rules = false; page = Tab.LIST; over = Over.TRANSFER
         }
     }
 

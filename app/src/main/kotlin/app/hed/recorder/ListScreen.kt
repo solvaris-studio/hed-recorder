@@ -352,7 +352,6 @@ private fun TopBar(live: Boolean, state: LibraryState, onOrder: () -> Unit, onIm
                 if (live) Entry(D.drawable.ic_search, R.string.ask_all, onAsk)
                 if (live) Entry(D.drawable.ic_folder, R.string.folders_tags) { onGo(Over.FOLDERS) }
                 Entry(D.drawable.ic_import, R.string.import_files, onImport)
-                Entry(D.drawable.ic_computer, R.string.transfer_title) { onGo(Over.TRANSFER) }
                 Entry(D.drawable.ic_storage, R.string.storage) { onGo(Over.STORAGE) }
                 Entry(D.drawable.ic_trash, R.string.trash) { onGo(Over.TRASH) }
             }

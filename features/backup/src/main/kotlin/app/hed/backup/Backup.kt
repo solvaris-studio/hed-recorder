@@ -263,7 +263,8 @@ class Backup(private val recordings: File, private val memory: File, private val
             val body = settings.toString().toByteArray()
             val name = "$SETTINGS-${vault.mark("content ${Vault.sha(body)}", 24)}"
             if (name !in l.names) {
-                val what = vault.seal(name, zip(body))
+                // The time is not part of the name, so the same settings are not sent again.
+                val what = vault.seal(name, zip(JSONObject(String(body)).put("at", System.currentTimeMillis()).toString().toByteArray()))
                 tell("", what.size.toLong())
                 put(name, what)
             }
@@ -369,7 +370,9 @@ class Backup(private val recordings: File, private val memory: File, private val
             try { l.add(name, b.size.toLong(), Vault.sha(b)) } catch (_: Ledger.Unwritten) {}
             return data
         }
-        val settings = there.keys.filter { it.startsWith("$SETTINGS-") }.firstNotNullOfOrNull { n -> try { JSONObject(String(unzip(fetch(n)))) } catch (e: Exception) { if (e is Lost || e is Place.Refused || e is CancellationException) throw e; null } }
+        // Two of them after a run that stopped between the new one and removing the old one. One without a time is from before there was one.
+        val settings = there.keys.filter { it.startsWith("$SETTINGS-") }.mapNotNull { n -> try { JSONObject(String(unzip(fetch(n)))) } catch (e: Exception) { if (e is Lost || e is Place.Refused || e is CancellationException) throw e; null } }
+            .maxByOrNull { it.optLong("at") }?.apply { remove("at") }
         first(settings)
         val groups = there.keys.filter { it.matches(OF_RECORDING) }.groupBy { it.substringBefore('-') }
         val whole = groups.filterValues { g -> g.any { "-d-" in it } }

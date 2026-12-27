@@ -58,6 +58,8 @@ class RecorderService : Service() {
     private var quietTold = false
     private var quietLimitMs = 10 * 60_000L
     private var timed = false // the running recording has a time to stop. Main thread only
+    /** Asked for while the recording before it was still closing. It starts once that one has ended. Main thread only. */
+    private var queued: Intent? = null
     /** What the running recording is called, for the notification. */
     @Volatile private var called: String? = null
     /** The setting is in the other process, so until that one speaks names stay out of sight. */
@@ -69,7 +71,7 @@ class RecorderService : Service() {
         copies = Copies(this, store)
         work = Handler(Looper.getMainLooper())
         // A save that the service before this one began may still go on.
-        status = Status(if (busy.saves(null) > 0) Status.Phase.SAVING else Status.Phase.IDLE, profile = store.lastProfile, unsaved = notSaved.size)
+        status = Status(if (busy.saves(null) + copying.get() > 0) Status.Phase.SAVING else Status.Phase.IDLE, profile = store.lastProfile, unsaved = notSaved.size)
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hed:recording")
         wake.setReferenceCounted(false)
         savingWake = saveLock ?: applicationContext.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hed:saving").also { saveLock = it }
@@ -112,6 +114,7 @@ class RecorderService : Service() {
             PAUSE -> recorder?.pause()
             RESUME -> resumeRecording()
             MARK -> recorder?.mark()
+            DISCARD -> discardRecording()
         }
         if (recorder == null && ready == null && standing == null && !stillSaving()) {
             announce() // a button that was pressed after a crash may still show an old state
@@ -168,7 +171,7 @@ class RecorderService : Service() {
      */
     private fun stand(intent: Intent) {
         val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
-        val saves = busy.saves(recorder?.target?.id)
+        val saves = busy.saves(recorder?.target?.id) + copying.get()
         val occupied = recorder != null || ready != null || saves > 0
         if (standing == null && !foreground(if (recorder != null) ongoing(getString(R.string.hed_recording)) else if (ready != null) waiting(status.backSeconds) else if (saves > 0) ongoing(getString(R.string.hed_saving)) else idle(text))) return
         if (standing != null && !occupied) getSystemService(NotificationManager::class.java).notify(NOTIFICATION, idle(text))
@@ -197,7 +200,7 @@ class RecorderService : Service() {
     /** The only way from busy to idle. Whatever ended, something else may still go on, or wait to be saved. */
     private fun settle() {
         if (destroyed) return
-        val next = settled(recorder != null, ready != null, busy.saves(null), standing != null, front)
+        val next = settled(recorder != null, ready != null, busy.saves(null) + copying.get(), standing != null, front)
         if (next == Next.AS_IS) return
         publish { copy(phase = if (next.saving) Status.Phase.SAVING else Status.Phase.IDLE, id = if (next.saving) id else null) }
         if (next == Next.SHOW_SAVING) getSystemService(NotificationManager::class.java).notify(NOTIFICATION, ongoing(getString(R.string.hed_saving)))
@@ -241,7 +244,16 @@ class RecorderService : Service() {
         val by = intent.getStringExtra(EXTRA_BY)
         if (by != null) getSystemService(NotificationManager::class.java).cancel(by, ASKED)
         val allowed = foreground(ongoing(getString(R.string.hed_recording)))
-        if (recorder != null) return
+        val running = recorder
+        if (running != null) {
+            val waiting = queued
+            when (startWhile(running.stopping, by, status.by, waiting != null, waiting?.getStringExtra(EXTRA_BY))) {
+                Again.LATER -> queued = intent
+                Again.BUSY -> refuse(by)
+                Again.NOTHING -> {}
+            }
+            return
+        }
         if (!allowed) {
             alert(getString(R.string.hed_start_failed), getString(R.string.hed_start_failed_text), openApp())
             publish { copy(problem = "NOT_ALLOWED", by = by) }
@@ -316,6 +328,8 @@ class RecorderService : Service() {
         work.removeCallbacks(tick)
         work.post(tick)
         work.post { refresh(notify = true) } // the first one was shown before there was anything to stop, to mark or to name
+        val begun = recorder
+        work.postDelayed({ if (recorder === begun) refresh(notify = true) }, MISTAKE_SECONDS * 1000L + 500) // cancelling gives its place to marking
         val often = if (BuildConfig.DEBUG) intent.getLongExtra("notes_ms", 0) else 0L
         if (often > 0) work.post(object : Runnable { // for tests that kill it in the middle of writing
             private var n = 0
@@ -355,11 +369,27 @@ class RecorderService : Service() {
         return true
     }
 
+    private fun discardRecording() {
+        val r = recorder ?: return
+        // Written before the stop, so that no copy of it is made, and so that it is in the trash also if the app is ended here.
+        runCatching { r.target.writeUser(r.target.readUser().copy(deletedAt = System.currentTimeMillis())) }.onFailure { Log.w("HED", "discard: ${it.javaClass.simpleName}") }
+        stopRecording()
+    }
+
     // In a pause the phone may sleep. It is kept awake again before the recorder is told, so that it does not fall asleep before the recorder gets to it.
     private fun stopRecording() {
         val r = recorder ?: return
+        queued?.let { // a stop that came after it takes it back
+            queued = null
+            refuse(it.getStringExtra(EXTRA_BY))
+        }
         wake.acquire()
         r.stop()
+    }
+
+    /** A rule asked for a recording and gets none, because there is one. It is told so apart from the state, which is that of the other one. */
+    private fun refuse(by: String?) {
+        if (by != null) sendBroadcast(Intent(REFUSED).setPackage(packageName).putExtra(EXTRA_BY, by))
     }
 
     private fun resumeRecording() {
@@ -408,6 +438,10 @@ class RecorderService : Service() {
             alert(getString(text), getString(R.string.hed_saved_until_here), openApp(), SAVED_SO_FAR)
         }
         save(r.target, recovered = false) { now, result -> now?.saved(r.target.id, result, cut = problem != null) }
+        queued?.let {
+            queued = null
+            start(it)
+        }
     }
 
     /** The recording that just ended was made into a file, or was not. */
@@ -424,6 +458,7 @@ class RecorderService : Service() {
     /**
      * Builds the file on its own thread. That goes on also when the service that asked is gone, so [then] gets
      * the one that is there when it ends, or null, and it is called on the main thread.
+     * The copy outside the app is made afterwards on another thread, so that no save waits for a copy.
      */
     private fun save(target: RecordingDir, recovered: Boolean, then: (RecorderService?, Finalizer.Result) -> Unit) {
         savingWake.acquire()
@@ -439,7 +474,6 @@ class RecorderService : Service() {
                 }
                 // A long recording may need more than the margin that [makeRoom] looks at, and what was left behind may be what is in the way.
                 if (result is Finalizer.Result.NoSpace && askForRoom()) result = finalizer.run(target, recovered)
-                if (result is Finalizer.Result.Done) copies.sync(target)
                 if (result is Finalizer.Result.Failed) Log.w("HED", "save: ${result.error}") // a fixed word, never content
             } finally {
                 val last = result
@@ -449,11 +483,44 @@ class RecorderService : Service() {
                     // True only when this one was the last that waited.
                     val cleared = if (failed) { notSaved.add(target.id); false } else notSaved.remove(target.id) && notSaved.isEmpty()
                     live?.outcome(failed, cleared)
+                    // Counted before [then], so that the service does not take itself for done while the copy is still to be made.
+                    if (last is Finalizer.Result.Done) makeCopy(target)
                     then(live, last)
                     savingWake.release()
                 }
             }
         }
+    }
+
+    /** The copy of a recording that was just saved. The service stays, and the phone stays awake, until it is made. */
+    private fun makeCopy(target: RecordingDir) {
+        copying.incrementAndGet()
+        savingWake.acquire()
+        copier.post {
+            var wrote = false
+            try {
+                wrote = copies.sync(target)
+            } finally {
+                work.post {
+                    copying.decrementAndGet()
+                    live?.run {
+                        if (wrote) publish { copy(revision = revision + 1) }
+                        settle()
+                    }
+                    savingWake.release()
+                }
+            }
+        }
+    }
+
+    /** One recording at a time, each queued after the one before it, so that the copy of a new recording does not wait for the whole library. */
+    private fun copyRest(rest: Iterator<() -> Boolean>, wrote: Boolean) {
+        if (!rest.hasNext()) {
+            if (wrote) work.post { live?.publish { copy(revision = revision + 1) } }
+            return
+        }
+        val now = rest.next()() || wrote
+        copier.post { copyRest(rest, now) }
     }
 
     /** What a save means for what the screens say. */
@@ -476,7 +543,7 @@ class RecorderService : Service() {
             }
         }
         // Copies that are missing, or older than what the owner changed since.
-        saver.post { if (copies.syncAll() > 0) work.post { live?.publish { copy(revision = revision + 1) } } }
+        copier.post { copyRest(copies.pass().iterator(), false) }
     }
 
     /** Saves those of [found] that nobody records or saves by now. */
@@ -510,7 +577,7 @@ class RecorderService : Service() {
         if (waiting) alert(getString(R.string.hed_save_pending), getString(R.string.hed_save_pending_text), openApp(), UNSAVED)
     }
 
-    private fun stillSaving() = looking.get() > 0 || busy.saves(recorder?.target?.id) > 0
+    private fun stillSaving() = looking.get() > 0 || copying.get() > 0 || busy.saves(recorder?.target?.id) > 0
 
     private val tick = object : Runnable {
         override fun run() {
@@ -643,6 +710,7 @@ class RecorderService : Service() {
             }
         }
         override fun stop() { work.post { stopRecording() } }
+        override fun discard() { work.post { discardRecording() } }
         override fun setMicrophone(deviceId: Int) {
             choose(deviceId)
             mic?.let { runCatching { it.reroute(chosen) } }
@@ -650,7 +718,7 @@ class RecorderService : Service() {
         override fun recover() { recover(tell = false) }
         override fun rescue() { recover(tell = true) }
         override fun sync(ids: Array<String>) {
-            saver.post { if (ids.map(store::dir).filter { it.isFinished }.count { copies.sync(it) } > 0) work.post { publish { copy(revision = revision + 1) } } }
+            copier.post { if (ids.map(store::dir).filter { it.isFinished }.count { copies.sync(it) } > 0) work.post { publish { copy(revision = revision + 1) } } }
         }
         override fun saving() = stillSaving()
     }
@@ -679,6 +747,7 @@ class RecorderService : Service() {
         if (live === this) live = null
         recorder?.stop()
         recorder = null // it ends a little later, and [ended] lets its folder go then
+        queued = null
         headset?.stop()
         headset = null
         ready?.rewind?.close()
@@ -710,7 +779,9 @@ class RecorderService : Service() {
                 b.addAction(Notification.Action.Builder(Icon.createWithResource(this, icon), getString(label), command(this, action)).build())
             action(R.drawable.ic_hed_stop, R.string.hed_stop, STOP)
             if (r.paused) action(R.drawable.ic_hed_record, R.string.hed_resume, RESUME) else action(R.drawable.ic_hed_pause, R.string.hed_pause, PAUSE)
-            action(R.drawable.ic_hed_flag, R.string.hed_mark, MARK)
+            // A notification shows three buttons. A recording that just began was perhaps begun by mistake, and has nothing to mark yet.
+            if (r.frames < MISTAKE_SECONDS.toLong() * r.profile.spec.rate) action(R.drawable.ic_hed_stop, R.string.hed_discard, DISCARD)
+            else action(R.drawable.ic_hed_flag, R.string.hed_mark, MARK)
         }
         val name = called
         if (r == null || name == null || !namesShown) return b.build()
@@ -733,6 +804,8 @@ class RecorderService : Service() {
         const val STATE_CHANGED = "app.hed.STATE_CHANGED"
         /** The owner turned the waiting off in the notification. */
         const val STANDING_OFF = "app.hed.STANDING_OFF"
+        /** A rule asked for a recording while there was one. [EXTRA_BY] says which. */
+        const val REFUSED = "app.hed.REFUSED"
         const val START = "app.hed.START"
         const val STOP = "app.hed.STOP"
         /** Listen and remember the last while, without recording. */
@@ -742,6 +815,8 @@ class RecorderService : Service() {
         const val STAND = "app.hed.STAND"
         const val UNSTAND = "app.hed.UNSTAND"
         const val PAUSE = "app.hed.PAUSE"
+        const val DISCARD = "app.hed.DISCARD"
+        private const val MISTAKE_SECONDS = 30
         const val RESUME = "app.hed.RESUME"
         const val MARK = "app.hed.MARK"
         const val EXTRA_PROFILE = "profile"
@@ -775,6 +850,9 @@ class RecorderService : Service() {
         // What is being saved belongs to the process: a save goes on after the service is closed, and the next one has to know about it.
         private val busy = Busy()
         private val saver by lazy { Handler(HandlerThread("hed-save").apply { start() }.looper) } // building files may take minutes
+        private val copier by lazy { Handler(HandlerThread("hed-copy").apply { start() }.looper) } // every copy is made here, one after another
+        /** Copies of just saved recordings that are not made yet. */
+        private val copying = AtomicInteger()
         /** Looks for cut recordings that were asked for and did not queue their saves yet. */
         private val looking = AtomicInteger()
         private val notSaved = HashSet<String>() // could not be made into a file. Main thread only

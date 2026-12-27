@@ -399,7 +399,7 @@
     <string name="home_failed">המחשב בבית ענה, אבל לא הצליח לבצע את זה.</string>
     <string name="home_changed">המחשב בבית מציג תעודה אחרת מזו שאושרה בחיבור. צריך להתנתק ולחבר שוב. אם לא הותקן שם שום דבר מחדש, ייתכן שמישהו ברשת הזאת מתחזה אליו.</string>
     <string name="home_forget">ניתוק מהמחשב</string>
-    <string name="sent">מה נשלח ולאן</string>
+    <string name="sent">יומן שליחות</string>
     <string name="sent_about">מה שהד שלחה ברשת. שיתוף, ייצוא וגיבוי לתיקייה לא מופיעים כאן.</string>
     <string name="sent_message">הודעה ששותפה, בלי לשמור</string>
     <string name="sent_gone">הקלטה שנמחקה</string>
@@ -801,9 +801,9 @@
     <string name="set_app_lock">נעילת האפליקציה</string>
     <string name="set_app_lock_about">נפתחת עם טביעת האצבע או הקוד של הטלפון, וננעלת דקה אחרי שיוצאים. אפשר להתחיל ולעצור הקלטה מהווידג׳ט גם כשהיא נעולה.</string>
     <string name="set_rules_about">מה קורה לבד, מתי ובאילו תנאים</string>
-    <string name="set_save">שמירת ההגדרות לקובץ</string>
+    <string name="set_save">שמירת הגדרות</string>
     <string name="set_save_about">כולל את המילון, התבניות, שמות הדוברים, הכללים והתיקיות החכמות. בלי הקלטות ובלי מפתחות.</string>
-    <string name="set_load">טעינת הגדרות מקובץ</string>
+    <string name="set_load">טעינת הגדרות</string>
     <string name="set_load_about">מחליפה את ההגדרות שכאן. מילים מהמילון ותיקיות חכמות מתווספות. כללים נטענים כבויים, ורק אם אין כאן כללים.</string>
     <string name="set_file">הגדרות הד.json</string>
     <string name="set_saved">ההגדרות נשמרו בקובץ.</string>
@@ -887,11 +887,11 @@
     <string name="input_raw_about">הצליל כמו שהמיקרופון שמע אותו, בטלפונים שמאפשרים את זה.</string>
     <string name="sound_reset">חזרה להגדרה המקורית</string>
     <string name="sound_more">איכות והגדרות שמע</string>
-    <string name="topic_export">קבצים לייצוא ולשיתוף</string>
+    <string name="topic_export">קבצים</string>
     <string name="topic_export_about">אפשר לשנות גם בזמן הייצוא. ההקלטה עצמה לא משתנה.</string>
     <string name="topic_names">שמות הקבצים</string>
     <string name="topic_list_about">מה קורה כשמחליקים הקלטה הצידה</string>
-    <string name="topic_privacy">פרטיות ונעילה</string>
+    <string name="topic_privacy">פרטיות</string>
     <string name="topic_sent_about">כל פעם שמשהו נשלח, לאן ומתי</string>
     <string name="topic_about">אודות</string>
     <string name="topic_version">גרסה %1$s</string>
@@ -937,7 +937,7 @@
     <string name="lock_code_warning">כדאי לרשום אותו ולשמור מחוץ לטלפון. אם גם המפתח שבטלפון וגם הקוד אבדו, אי אפשר לפתוח את ההקלטות.</string>
     <string name="lock_code_failed">הטלפון לא הצליח לשמור את המפתח, ולכן שום דבר לא הוצפן. אפשר לנסות שוב.</string>
     <string name="lock_code_turn_on">נעילה והצפנה</string>
-    <string name="lock_code_have">יש לי קוד שחזור</string>
+    <string name="lock_code_have">הזנת קוד</string>
     <string name="lock_code_have_about">כדי לפתוח הקלטות נעולות שמגיעות מטלפון קודם או מגיבוי.</string>
     <string name="lock_code_lost">הטלפון איבד את המפתח של ההקלטות הנעולות. הן לא נפגעו, וקוד השחזור יפתח אותן.</string>
     <string name="lock_code_other">זה לא הקוד של ההקלטות האלה.</string>
@@ -999,4 +999,12 @@
         <item quantity="other">%1$d הקלטות</item>
     </plurals>
     <string name="sent_latest">מוצגות 200 השליחות האחרונות.</string>
+    <string name="rec_cancel">ביטול ההקלטה</string>
+    <string name="rec_cancel_title">לבטל את ההקלטה?</string>
+    <string name="rec_cancel_text">היא תיעצר ותעבור לסל המיחזור, ואפשר להחזיר אותה במשך %1$d ימים.</string>
+    <string name="rec_keep">להמשיך להקליט</string>
+    <string name="rec_discarded">ההקלטה בסל המיחזור</string>
+    <string name="kind_show">להציג במסך ההקלטה</string>
+    <string name="kind_rename">שינוי שם</string>
+    <string name="kind_rename_about">הקלטות קיימות שומרות את השם הקודם.</string>
 </resources>

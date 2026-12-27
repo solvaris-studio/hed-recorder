@@ -232,13 +232,18 @@ class Copies(private val ctx: Context, private val store: Store) {
 
     private fun stamp(d: RecordingDir) = maxOf(d.done.lastModified(), d.user.lastModified(), d.transcript.lastModified(), d.insight.lastModified(), d.written.lastModified())
 
-    /** Every finished recording. A copy that was removed from the phone's folder is made again. */
-    fun syncAll(): Int {
+    /**
+     * Every finished recording, a step for each, so that the caller can do other work between them. A step returns true when it wrote.
+     * A copy that was removed from the phone's folder is made again.
+     */
+    fun pass(): List<() -> Boolean> {
         runCatching { removeLater() }
         val here = if (store.copyTarget == Store.COPY_RECORDINGS) runCatching { findInRecordings().mapTo(HashSet()) { it.toString() } }.getOrNull() else null
-        return store.all().filter { it.isFinished }.count { d ->
-            val c = read(d)
-            sync(d, missing = here != null && c != null && c.target == Store.COPY_RECORDINGS && c.uri !in here && !exists(Uri.parse(c.uri)))
+        return store.all().filter { it.isFinished }.map { d ->
+            {
+                val c = read(d)
+                sync(d, missing = here != null && c != null && c.target == Store.COPY_RECORDINGS && c.uri !in here && !exists(Uri.parse(c.uri)))
+            }
         }
     }
 

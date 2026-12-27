@@ -558,7 +558,8 @@ class AutoText : JobService() {
                 val missing = new.filter { !it.isAway && !it.transcript.exists() }.map { it.id } + unread.map { Thoughts.SUM + it.id }
                 val more = missing.filter { it !in Texts.waiting.value && it != Texts.now.value?.id && it !in Texts.failed.value && !Texts.kept(it) }
                 Texts.alone += more
-                Texts.waiting.value += more
+                // The line is changed by other threads too.
+                Texts.waiting.update { line -> line + more.filter { it !in line && it != Texts.now.value?.id } }
                 Texts.work(this@AutoText, { stopped }) {}
             }
             if (!stopped) jobFinished(params, false)

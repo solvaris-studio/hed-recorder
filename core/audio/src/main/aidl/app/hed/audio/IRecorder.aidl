@@ -18,6 +18,8 @@ interface IRecorder {
     /** Whether the notification may say what the recording is called. Until somebody says so it does not. */
     void showNames(boolean on);
     void stop();
+    /** Stops a recording that was started by mistake. It goes to the trash, and can be brought back. */
+    void discard();
     /** Id of an AudioDeviceInfo, or 0 for the system's choice. */
     void setMicrophone(int deviceId);
     /** Finishes whatever an earlier crash left behind. */

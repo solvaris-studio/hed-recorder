@@ -457,7 +457,7 @@
     <string name="home_failed">استجاب حاسوب المنزل، لكنه لم يستطع تنفيذ الطلب.</string>
     <string name="home_changed">يعرض حاسوب المنزل شهادة مختلفة عن تلك التي اتصل بها هذا الهاتف. يلزم قطع الاتصال ثم الاتصال من جديد. إذا لم يُعَد تثبيت أي شيء هناك، فقد يكون أحد على هذه الشبكة ينتحل صفته.</string>
     <string name="home_forget">قطع الاتصال بالحاسوب</string>
-    <string name="sent">ما أُرسل، وإلى أين</string>
+    <string name="sent">سجل الإرسال</string>
     <string name="sent_about">ما أرسله Hed عبر الشبكة. المشاركة والتصدير والنسخ الاحتياطي إلى مجلد لا تُدرج هنا.</string>
     <string name="sent_message">رسالة جرت مشاركتها، غير محفوظة</string>
     <string name="sent_gone">تسجيل محذوف</string>
@@ -886,9 +886,9 @@
     <string name="set_app_lock">قفل التطبيق</string>
     <string name="set_app_lock_about">يُفتح ببصمة الهاتف أو رمزه، ويُقفل بعد دقيقة من مغادرته. ويظل بالإمكان بدء التسجيل وإيقافه من التطبيق المصغّر حتى والتطبيق مقفل.</string>
     <string name="set_rules_about">ما يحدث من تلقاء نفسه، ومتى، وبأي شروط</string>
-    <string name="set_save">حفظ الإعدادات في ملف</string>
+    <string name="set_save">حفظ الإعدادات</string>
     <string name="set_save_about">يتضمن القاموس والقوالب وأسماء المتحدثين والقواعد والمجلدات الذكية. دون تسجيلات ولا مفاتيح.</string>
-    <string name="set_load">تحميل الإعدادات من ملف</string>
+    <string name="set_load">تحميل الإعدادات</string>
     <string name="set_load_about">تحل محل الإعدادات هنا. تُضاف كلمات القاموس والمجلدات الذكية. تُحمَّل القواعد متوقفة، وفقط إذا لم تكن هنا أي قواعد.</string>
     <string name="set_file">إعدادات Hed.json</string>
     <string name="set_saved">حُفظت الإعدادات في الملف.</string>
@@ -984,11 +984,11 @@
     <string name="input_raw_about">الصوت كما التقطه الميكروفون، في الهواتف التي تسمح بذلك.</string>
     <string name="sound_reset">العودة إلى الإعداد الأصلي</string>
     <string name="sound_more">إعدادات الجودة والصوت</string>
-    <string name="topic_export">ملفات التصدير والمشاركة</string>
+    <string name="topic_export">الملفات</string>
     <string name="topic_export_about">يمكن تغييرها أيضًا أثناء التصدير. لا يتغير التسجيل نفسه.</string>
     <string name="topic_names">أسماء الملفات</string>
     <string name="topic_list_about">ما يحدث عند سحب تسجيل جانبًا</string>
-    <string name="topic_privacy">الخصوصية والقفل</string>
+    <string name="topic_privacy">الخصوصية</string>
     <string name="topic_sent_about">كل مرة أُرسل فيها شيء، إلى أين ومتى</string>
     <string name="topic_about">حول التطبيق</string>
     <string name="topic_version">الإصدار %1$s</string>
@@ -1034,7 +1034,7 @@
     <string name="lock_code_warning">يُرجى تدوينه وحفظه خارج الهاتف. إذا ضاع المفتاح الذي على الهاتف وهذا الرمز معًا، فلا يمكن فتح التسجيلات.</string>
     <string name="lock_code_failed">لم يستطع الهاتف الاحتفاظ بالمفتاح، لذا لم يُشفَّر شيء. يمكن المحاولة مجددًا.</string>
     <string name="lock_code_turn_on">قفل وتشفير</string>
-    <string name="lock_code_have">لدي رمز استرداد</string>
+    <string name="lock_code_have">إدخال رمز</string>
     <string name="lock_code_have_about">يفتح التسجيلات المقفلة الآتية من هاتف سابق أو من نسخة احتياطية.</string>
     <string name="lock_code_lost">فقد الهاتف مفتاح التسجيلات المقفلة. لم تتلف، وسيفتحها رمز الاسترداد.</string>
     <string name="lock_code_other">هذا ليس رمز هذه التسجيلات.</string>
@@ -1102,4 +1102,12 @@
         <item quantity="other">%1$d تسجيل</item>
     </plurals>
     <string name="sent_latest">تُعرض أحدث 200 عملية.</string>
+    <string name="rec_cancel">إلغاء التسجيل</string>
+    <string name="rec_cancel_title">إلغاء هذا التسجيل؟</string>
+    <string name="rec_cancel_text">سيتوقف ويُنقل إلى سلة المهملات، ويمكن استعادته خلال %1$d يومًا.</string>
+    <string name="rec_keep">متابعة التسجيل</string>
+    <string name="rec_discarded">في سلة المهملات</string>
+    <string name="kind_show">الإظهار في شاشة التسجيل</string>
+    <string name="kind_rename">تغيير الاسم</string>
+    <string name="kind_rename_about">التسجيلات السابقة تحتفظ بالاسم القديم.</string>
 </resources>

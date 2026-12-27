@@ -4,11 +4,11 @@
     <string name="group_text">Texto e automação</string>
     <string name="group_keep">Proteção e privacidade</string>
     <string name="group_app">O app</string>
-    <string name="page_sound">Tipos de gravação e qualidade</string>
-    <string name="page_export">Exportação e nomes de arquivos</string>
-    <string name="page_text">Transcrição e resumo</string>
+    <string name="page_sound">Tipos de gravação</string>
+    <string name="page_export">Exportação</string>
+    <string name="page_text">Transcrição</string>
     <string name="page_backup">Backup e restauração</string>
-    <string name="page_look">Aparência e lista</string>
+    <string name="page_look">Aparência</string>
     <string name="what_means">O que isso significa</string>
 
     <!-- What is chosen now, in one short line under the name of a page -->
@@ -37,7 +37,7 @@
     <string name="sound_headset">Fones de ouvido</string>
     <string name="headset_short">Apertar o botão deles duas vezes adiciona um marcador</string>
     <string name="export_when">A gravação em si não muda</string>
-    <string name="names_parts">O que o nome informa</string>
+    <string name="names_parts">Nome do arquivo</string>
 
     <string name="speech_model">Modelo de transcrição</string>
     <string name="speech_absent">Não instalado</string>
@@ -51,8 +51,8 @@
     <string name="home_leave_about">O celular vai transcrever, e os resumos não serão escritos. O backup neste computador vai parar, e o que já está lá continua lá. Para conectar de novo, escaneie um novo código no computador.</string>
     <string name="voices_short">Quando você dá nome a um falante, na próxima vez o celular pergunta se é a mesma pessoa. Desativar apaga o que foi aprendido.</string>
 
-    <string name="copies_place">Onde a cópia é guardada</string>
-    <string name="move_phone">Mudança para outro celular</string>
+    <string name="copies_place">Local da cópia</string>
+    <string name="move_phone">Telefone novo</string>
     <string name="move_save">Sem gravações e sem chaves</string>
     <string name="move_load">Substitui as configurações daqui</string>
     <string name="move_what">O que há no arquivo e o que o carregamento faz</string>
@@ -60,11 +60,17 @@
     <string name="lock_block">Bloqueio</string>
     <string name="app_lock_short">Abre com a impressão digital ou o código do celular</string>
     <string name="lock_recordings">Gravações bloqueadas</string>
-    <string name="code_show">Mostrar o código de recuperação</string>
+    <string name="code_show">Código de recuperação</string>
     <string name="code_show_about">Depois da sua impressão digital ou do código do celular</string>
-    <string name="left_phone">O que saiu do celular</string>
+    <string name="left_phone">Enviados</string>
 
     <string name="look_screen">Tela</string>
     <string name="about_project">O projeto</string>
-    <string name="about_law">Quando uma conversa pode ser gravada</string>
+    <string name="about_law">Legalidade da gravação</string>
+    <string name="kind_new">Novo tipo de gravação</string>
+    <string name="kind_name">Nome</string>
+    <string name="kind_delete">Excluir este tipo</string>
+    <string name="kind_delete_title">Excluir “%1$s”?</string>
+    <string name="kind_delete_text">As gravações feitas com ele permanecem, com o nome dele.</string>
+    <string name="about_mine">Um tipo que você criou. O som é definido nas configurações.</string>
 </resources>

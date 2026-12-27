@@ -41,6 +41,12 @@ data class Profile(
             Profile("music", AudioSpec(48_000, 2), Container.WAV, 0, Input.UNPROCESSED),
         )
 
+        /** A kind the owner made. Its name follows, so that a recording keeps it also after the kind is gone. */
+        const val MINE = "my:"
+
+        /** The id of a kind of the owner's, or null when nothing is left of the name. */
+        fun mine(name: String) = name.replace(Regex("[\\p{Cntrl}\\p{Cf}]"), " ").trim().take(30).trim().takeIf { it.isNotEmpty() }?.let { MINE + it }
+
         /** The profile name of a file that came from elsewhere. */
         const val IMPORTED = "import"
         /** Made here from other recordings. */

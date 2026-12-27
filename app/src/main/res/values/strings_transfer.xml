@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Transfer of recordings between the phone and a computer. The "web" texts are on the page that the browser of the computer shows. -->
 <resources>
-    <string name="transfer_title">Transfer with a computer</string>
+    <string name="transfer_title">Computer transfer</string>
     <string name="transfer_open">On a computer on the same Wi‑Fi, type this whole address in a browser:</string>
     <string name="transfer_warning">The browser will say the connection is not private, because the phone made its own certificate. Compare the fingerprint, then continue.</string>
     <string name="transfer_print">Certificate fingerprint</string>

@@ -21,7 +21,6 @@
     <string name="backup_bring">שחזור הקלטות</string>
     <string name="backup_from">מ־⁨%1$s⁩</string>
     <string name="backup_from_any">לבחור מאיפה לשחזר</string>
-    <string name="backup_from_any_about">מהמחשב בבית, מתיקייה או משירות שבו נמצא הגיבוי. אפשר גם כשהגיבוי כבוי.</string>
 
     <!-- The sorts of places, and for whom each of them is -->
     <string name="add_home">המחשב בבית</string>

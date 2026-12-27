@@ -46,4 +46,5 @@
     <string name="hed_standing">Listo para tus reglas</string>
     <string name="hed_standing_lost">Las reglas pedirán un toque</string>
     <string name="hed_standing_lost_text">La espera en segundo plano terminó. Hasta que vuelvas a abrir la app, una regla que inicie una grabación mostrará una notificación y esperará un toque.</string>
+    <string name="hed_discard">Cancelar</string>
 </resources>

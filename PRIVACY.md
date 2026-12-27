@@ -23,7 +23,7 @@ Hed Recorder, by Solvaris. Last changed: 25 December 2026.
 | Everything Hed keeps | Your new phone | When you use Android's own transfer to a new phone, if it takes Hed along. Hed does not encrypt this transfer, but locked recordings stay encrypted |
 | Sound or text, not encrypted | A folder you choose for a rule | Each time that rule runs, without a tap |
 | A recording or a text. With everything inside, a recording also carries its name, folder, tags, markers, text and summary, not encrypted | An app you pick | When you tap Share or Export |
-| The list of your recordings, and the ones you download, with everything inside. No locked recordings and no hidden parts; parts you cut are inside | A computer on your network, in its browser | Only while the "Transfer with a computer" screen is open, after you type the code from the phone. The connection is encrypted |
+| The list of your recordings, and the ones you download, with everything inside. No locked recordings and no hidden parts; parts you cut are inside | A computer on your network, in its browser | Only while the "Computer transfer" screen is open, after you type the code from the phone. The connection is encrypted |
 | Text about a recording, never sound | A web address you approved for a rule | When a rule that uses the address runs. You see an example of what will be sent before you approve |
 | A request for a file | GitHub | When you tap to download a model |
 | A request for the list of versions | GitHub | When you tap to check for an update |
@@ -41,7 +41,7 @@ Settings has a list of what Hed sent over the network: to your computer (also ea
 - **Microphone:** to record, for a check of three seconds before a recording when you ask for it, and for look-back recording, only while you have it turned on. Look-back keeps the microphone open and holds up to the last five minutes in memory only. They become part of the next recording, whether you start it or one of your rules does, and otherwise they are discarded. Hed shows a notification for as long as it records or look-back is on, unless you turned off its notifications.
 - **Notifications:** to show that recording is on and to stop it.
 - **Fingerprint or phone code:** to open what you locked. Hed never sees them, only Android's yes or no.
-- **Internet and local network:** only for the table above, and to receive the files that you send from a computer while the "Transfer with a computer" screen is open.
+- **Internet and local network:** only for the table above, and to receive the files that you send from a computer while the "Computer transfer" screen is open.
 - **Audio files:** only if you ask to bring back recordings from an earlier installation.
 - **Calendar, Bluetooth, exact alarms:** only if you make a rule that needs them.
 - **State of the network:** to know whether you are on Wi-Fi and whether a connection is metered. A backup to a service waits for a connection that is not metered (usually Wi-Fi) unless you allow mobile data, a model is downloaded from the project page only over a Wi-Fi or cable connection that is not metered, and a rule can depend on Wi-Fi. For the transfer with a computer, also to find the phone's address on your network, and to stop when that network is lost or changes.

@@ -380,7 +380,7 @@
     <string name="home_failed">Der Computer zu Hause hat geantwortet, konnte es aber nicht ausführen.</string>
     <string name="home_changed">Der Computer zu Hause zeigt ein anderes Zertifikat als das, mit dem dieses Handy verbunden wurde. Trenne die Verbindung und verbinde neu. Wurde dort nichts neu installiert, gibt sich vielleicht jemand in diesem Netzwerk als dieser Computer aus.</string>
     <string name="home_forget">Verbindung zum Computer trennen</string>
-    <string name="sent">Was gesendet wurde, und wohin</string>
+    <string name="sent">Sendeprotokoll</string>
     <string name="sent_about">Was Hed über das Netzwerk gesendet hat. Teilen, Exportieren und eine Sicherung in einen Ordner stehen hier nicht.</string>
     <string name="sent_message">Eine geteilte Nachricht, nicht behalten</string>
     <string name="sent_gone">Eine gelöschte Aufnahme</string>
@@ -773,9 +773,9 @@
     <string name="set_app_lock">App sperren</string>
     <string name="set_app_lock_about">Öffnet sich mit dem Fingerabdruck oder Code des Handys und sperrt sich eine Minute nach dem Verlassen. Das Widget startet und stoppt eine Aufnahme auch bei gesperrter App.</string>
     <string name="set_rules_about">Was von selbst passiert, wann und unter welchen Bedingungen</string>
-    <string name="set_save">Einstellungen in Datei speichern</string>
+    <string name="set_save">Einstellungen speichern</string>
     <string name="set_save_about">Enthält Wörterbuch, Vorlagen, Sprechernamen, Regeln und intelligente Ordner. Keine Aufnahmen und keine Schlüssel.</string>
-    <string name="set_load">Einstellungen aus Datei laden</string>
+    <string name="set_load">Einstellungen laden</string>
     <string name="set_load_about">Ersetzt die Einstellungen hier. Wörterbucheinträge und intelligente Ordner kommen hinzu. Regeln werden ausgeschaltet geladen, und nur, wenn hier keine vorhanden sind.</string>
     <string name="set_file">Hed-Einstellungen.json</string>
     <string name="set_saved">Einstellungen in der Datei gespeichert.</string>
@@ -855,11 +855,11 @@
     <string name="input_raw_about">Der Ton, wie das Mikrofon ihn gehört hat, auf Handys, die das erlauben.</string>
     <string name="sound_reset">Zurück zur Ausgangseinstellung</string>
     <string name="sound_more">Qualitäts- und Toneinstellungen</string>
-    <string name="topic_export">Dateien zum Exportieren und Teilen</string>
+    <string name="topic_export">Dateien</string>
     <string name="topic_export_about">Lässt sich auch beim Exportieren ändern. Die Aufnahme selbst ändert sich nicht.</string>
     <string name="topic_names">Dateinamen</string>
     <string name="topic_list_about">Was passiert, wenn eine Aufnahme zur Seite gewischt wird</string>
-    <string name="topic_privacy">Datenschutz und Sperre</string>
+    <string name="topic_privacy">Datenschutz</string>
     <string name="topic_sent_about">Jedes Mal, wenn etwas gesendet wurde: wohin und wann</string>
     <string name="topic_about">Über die App</string>
     <string name="topic_version">Version %1$s</string>
@@ -905,7 +905,7 @@
     <string name="lock_code_warning">Schreibe ihn auf und bewahre ihn außerhalb des Handys auf. Gehen der Schlüssel auf dem Handy und dieser Code verloren, lassen sich die Aufnahmen nicht mehr öffnen.</string>
     <string name="lock_code_failed">Das Handy konnte den Schlüssel nicht behalten, daher wurde nichts verschlüsselt. Du kannst es erneut versuchen.</string>
     <string name="lock_code_turn_on">Sperren und verschlüsseln</string>
-    <string name="lock_code_have">Ich habe einen Wiederherstellungscode</string>
+    <string name="lock_code_have">Code eingeben</string>
     <string name="lock_code_have_about">Öffnet gesperrte Aufnahmen, die von einem früheren Handy oder aus einer Sicherung stammen.</string>
     <string name="lock_code_lost">Das Handy hat den Schlüssel der gesperrten Aufnahmen verloren. Sie sind nicht beschädigt, und der Wiederherstellungscode öffnet sie.</string>
     <string name="lock_code_other">Das ist nicht der Code dieser Aufnahmen.</string>
@@ -965,4 +965,12 @@
         <item quantity="other">%1$d Aufnahmen</item>
     </plurals>
     <string name="sent_latest">Angezeigt werden die letzten 200.</string>
+    <string name="rec_cancel">Aufnahme abbrechen</string>
+    <string name="rec_cancel_title">Diese Aufnahme abbrechen?</string>
+    <string name="rec_cancel_text">Sie wird beendet und kommt in den Papierkorb. Dort kann sie %1$d Tage lang wiederhergestellt werden.</string>
+    <string name="rec_keep">Weiter aufnehmen</string>
+    <string name="rec_discarded">Im Papierkorb</string>
+    <string name="kind_show">Auf dem Aufnahmebildschirm zeigen</string>
+    <string name="kind_rename">Namen ändern</string>
+    <string name="kind_rename_about">Frühere Aufnahmen behalten den alten Namen.</string>
 </resources>

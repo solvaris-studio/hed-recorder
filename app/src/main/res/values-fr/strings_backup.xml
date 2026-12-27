@@ -19,7 +19,6 @@
     <string name="backup_bring">Restaurer des enregistrements</string>
     <string name="backup_from">Depuis ⁨%1$s⁩</string>
     <string name="backup_from_any">Choisir d’où restaurer</string>
-    <string name="backup_from_any_about">L’ordinateur à la maison, un dossier ou un service qui contient la sauvegarde. Même quand la sauvegarde est désactivée.</string>
     <!-- The sorts of places, and for whom each of them is -->
     <string name="add_home">L’ordinateur à la maison</string>
     <string name="add_home_about">Pour un ordinateur qui reste allumé. Les fichiers ne quittent jamais votre domicile.</string>

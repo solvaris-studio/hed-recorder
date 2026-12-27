@@ -4,11 +4,11 @@
     <string name="group_text">Text und Automatisierung</string>
     <string name="group_keep">Aufbewahrung und Datenschutz</string>
     <string name="group_app">Die App</string>
-    <string name="page_sound">Aufnahmearten und Qualität</string>
-    <string name="page_export">Export und Dateinamen</string>
-    <string name="page_text">Transkription und Zusammenfassung</string>
+    <string name="page_sound">Aufnahmearten</string>
+    <string name="page_export">Export</string>
+    <string name="page_text">Transkription</string>
     <string name="page_backup">Sicherung und Wiederherstellung</string>
-    <string name="page_look">Aussehen und Liste</string>
+    <string name="page_look">Darstellung</string>
     <string name="what_means">Was das bedeutet</string>
 
     <!-- What is chosen now, in one short line under the name of a page -->
@@ -36,7 +36,7 @@
     <string name="sound_headset">Kopfhörer</string>
     <string name="headset_short">Zweimaliges Drücken ihrer Taste setzt einen Marker</string>
     <string name="export_when">Die Aufnahme selbst ändert sich nicht</string>
-    <string name="names_parts">Was im Namen steht</string>
+    <string name="names_parts">Dateiname</string>
 
     <string name="speech_model">Transkriptionsmodell</string>
     <string name="speech_absent">Nicht installiert</string>
@@ -50,8 +50,8 @@
     <string name="home_leave_about">Dann transkribiert das Handy, und Zusammenfassungen werden nicht geschrieben. Die Sicherung auf diesen Computer wird beendet, und was dort schon liegt, bleibt. Zum erneuten Verbinden scanne einen neuen Code am Computer.</string>
     <string name="voices_short">Wenn du einen Sprecher benennst, fragt das Handy beim nächsten Mal, ob er es ist. Beim Ausschalten wird das Gelernte gelöscht.</string>
 
-    <string name="copies_place">Wo die Kopie liegt</string>
-    <string name="move_phone">Umzug auf ein anderes Handy</string>
+    <string name="copies_place">Speicherort der Kopie</string>
+    <string name="move_phone">Neues Telefon</string>
     <string name="move_save">Keine Aufnahmen und keine Schlüssel</string>
     <string name="move_load">Ersetzt die Einstellungen hier</string>
     <string name="move_what">Was in der Datei steht und was das Laden bewirkt</string>
@@ -59,11 +59,17 @@
     <string name="lock_block">Sperre</string>
     <string name="app_lock_short">Öffnet sich mit dem Fingerabdruck oder Code des Handys</string>
     <string name="lock_recordings">Gesperrte Aufnahmen</string>
-    <string name="code_show">Wiederherstellungscode anzeigen</string>
+    <string name="code_show">Wiederherstellungscode</string>
     <string name="code_show_about">Nach deinem Fingerabdruck oder dem Code des Handys</string>
-    <string name="left_phone">Was das Handy verlassen hat</string>
+    <string name="left_phone">Gesendet</string>
 
     <string name="look_screen">Bildschirm</string>
     <string name="about_project">Das Projekt</string>
-    <string name="about_law">Wann ein Gespräch aufgenommen werden darf</string>
+    <string name="about_law">Aufnahmerecht</string>
+    <string name="kind_new">Neue Aufnahmeart</string>
+    <string name="kind_name">Name</string>
+    <string name="kind_delete">Diese Art löschen</string>
+    <string name="kind_delete_title">„%1$s“ löschen?</string>
+    <string name="kind_delete_text">Damit gemachte Aufnahmen bleiben, mit ihrem Namen.</string>
+    <string name="about_mine">Eine eigene Art. Der Klang wird in den Einstellungen festgelegt.</string>
 </resources>

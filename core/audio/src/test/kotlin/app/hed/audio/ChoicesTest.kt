@@ -83,4 +83,26 @@ class ChoicesTest {
             assertEquals(b[0], t[10 + size])
         }
     }
+
+    @Test fun `a kind can be left out of the recording screen, and renamed`() {
+        val s = Store(tmp.root)
+        val id = s.addKind("Lesson")!!
+        assertEquals(true, s.show("meeting", false))
+        assertEquals(true, s.shown().none { it.id == "meeting" })
+        assertEquals(true, s.show(id, false))
+        val new = s.renameKind(id, "Class")!!
+        assertEquals(false, s.isShown(new))
+        assertEquals(null, s.renameKind(new, " "))
+        assertEquals(null, s.renameKind("meeting", "x"))
+        for (k in s.kinds()) if (k.id != "note") s.show(k.id, false)
+        assertEquals(false, s.show("note", false))
+        assertEquals(listOf("note"), s.shown().map { it.id })
+        assertEquals("note", s.lastProfile)
+    }
+
+    @Test fun `a kind of the owner's is named by its id`() {
+        assertEquals("my:שיעור פרטי", Profile.mine("  שיעור\nפרטי "))
+        assertEquals(null, Profile.mine(" \u2068 "))
+        assertEquals(Profile.MINE.length + 30, Profile.mine("a".repeat(50))!!.length)
+    }
 }

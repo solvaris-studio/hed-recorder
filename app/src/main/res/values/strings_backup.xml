@@ -20,7 +20,6 @@
     <string name="backup_bring">Restore recordings</string>
     <string name="backup_from">From ⁨%1$s⁩</string>
     <string name="backup_from_any">Choose where to restore from</string>
-    <string name="backup_from_any_about">The computer at home, a folder, or a service that has the backup. Also when backup is off.</string>
 
     <!-- The sorts of places, and for whom each of them is -->
     <string name="add_home">The computer at home</string>

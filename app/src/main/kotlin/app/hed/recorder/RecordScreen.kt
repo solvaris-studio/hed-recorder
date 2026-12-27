@@ -36,6 +36,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import app.hed.data.Library
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -112,7 +114,7 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
             if (maxWidth > high && high < 520.dp) {
                 Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1.2f).fillMaxHeight()) {
-                        Bar(s, client, live, turn, buttons.microphone, onMinimize)
+                        Bar(s, client, live, turn, buttons.microphone, shut, onMinimize)
                         Tape(s, tape, Modifier.weight(1f))
                         if (live) LivePanel(s, store, Modifier.weight(1f)) else Overview(s, tape)
                         Spacer(Modifier.height(12.dp))
@@ -130,7 +132,7 @@ fun RecordScreen(s: Status, client: RecorderClient, store: Store, /** The app is
             } else {
                 Column(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1f)) {
-                        Bar(s, client, live, turn, buttons.microphone, onMinimize)
+                        Bar(s, client, live, turn, buttons.microphone, shut, onMinimize)
                         Spacer(Modifier.weight(0.25f))
                         Clock(s, big = high > 600.dp)
                         line()
@@ -250,7 +252,14 @@ private fun rememberTape(s: Status, store: Store): TapeState {
 }
 
 @Composable
-private fun Bar(s: Status, client: RecorderClient, live: Boolean, onLive: (() -> Unit)?, microphone: Boolean, onMinimize: () -> Unit) {
+private fun Bar(s: Status, client: RecorderClient, live: Boolean, onLive: (() -> Unit)?, microphone: Boolean, shut: Boolean, onMinimize: () -> Unit) {
+    var discarding by rememberSaveable(s.id) { mutableStateOf(false) }
+    if (discarding) AlertDialog(
+        { discarding = false }, { TextButton({ discarding = false; client.discard() }) { Text(stringResource(R.string.trash_move), color = Hed.colors.rec) } },
+        dismissButton = { TextButton({ discarding = false }) { Text(stringResource(R.string.rec_keep)) } },
+        title = { Text(stringResource(R.string.rec_cancel_title), style = MaterialTheme.typography.titleLarge) },
+        text = { Text(stringResource(R.string.rec_cancel_text, Library.TRASH_DAYS), style = MaterialTheme.typography.bodyLarge) },
+    )
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onMinimize) { Icon(painterResource(D.drawable.ic_down), stringResource(R.string.minimize)) }
         Text(
@@ -259,6 +268,7 @@ private fun Bar(s: Status, client: RecorderClient, live: Boolean, onLive: (() ->
         )
         if (onLive != null) IconButton(onLive) { Icon(painterResource(D.drawable.ic_text), stringResource(if (live) R.string.live_hide else R.string.live_show), tint = if (live) Hed.colors.tape else Hed.colors.ink) }
         if (microphone) Microphone(s, client)
+        if (!shut) IconButton({ discarding = true }) { Icon(painterResource(D.drawable.ic_trash), stringResource(R.string.rec_cancel), tint = Hed.colors.soft) }
     }
 }
 

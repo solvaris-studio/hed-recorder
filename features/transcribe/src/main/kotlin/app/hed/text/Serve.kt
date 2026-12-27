@@ -325,6 +325,7 @@ class Serving internal constructor(
             get && r.path.startsWith("/r/") -> { sameOrigin(r); joined(v); one(v, r.path.removePrefix("/r/")) }
             post && r.path == "/zip" -> { fromHere(r); joined(v); zip(v, r) }
             post && r.path == "/up" -> { fromHere(r); joined(v); upload(v, r) }
+            get && r.path == "/turn" -> { sameOrigin(r); joined(v); word(v, 200, if (busy.get()) "busy" else "free") }
             !get && !post || r.path in PATHS -> throw No(405)
             else -> throw No(404)
         }
@@ -642,7 +643,7 @@ class Serving internal constructor(
             "X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\nReferrer-Policy: same-origin\r\nCross-Origin-Resource-Policy: same-origin\r\n"
         /** Twice any of these, and it is not clear which was meant. */
         val ONCE = setOf("host", "origin", "cookie", "content-length")
-        val PATHS = setOf("/", "/app.js", "/app.css", "/code", "/zip", "/up")
+        val PATHS = setOf("/", "/app.js", "/app.css", "/code", "/zip", "/up", "/turn")
         val REASONS = mapOf(
             200 to "OK", 303 to "See Other", 400 to "Bad Request", 403 to "Forbidden", 404 to "Not Found", 405 to "Method Not Allowed", 411 to "Length Required",
             413 to "Content Too Large", 431 to "Request Header Fields Too Large", 503 to "Service Unavailable", 507 to "Insufficient Storage",

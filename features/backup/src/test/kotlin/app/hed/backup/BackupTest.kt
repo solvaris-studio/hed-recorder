@@ -94,6 +94,24 @@ class BackupTest {
         assertEquals(listOf("settings true", "recording", "recording"), order)
     }
 
+    @Test fun `of two settings files the newest comes back, also next to one without a time`() {
+        fun there() = shelf.all.getValue(vault.id)
+        fun kept() = there().filterKeys { it.startsWith("settings-") }.toMap()
+        fun restored() = backup(tmp.newFolder(), tmp.newFolder()).restore(shelf) { _, _, _ -> true }.settings!!
+        backup().go(settings = JSONObject().put("a", 1))
+        val first = kept()
+        Thread.sleep(5)
+        backup().go(settings = JSONObject().put("a", 2))
+        there().putAll(first) // as after a run that stopped before the old one was removed
+        assertEquals(2, kept().size)
+        assertEquals(2, restored().getInt("a"))
+        assertFalse(restored().has("at"))
+        first.keys.forEach { there().remove(it) }
+        val old = "settings-" + "0".repeat(24)
+        there()[old] = vault.seal(old, Backup.zip(JSONObject().put("a", 0).toString().toByteArray()))
+        assertEquals(2, restored().getInt("a"))
+    }
+
     @Test fun `everything comes back`() {
         record("20260101-100000", 3500); record("20260102-100000", 1000, 2); record("20260103-100000", 1, 3)
         val done = backup().go(settings = JSONObject().put("a", 1))

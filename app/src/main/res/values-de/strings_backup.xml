@@ -20,7 +20,6 @@
     <string name="backup_bring">Aufnahmen wiederherstellen</string>
     <string name="backup_from">Von ⁨%1$s⁩</string>
     <string name="backup_from_any">Quelle für die Wiederherstellung wählen</string>
-    <string name="backup_from_any_about">Der Computer zu Hause, ein Ordner oder ein Dienst, der die Sicherung hat. Auch bei ausgeschalteter Sicherung.</string>
 
     <!-- The sorts of places, and for whom each of them is -->
     <string name="add_home">Der Computer zu Hause</string>

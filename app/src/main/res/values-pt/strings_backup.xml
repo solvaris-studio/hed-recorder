@@ -21,7 +21,6 @@
     <string name="backup_bring">Restaurar gravações</string>
     <string name="backup_from">De ⁨%1$s⁩</string>
     <string name="backup_from_any">Escolher de onde restaurar</string>
-    <string name="backup_from_any_about">O computador de casa, uma pasta ou um serviço que tenha o backup. Também com o backup desativado.</string>
 
     <!-- The sorts of places, and for whom each of them is -->
     <string name="add_home">O computador de casa</string>

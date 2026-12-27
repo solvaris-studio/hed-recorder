@@ -97,7 +97,7 @@ Es la huella del certificado, no la del archivo. Para verla: `apksigner verify -
 
 ## El modelo de voz
 
-La transcripción necesita un modelo de 874 MB, que no viene incluido en la app. En Hed, abre Settings, luego Transcription and summary, y toca "Download from the project page". Se descarga una sola vez y solo por Wi-Fi. Hay dos modelos más pequeños que son opcionales: texto en directo mientras grabas (72 MB) y búsqueda por significado (123 MB).
+La transcripción necesita un modelo de 874 MB, que no viene incluido en la app. En Hed, abre Settings, luego Transcription, y toca "Download from the project page". Se descarga una sola vez y solo por Wi-Fi. Hay dos modelos más pequeños que son opcionales: texto en directo mientras grabas (72 MB) y búsqueda por significado (123 MB).
 
 ## Privacidad
 

@@ -93,7 +93,7 @@ fun StorageScreen(all: List<Recording>, actions: Actions, onOpen: (Recording) ->
     val room by produceState<Room?>(null, all.size, trashed, again, backups, job == null) {
         value = withContext(Dispatchers.IO) {
             val store = library.store
-            Room(library.space(), if (job == null) library.leftovers().sumOf(::sizeOf) else 0, Backups(ctx, store).there(), Profile.all.map { store.profile(it.id) })
+            Room(library.space(), if (job == null) library.leftovers().sumOf(::sizeOf) else 0, Backups(ctx, store).there(), store.kinds())
         }
     }
     var asking by rememberSaveable { mutableStateOf<String?>(null) }

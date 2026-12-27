@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">Mit einem Computer übertragen</string>
+    <string name="transfer_title">Computerübertragung</string>
     <string name="transfer_open">Gib auf einem Computer im selben Wi‑Fi diese ganze Adresse in einen Browser ein:</string>
     <string name="transfer_warning">Der Browser wird sagen, dass die Verbindung nicht sicher ist, weil das Handy sein eigenes Zertifikat erstellt hat. Vergleiche den Fingerabdruck und mach dann weiter.</string>
     <string name="transfer_print">Fingerabdruck des Zertifikats</string>

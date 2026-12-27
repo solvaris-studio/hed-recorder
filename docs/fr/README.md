@@ -97,7 +97,7 @@ C'est l'empreinte du certificat, et non celle du fichier. Pour la voir : `apksig
 
 ## Le modèle de reconnaissance vocale
 
-La transcription a besoin d'un modèle de 874 Mo, qui n'est pas inclus dans l'application. Dans Hed, ouvrez « Settings », puis « Transcription and summary », et touchez « Download from the project page ». Le modèle se télécharge une seule fois, uniquement en Wi-Fi. Deux modèles plus petits sont facultatifs : le texte en direct pendant l'enregistrement (72 Mo) et la recherche par le sens (123 Mo).
+La transcription a besoin d'un modèle de 874 Mo, qui n'est pas inclus dans l'application. Dans Hed, ouvrez « Settings », puis « Transcription », et touchez « Download from the project page ». Le modèle se télécharge une seule fois, uniquement en Wi-Fi. Deux modèles plus petits sont facultatifs : le texte en direct pendant l'enregistrement (72 Mo) et la recherche par le sens (123 Mo).
 
 ## Vie privée
 

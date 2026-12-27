@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">Transférer avec un ordinateur</string>
+    <string name="transfer_title">Transfert vers PC</string>
     <string name="transfer_open">Sur un ordinateur connecté au même Wi‑Fi, saisissez cette adresse en entier dans un navigateur :</string>
     <string name="transfer_warning">Le navigateur dira que la connexion n’est pas privée, car le téléphone a créé son propre certificat. Comparez l’empreinte, puis continuez.</string>
     <string name="transfer_print">Empreinte du certificat</string>

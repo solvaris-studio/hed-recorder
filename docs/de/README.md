@@ -97,7 +97,7 @@ Das ist der Fingerabdruck des Zertifikats, nicht der Datei. So zeigst du ihn an:
 
 ## Das Sprachmodell
 
-Für die Transkription ist ein Modell mit 874 MB nötig, das nicht in der App enthalten ist. Öffne in Hed "Settings", dann "Transcription and summary", und tippe auf "Download from the project page". Das Modell wird nur einmal und nur über WLAN heruntergeladen. Zwei kleinere Modelle sind optional: Live-Text während der Aufnahme (72 MB) und Suche nach Bedeutung (123 MB).
+Für die Transkription ist ein Modell mit 874 MB nötig, das nicht in der App enthalten ist. Öffne in Hed "Settings", dann "Transcription", und tippe auf "Download from the project page". Das Modell wird nur einmal und nur über WLAN heruntergeladen. Zwei kleinere Modelle sind optional: Live-Text während der Aufnahme (72 MB) und Suche nach Bedeutung (123 MB).
 
 ## Datenschutz
 

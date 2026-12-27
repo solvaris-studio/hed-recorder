@@ -401,7 +401,7 @@
     <string name="home_failed">El ordenador de casa respondió, pero no pudo hacerlo.</string>
     <string name="home_changed">El ordenador de casa muestra un certificado distinto de aquel con el que se conectó este teléfono. Desconecta y vuelve a conectar. Si allí no se reinstaló nada, puede que alguien de esta red se esté haciendo pasar por él.</string>
     <string name="home_forget">Desconectar del ordenador</string>
-    <string name="sent">Qué se envió y adónde</string>
+    <string name="sent">Registro de envíos</string>
     <string name="sent_about">Lo que Hed envió por la red. Lo que compartes, exportas o copias en una carpeta no aparece aquí.</string>
     <string name="sent_message">Un mensaje compartido, no guardado</string>
     <string name="sent_gone">Una grabación eliminada</string>
@@ -805,9 +805,9 @@
     <string name="set_app_lock">Bloquear la app</string>
     <string name="set_app_lock_about">Se abre con la huella o el código del teléfono, y se bloquea un minuto después de salir. El widget sigue iniciando y deteniendo grabaciones mientras está bloqueada.</string>
     <string name="set_rules_about">Qué ocurre automáticamente, cuándo y con qué condiciones</string>
-    <string name="set_save">Guardar los ajustes en un archivo</string>
+    <string name="set_save">Guardar ajustes</string>
     <string name="set_save_about">Incluye el diccionario, las plantillas, los nombres de hablantes, las reglas y las carpetas inteligentes. Ni grabaciones ni claves.</string>
-    <string name="set_load">Cargar ajustes desde un archivo</string>
+    <string name="set_load">Cargar ajustes</string>
     <string name="set_load_about">Sustituye los ajustes de aquí. Las palabras del diccionario y las carpetas inteligentes se añaden. Las reglas se cargan desactivadas, y solo si aquí no hay ninguna.</string>
     <string name="set_file">Ajustes de Hed.json</string>
     <string name="set_saved">Ajustes guardados en el archivo.</string>
@@ -891,11 +891,11 @@
     <string name="input_raw_about">El sonido tal como lo oyó el micrófono, en los teléfonos que lo permiten.</string>
     <string name="sound_reset">Volver al ajuste original</string>
     <string name="sound_more">Calidad y ajustes de sonido</string>
-    <string name="topic_export">Archivos para exportar y compartir</string>
+    <string name="topic_export">Archivos</string>
     <string name="topic_export_about">También se puede cambiar al exportar. La grabación en sí no cambia.</string>
     <string name="topic_names">Nombres de archivo</string>
     <string name="topic_list_about">Qué pasa al deslizar una grabación hacia un lado</string>
-    <string name="topic_privacy">Privacidad y bloqueo</string>
+    <string name="topic_privacy">Privacidad</string>
     <string name="topic_sent_about">Cada vez que se envió algo, adónde y cuándo</string>
     <string name="topic_about">Acerca de</string>
     <string name="topic_version">Versión %1$s</string>
@@ -941,7 +941,7 @@
     <string name="lock_code_warning">Anótalo y guárdalo fuera del teléfono. Si se pierden tanto la clave del teléfono como este código, las grabaciones no se podrán abrir.</string>
     <string name="lock_code_failed">El teléfono no pudo guardar la clave, así que no se cifró nada. Puedes intentarlo de nuevo.</string>
     <string name="lock_code_turn_on">Bloquear y cifrar</string>
-    <string name="lock_code_have">Tengo un código de recuperación</string>
+    <string name="lock_code_have">Introducir código</string>
     <string name="lock_code_have_about">Abre las grabaciones bloqueadas que vienen de un teléfono anterior o de una copia de seguridad.</string>
     <string name="lock_code_lost">El teléfono perdió la clave de las grabaciones bloqueadas. No están dañadas, y el código de recuperación las abrirá.</string>
     <string name="lock_code_other">Este no es el código de estas grabaciones.</string>
@@ -1004,4 +1004,12 @@
     </plurals>
     <string name="sent_latest">Se muestran los 200 envíos más recientes.</string>
 
+    <string name="rec_cancel">Cancelar la grabación</string>
+    <string name="rec_cancel_title">¿Cancelar esta grabación?</string>
+    <string name="rec_cancel_text">Se detiene y va a la papelera, desde donde se puede recuperar durante %1$d días.</string>
+    <string name="rec_keep">Seguir grabando</string>
+    <string name="rec_discarded">En la papelera</string>
+    <string name="kind_show">Mostrar en la pantalla de grabación</string>
+    <string name="kind_rename">Cambiar el nombre</string>
+    <string name="kind_rename_about">Las grabaciones anteriores conservan el nombre antiguo.</string>
 </resources>

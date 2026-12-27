@@ -419,7 +419,7 @@
     <string name="home_failed">Домашний компьютер ответил, но не справился.</string>
     <string name="home_changed">Домашний компьютер показывает не тот сертификат, с которым подключали этот телефон. Отключите и подключите снова. Если там ничего не переустанавливали, возможно, кто-то в этой сети выдаёт себя за него.</string>
     <string name="home_forget">Отключиться от компьютера</string>
-    <string name="sent">Что отправлено и куда</string>
+    <string name="sent">Журнал отправок</string>
     <string name="sent_about">Что Hed отправил по сети. Отправка через «Поделиться», экспорт и резервное копирование в папку здесь не указаны.</string>
     <string name="sent_message">Присланное сообщение, не сохранено</string>
     <string name="sent_gone">Удалённая запись</string>
@@ -830,9 +830,9 @@
     <string name="set_app_lock">Блокировать приложение</string>
     <string name="set_app_lock_about">Открывается отпечатком или кодом телефона и блокируется через минуту после выхода. Виджет по-прежнему начинает и останавливает запись, пока приложение заблокировано.</string>
     <string name="set_rules_about">Что происходит само, когда и при каких условиях</string>
-    <string name="set_save">Сохранить настройки в файл</string>
+    <string name="set_save">Сохранить настройки</string>
     <string name="set_save_about">Включает словарь, шаблоны, имена говорящих, правила и умные папки. Без записей и ключей.</string>
-    <string name="set_load">Загрузить настройки из файла</string>
+    <string name="set_load">Загрузить настройки</string>
     <string name="set_load_about">Заменяет настройки на этом телефоне. Слова из словаря и умные папки добавляются. Правила загружаются выключенными и только если здесь их нет.</string>
     <string name="set_file">Настройки Hed.json</string>
     <string name="set_saved">Настройки сохранены в файл.</string>
@@ -920,11 +920,11 @@
     <string name="input_raw_about">Звук таким, каким его услышал микрофон, на телефонах, которые это позволяют.</string>
     <string name="sound_reset">Вернуть исходную настройку</string>
     <string name="sound_more">Настройки качества и звука</string>
-    <string name="topic_export">Файлы для экспорта и отправки</string>
+    <string name="topic_export">Файлы</string>
     <string name="topic_export_about">Можно изменить и во время экспорта. Сама запись не меняется.</string>
     <string name="topic_names">Имена файлов</string>
     <string name="topic_list_about">Что происходит, когда запись смахивают в сторону</string>
-    <string name="topic_privacy">Конфиденциальность и блокировка</string>
+    <string name="topic_privacy">Конфиденциальность</string>
     <string name="topic_sent_about">Каждая отправка: куда и когда</string>
     <string name="topic_about">О приложении</string>
     <string name="topic_version">Версия %1$s</string>
@@ -970,7 +970,7 @@
     <string name="lock_code_warning">Запишите его и храните вне телефона. Если пропадут и ключ на телефоне, и этот код, записи будет не открыть.</string>
     <string name="lock_code_failed">Телефон не смог сохранить ключ, поэтому ничего не зашифровано. Попробуйте ещё раз.</string>
     <string name="lock_code_turn_on">Заблокировать и зашифровать</string>
-    <string name="lock_code_have">У меня есть код восстановления</string>
+    <string name="lock_code_have">Ввести код</string>
     <string name="lock_code_have_about">Открывает заблокированные записи с прежнего телефона или из резервной копии.</string>
     <string name="lock_code_lost">Телефон потерял ключ заблокированных записей. Они не повреждены, и код восстановления их откроет.</string>
     <string name="lock_code_other">Это код не от этих записей.</string>
@@ -1034,4 +1034,12 @@
         <item quantity="other">%1$d записи</item>
     </plurals>
     <string name="sent_latest">Показаны последние 200.</string>
+    <string name="rec_cancel">Отменить запись</string>
+    <string name="rec_cancel_title">Отменить эту запись?</string>
+    <string name="rec_cancel_text">Она остановится и попадёт в корзину, откуда её можно восстановить в течение %1$d дн.</string>
+    <string name="rec_keep">Продолжить запись</string>
+    <string name="rec_discarded">В корзине</string>
+    <string name="kind_show">Показывать на экране записи</string>
+    <string name="kind_rename">Изменить название</string>
+    <string name="kind_rename_about">Прежние записи сохраняют старое название.</string>
 </resources>

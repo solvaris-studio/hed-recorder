@@ -45,4 +45,5 @@
     <string name="hed_standing">Bereit für deine Regeln</string>
     <string name="hed_standing_lost">Regeln brauchen jetzt ein Tippen</string>
     <string name="hed_standing_lost_text">Das Warten im Hintergrund wurde beendet. Bis die App wieder geöffnet wird, zeigt eine Regel, die eine Aufnahme startet, eine Benachrichtigung und wartet auf ein Tippen.</string>
+    <string name="hed_discard">Abbrechen</string>
 </resources>

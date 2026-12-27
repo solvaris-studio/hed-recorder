@@ -65,15 +65,23 @@ var box = document.getElementById('up');
 var input = box.querySelector('input');
 var queue = Promise.resolve();
 var left = 0;
+function again(ms, file) {
+  return new Promise(function (go) { setTimeout(go, ms); }).then(function () { return send(file); });
+}
+// Asked first, in a few bytes: a file that is sent while the phone is busy for long is sent for nothing.
 function send(file) {
+  return fetch('/turn')
+    .then(function (answer) { return answer.text(); })
+    .then(function (word) { return word === 'busy' ? again(3000, file) : post(file); });
+}
+function post(file) {
   var name = '';
   try { name = encodeURIComponent(file.name); } catch (e) {}
   return fetch('/up', {method: 'POST', headers: {'X-Name': name, 'X-Changed': String(file.lastModified)}, body: file})
     .then(function (answer) { return answer.text(); })
     .then(function (word) {
-      // The phone was busy for longer than it waits: the same file again, and those after it stay behind it.
-      if (word !== 'busy') return word;
-      return new Promise(function (again) { setTimeout(again, 5000); }).then(function () { return send(file); });
+      // Another transfer got in between, and the phone was busy for longer than it waits: the same file again, and those after it stay behind it.
+      return word === 'busy' ? again(5000, file) : word;
     });
 }
 function add(files) {

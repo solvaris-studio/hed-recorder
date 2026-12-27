@@ -300,7 +300,7 @@ private fun IfFields(rule: Rule, onChange: (Rule) -> Unit) {
     if (i.seconds > 0) Chips(listOf(1, 5, 15, 60), { it * 60L == i.seconds }, { ctx.resources.duration(it * 60L) }, one = stringResource(R.string.if_length_any)) { set(i.copy(seconds = it * 60L)) }
     if (rule.on.on != On.FILE) {
         Option(i.profile.isNotEmpty(), stringResource(R.string.if_kind_any), null) { set(i.copy(profile = if (it) "meeting" else "")) }
-        if (i.profile.isNotEmpty()) Chips(Profile.all.map { it.id } + Profile.IMPORTED, { it == i.profile }, { ctx.resources.profileName(it) }, one = stringResource(R.string.if_kind_any)) { set(i.copy(profile = it)) }
+        if (i.profile.isNotEmpty()) Chips((Library.get(ctx).store.kinds().map { it.id } + i.profile + Profile.IMPORTED).distinct(), { it == i.profile }, { ctx.resources.profileName(it) }, one = stringResource(R.string.if_kind_any)) { set(i.copy(profile = it)) }
     }
     if (rule.on.on == On.TEXT) {
         Field(i.word, stringResource(R.string.if_word_any)) { set(i.copy(word = it)) }
@@ -314,7 +314,7 @@ private fun StepFields(rule: Rule, s: Step, hooks: List<Gate.Hook>, folders: Lis
     when (s.what) {
         Do.START, Do.PREPARE -> {
             val what = stringResource(todo(s.what))
-            Chips(Profile.all.map { it.id }, { it == s.text }, { ctx.resources.profileName(it) }, one = what) { onChange(s.copy(text = it)) }
+            Chips((Library.get(ctx).store.kinds().map { it.id } + s.text).filter { it.isNotEmpty() }.distinct(), { it == s.text }, { ctx.resources.profileName(it) }, one = what) { onChange(s.copy(text = it)) }
             Chips(listOfNotNull(0, Step.EVENT.takeIf { rule.on.on == On.CALENDAR }, 30, 60, 120), { it == s.number }, { if (it == 0) stringResource(R.string.until_stop) else if (it == Step.EVENT) stringResource(R.string.until_event) else ctx.resources.duration(it * 60L) }, one = what) { onChange(s.copy(number = it)) }
         }
         Do.NAME -> {

@@ -400,7 +400,7 @@
     <string name="home_failed">L’ordinateur à la maison a répondu, mais n’a pas pu le faire.</string>
     <string name="home_changed">L’ordinateur à la maison présente un certificat différent de celui avec lequel ce téléphone a été connecté. Déconnectez-vous puis reconnectez-vous. Si rien n’y a été réinstallé, quelqu’un sur ce réseau se fait peut-être passer pour lui.</string>
     <string name="home_forget">Se déconnecter de l’ordinateur</string>
-    <string name="sent">Ce qui a été envoyé, et où</string>
+    <string name="sent">Journal des envois</string>
     <string name="sent_about">Ce que Hed a envoyé sur le réseau. Les partages, les exports et les sauvegardes dans un dossier ne figurent pas ici.</string>
     <string name="sent_message">Un message partagé, non conservé</string>
     <string name="sent_gone">Un enregistrement supprimé</string>
@@ -802,9 +802,9 @@
     <string name="set_app_lock">Verrouiller l’application</string>
     <string name="set_app_lock_about">S’ouvre avec l’empreinte ou le code du téléphone, et se verrouille une minute après que vous l’avez quittée. Le widget lance et arrête toujours un enregistrement même quand elle est verrouillée.</string>
     <string name="set_rules_about">Ce qui se passe tout seul, quand et à quelles conditions</string>
-    <string name="set_save">Enregistrer les paramètres dans un fichier</string>
+    <string name="set_save">Enregistrer les réglages</string>
     <string name="set_save_about">Comprend le dictionnaire, les modèles, les noms des intervenants, les règles et les dossiers intelligents. Aucun enregistrement ni aucune clé.</string>
-    <string name="set_load">Charger les paramètres depuis un fichier</string>
+    <string name="set_load">Charger les réglages</string>
     <string name="set_load_about">Remplace les paramètres d’ici. Les mots du dictionnaire et les dossiers intelligents sont ajoutés. Les règles sont chargées désactivées, et seulement s’il n’y en a aucune ici.</string>
     <string name="set_file">Paramètres Hed.json</string>
     <string name="set_saved">Paramètres enregistrés dans le fichier.</string>
@@ -888,11 +888,11 @@
     <string name="input_raw_about">Le son tel que le micro l’a capté, sur les téléphones qui le permettent.</string>
     <string name="sound_reset">Revenir au réglage d’origine</string>
     <string name="sound_more">Qualité et réglages du son</string>
-    <string name="topic_export">Fichiers à exporter et à partager</string>
+    <string name="topic_export">Fichiers</string>
     <string name="topic_export_about">Modifiable aussi pendant l’export. L’enregistrement lui-même ne change pas.</string>
     <string name="topic_names">Noms des fichiers</string>
     <string name="topic_list_about">Ce qui se passe quand on balaie un enregistrement sur le côté</string>
-    <string name="topic_privacy">Confidentialité et verrouillage</string>
+    <string name="topic_privacy">Confidentialité</string>
     <string name="topic_sent_about">Chaque envoi, sa destination et son moment</string>
     <string name="topic_about">À propos</string>
     <string name="topic_version">Version %1$s</string>
@@ -938,7 +938,7 @@
     <string name="lock_code_warning">Notez-le et conservez-le hors du téléphone. Si la clé du téléphone et ce code sont tous deux perdus, les enregistrements ne pourront pas être ouverts.</string>
     <string name="lock_code_failed">Le téléphone n’a pas pu conserver la clé, rien n’a donc été chiffré. Vous pouvez réessayer.</string>
     <string name="lock_code_turn_on">Verrouiller et chiffrer</string>
-    <string name="lock_code_have">J’ai un code de récupération</string>
+    <string name="lock_code_have">Saisir un code</string>
     <string name="lock_code_have_about">Ouvre les enregistrements verrouillés qui viennent d’un ancien téléphone ou d’une sauvegarde.</string>
     <string name="lock_code_lost">Le téléphone a perdu la clé des enregistrements verrouillés. Ils ne sont pas endommagés, et le code de récupération les ouvrira.</string>
     <string name="lock_code_other">Ce n’est pas le code de ces enregistrements.</string>
@@ -1000,4 +1000,12 @@
         <item quantity="other">%1$d enregistrements</item>
     </plurals>
     <string name="sent_latest">Les 200 derniers sont affichés.</string>
+    <string name="rec_cancel">Annuler l’enregistrement</string>
+    <string name="rec_cancel_title">Annuler cet enregistrement ?</string>
+    <string name="rec_cancel_text">Il s’arrête et va dans la corbeille, d’où il peut être récupéré pendant %1$d jours.</string>
+    <string name="rec_keep">Continuer à enregistrer</string>
+    <string name="rec_discarded">Dans la corbeille</string>
+    <string name="kind_show">Afficher sur l’écran d’enregistrement</string>
+    <string name="kind_rename">Changer le nom</string>
+    <string name="kind_rename_about">Les enregistrements précédents gardent l’ancien nom.</string>
 </resources>

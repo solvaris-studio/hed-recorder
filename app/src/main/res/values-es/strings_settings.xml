@@ -3,11 +3,11 @@
     <string name="group_text">Texto y automatización</string>
     <string name="group_keep">Conservación y privacidad</string>
     <string name="group_app">La app</string>
-    <string name="page_sound">Tipos de grabación y calidad</string>
-    <string name="page_export">Exportación y nombres de archivo</string>
-    <string name="page_text">Transcripción y resumen</string>
+    <string name="page_sound">Tipos de grabación</string>
+    <string name="page_export">Exportación</string>
+    <string name="page_text">Transcripción</string>
     <string name="page_backup">Copia de seguridad y restauración</string>
-    <string name="page_look">Apariencia y lista</string>
+    <string name="page_look">Apariencia</string>
     <string name="what_means">Qué significa esto</string>
 
     <string name="now_kind">&#x2068;%1$s&#x2069;: &#x2068;%2$s&#x2069;</string>
@@ -35,7 +35,7 @@
     <string name="sound_headset">Auriculares</string>
     <string name="headset_short">Pulsar dos veces su botón añade un marcador</string>
     <string name="export_when">La grabación en sí no cambia</string>
-    <string name="names_parts">Qué dice el nombre</string>
+    <string name="names_parts">Nombre del archivo</string>
 
     <string name="speech_model">Modelo de transcripción</string>
     <string name="speech_absent">No instalado</string>
@@ -49,8 +49,8 @@
     <string name="home_leave_about">Transcribirá el teléfono y no se escribirán resúmenes. La copia de seguridad en este ordenador se detendrá, y lo que ya está allí se queda. Para volver a conectar, escanea un código nuevo en el ordenador.</string>
     <string name="voices_short">Cuando pones nombre a un hablante, la próxima vez el teléfono pregunta si es esa persona. Al desactivarlo se borra lo aprendido.</string>
 
-    <string name="copies_place">Dónde se guarda la copia</string>
-    <string name="move_phone">Pasar a otro teléfono</string>
+    <string name="copies_place">Ubicación de la copia</string>
+    <string name="move_phone">Teléfono nuevo</string>
     <string name="move_save">Sin grabaciones ni claves</string>
     <string name="move_load">Sustituye los ajustes de aquí</string>
     <string name="move_what">Qué hay en el archivo y qué pasa al cargarlo</string>
@@ -58,11 +58,17 @@
     <string name="lock_block">Bloqueo</string>
     <string name="app_lock_short">Se abre con la huella o el código del teléfono</string>
     <string name="lock_recordings">Grabaciones bloqueadas</string>
-    <string name="code_show">Mostrar el código de recuperación</string>
+    <string name="code_show">Código de recuperación</string>
     <string name="code_show_about">Después de tu huella o del código del teléfono</string>
-    <string name="left_phone">Lo que salió del teléfono</string>
+    <string name="left_phone">Enviado</string>
 
     <string name="look_screen">Pantalla</string>
     <string name="about_project">El proyecto</string>
-    <string name="about_law">Cuándo se puede grabar una conversación</string>
+    <string name="about_law">Legalidad de grabar</string>
+    <string name="kind_new">Nuevo tipo de grabación</string>
+    <string name="kind_name">Nombre</string>
+    <string name="kind_delete">Eliminar este tipo</string>
+    <string name="kind_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="kind_delete_text">Las grabaciones hechas con él se conservan, con su nombre.</string>
+    <string name="about_mine">Un tipo que creaste. Su sonido se ajusta en los ajustes.</string>
 </resources>

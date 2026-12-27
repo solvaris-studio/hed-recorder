@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="transfer_title">النقل إلى الحاسوب ومنه</string>
+    <string name="transfer_title">النقل للحاسوب</string>
     <string name="transfer_open">على حاسوب متصل بشبكة Wi-⁠Fi نفسها، يُكتب هذا العنوان كاملًا في متصفح:</string>
     <string name="transfer_warning">سيقول المتصفح إن الاتصال ليس خاصًا، لأن الهاتف أنشأ شهادته بنفسه. يُرجى مقارنة البصمة ثم المتابعة.</string>
     <string name="transfer_print">بصمة الشهادة</string>

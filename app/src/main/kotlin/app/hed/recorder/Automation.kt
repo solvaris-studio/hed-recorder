@@ -350,6 +350,15 @@ object Automation {
         )
     }
 
+    /** The rule [by] asked for a recording while there was one. */
+    fun refused(ctx: Context, by: String) {
+        val mine = setOf(Do.START, Do.PREPARE, Do.NAME, Do.FOLDER, Do.TAGS)
+        rules(ctx).update(by) { e ->
+            e.copy(went = e.went.map { if (it.step.what in mine && (it.state == State.WAITING || it.state == State.ASKED)) it.copy(state = State.SKIPPED, why = "BUSY") else it })
+        }
+        touch()
+    }
+
     /** What the recorder says about a recording that a rule started. */
     fun heard(ctx: Context, s: Status) {
         val rules = rules(ctx)
@@ -401,8 +410,11 @@ object Automation {
     fun look(ctx: Context) {
         val rules = rules(ctx)
         if (rules.all().none { it.active && it.on.on.about } && rules.journal().none { it.waiting && it.on.about }) return
-        ctx.getSystemService(JobScheduler::class.java).schedule(JobInfo.Builder(NOW, ComponentName(ctx, RuleJob::class.java)).setExpedited(true).setBackoffCriteria(60_000, JobInfo.BACKOFF_POLICY_EXPONENTIAL).build())
+        rounds.ask { ctx.getSystemService(JobScheduler::class.java).schedule(JobInfo.Builder(NOW, ComponentName(ctx, RuleJob::class.java)).setExpedited(true).setBackoffCriteria(60_000, JobInfo.BACKOFF_POLICY_EXPONENTIAL).build()) }
     }
+
+    /** The job that [look] asks for. */
+    internal val rounds = Rounds()
 
     private fun schedule(ctx: Context, active: List<Rule>) {
         // A time has its own alarm. When the owner takes that permission back Android forgets the alarm and tells nobody, so it is looked at here too.
@@ -477,8 +489,10 @@ object Automation {
         val from = maxOf(r.since, rules.looked(r.id) - 600_000)
         val known = rules.journal().filter { it.rule == r.id }.mapNotNullTo(HashSet()) { it.recording }
         val new = library.store.all().filter { d ->
-            d.isFinished && d.id !in known && runCatching {
-                d.readUser().isOpen && if (r.on.on == On.RECORDED) !d.restored.exists() && d.done.lastModified() > from else d.transcript.lastModified() > from && d.readTranscript()!!.madeAt > from
+            d.isFinished && d.id !in known && runCatching { d.readUser().deletedAt == 0L }.getOrDefault(false) && runCatching {
+                // The times of the files first: they cost little, and most recordings are old.
+                (if (r.on.on == On.RECORDED) !d.restored.exists() && d.done.lastModified() > from else d.transcript.lastModified() > from) &&
+                    d.readUser().isOpen && (r.on.on == On.RECORDED || d.readTranscript()!!.madeAt > from)
             }.getOrDefault(false)
         }
         for (d in new.sortedBy { it.id }) {
@@ -808,7 +822,7 @@ object Automation {
     const val SHARE = "app.hed.RULE_SHARE"
     private const val SHARING = 21
     private const val STOPPED = 22
-    private const val NOW = 7
+    const val NOW = 7
     private const val OFTEN = 8
     private const val CALENDAR = 9
 }
@@ -827,6 +841,7 @@ class RuleReceiver : BroadcastReceiver() {
                         Automation.heard(app, s)
                         if (s.phase == Status.Phase.IDLE && s.lastDone != null) AutoBackup.soon(app)
                     }
+                    RecorderService.REFUSED -> intent.getStringExtra(RecorderService.EXTRA_BY)?.let { Automation.refused(app, it) }
                     RecorderService.STANDING_OFF -> {
                         Automation.rules(app).standing = false
                         Automation.changed.update { it + 1 }
@@ -889,9 +904,16 @@ class RuleJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val stopped = AtomicBoolean().also { stops[params.jobId] = it }
+        val asked = params.jobId == Automation.NOW
+        if (asked) Automation.rounds.begin()
         scope.launch {
             val again = runCatching { Automation.work(applicationContext, stopped::get) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName} ${it.stackTrace.firstOrNull { l -> l.className.startsWith("app.hed") }}") }.getOrDefault(true)
-            if (!stopped.get()) jobFinished(params, again)
+            if (!stopped.get()) {
+                val missed = asked && Automation.rounds.end()
+                jobFinished(params, again)
+                // What came while this one ran may have come after it looked.
+                if (missed) runCatching { Automation.look(applicationContext) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName}") }
+            }
             // This kind of job wakes up once, and has to be asked for again.
             if (!params.triggeredContentAuthorities.isNullOrEmpty()) runCatching { Automation.pulse(applicationContext) }.onFailure { Log.w("HED", "rules: ${it.javaClass.simpleName}") }
         }
@@ -901,6 +923,7 @@ class RuleJob : JobService() {
     /** What is not done is still in the journal. */
     override fun onStopJob(params: JobParameters): Boolean {
         stops[params.jobId]?.set(true)
+        if (params.jobId == Automation.NOW) Automation.rounds.end() // Android starts it again, and it does all that waits
         return true
     }
 }
